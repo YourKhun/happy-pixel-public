@@ -341,6 +341,18 @@ function handle(action){
    changed();sfx('undo');choose(mode);
    toast('Pindah diurungkan'+(cost?' · +'+fmt(cost)+' koin kembali':''));break;
   }
+  case 'storeKeepsake':{
+   const b=selected;
+   if(!b||b.t!=='xmas_tree')break;
+   const yr=b.year||2026;
+   if(!state.christmasTree||typeof state.christmasTree!=='object')state.christmasTree={};
+   state.christmasTree[String(yr)]=true;
+   delete state.cells[key(b.x,b.y)];
+   historyList=[];clearMoveUndo();
+   closeDialog();changed();sfx('pick');
+   toast(typeof tr==='function'?tr('Christmas Tree '+yr+' stored safely! Place it back anytime.','Pohon Natal '+yr+' disimpan ke koleksi! Bisa dipasang lagi kapan saja.'):('Pohon Natal '+yr+' disimpan ke koleksi! Bisa dipasang lagi kapan saja.'));
+   break;
+  }
   case 'remove':sfx('tap');removePrompt(selected);break;
   case 'confirmBuild':case 'confirmRemove':case 'confirmMove':confirmWork(action);break;
   case 'close':{

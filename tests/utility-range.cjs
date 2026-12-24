@@ -71,14 +71,14 @@ async function run(){
   // 4. Inspect PLTB -> shows Jangkauan & Bangunan terjangkau
   await p.evaluate(()=>{choose(null);inspect(state.cells['0,-1'])});
   const powerText=await p.locator('#dialog').textContent();
-  assert.match(powerText,/Jangkauan Listrik.*6 petak/);
-  assert.match(powerText,/Bangunan terjangkau.*4 \/ 5/);
+  assert.match(powerText,/Power range.*6 tiles/);
+  assert.match(powerText,/Buildings covered.*4 \/ 5/);
 
-  // 5. Inspect far house -> shows Di luar jangkauan
+  // 5. Inspect far house -> shows Out of range
   await p.evaluate(()=>{closeDialog();inspect(state.cells['8,1'])});
   const farText=await p.locator('#dialog').textContent();
-  assert.match(farText,/Aliran listrik.*Di luar jangkauan/);
-  assert.match(farText,/Aliran air.*Di luar jangkauan/);
+  assert.match(farText,/Power flow.*Out of range/);
+  assert.match(farText,/Water flow.*Out of range/);
 
   // 6. Manage -> shows out-of-range warning
   await p.evaluate(()=>{closeDialog();manage()});

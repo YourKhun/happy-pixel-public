@@ -393,7 +393,7 @@ function reason(s,m,x,y,t){
   if(!inside(x,y))return 'Di luar batas kota';
   if(river(x,y))return 'Sungai ini dilindungi';
   if(lockedLand(x,y,s))return NORTH_LOCK_MSG;
-  return !b?'Lahan sudah kosong':b.t==='hall'?'Kantor Wali Kota dilindungi':'';
+  return !b?'Lahan sudah kosong':b.t==='hall'?'Kantor Wali Kota dilindungi':b.t==='xmas_tree'?'Pohon Natal barang limited — ketuk lalu pilih Simpan agar tidak hilang':'';
  }
  const w=newSize(t);
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){

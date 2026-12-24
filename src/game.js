@@ -247,14 +247,14 @@ function inspect(b){
  const street=isRoad(b.t),unique=b.t==='bundaran_hi'||b.t==='xmas_tree';
  if(b.t==='xmas_tree'){
   const yr=b.year||2026,ready=city.linked(b.x,b.y,w);
-  show('Pohon Natal '+yr,'xmas_tree',
-   '<small>KENANGAN NATAL '+yr+' · HADIAH EVENT</small>'+
-   '<p>Hadiah spesial Natal '+yr+' (tidak bisa dibeli). Tahun berikutnya kamu akan mendapat pohon baru, dan pohon ini tetap ada dengan plakat '+yr+'.</p>'+
-   row('Ruang hijau',fmt(types.xmas_tree[3].green))+
-   row('Biaya perawatan','0 koin')+
-   row('Biaya pindah','Gratis','plus')+
-   row('Akses jalan',ready?'Terhubung':'Terputus',ready?'plus':'minus')+
-   actions(btn('startMove','Pindah'),btn('remove','Bongkar','danger')));
+  show(tName('xmas_tree')+' '+yr,'xmas_tree',
+   '<small>'+tr('LIMITED KEEPSAKE '+yr+' · EVENT GIFT','KENANGAN NATAL '+yr+' · BARANG LIMITED')+'</small>'+
+   '<p>'+tr('Limited '+yr+' holiday keepsake (cannot be bought or lost). Leave it on display year-round or store it safely to place back anytime.','Hadiah limited Natal '+yr+' (tidak bisa dibeli dan tidak bisa hilang). Boleh dipajang terus di luar musim dingin, atau disimpan ke koleksi dan dipasang lagi kapan saja.')+'</p>'+
+   row(tr('Green capacity','Ruang hijau'),fmt(types.xmas_tree[3].green))+
+   row(tr('Daily upkeep','Biaya perawatan'),tr('0 coins','0 koin'))+
+   row(tr('Move / store','Pindah / simpan'),tr('Free','Gratis'),'plus')+
+   row(tr('Road access','Akses jalan'),ready?tr('Connected','Terhubung'):tr('Disconnected','Terputus'),ready?'plus':'minus')+
+   actions(btn('startMove',tr('Move','Pindah')),btn('storeKeepsake',tr('Store','Simpan'),'primary')));
   return
  }
  const text=Object.entries(effects).map(([k,n])=>row(label[k],fmt(n*b.l))).join('');
