@@ -86,12 +86,11 @@ async function run() {
         <div class="scrim"></div>
         <div class="content">
           <div class="logo">HAPPY PIXEL</div>
-          <div class="tag">Bangun kota cozy impianmu di tepi sungai!</div>
+          <div class="tag">Build your cozy dream city by the river!</div>
           <div class="pills">
             <span class="pill green">FREE TO PLAY</span>
-            <span class="pill">CEWE / COWO</span>
             <span class="pill">HTML5 &amp; WINDOWS</span>
-            <span class="pill">4 MUSIM &amp; EVENT</span>
+            <span class="pill">4 SEASONS &amp; EVENTS</span>
           </div>
         </div>
       </div>
