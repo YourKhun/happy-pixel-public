@@ -36,20 +36,21 @@ function canMoveBuilding(m,b){
  return !!(b&&!isRoad(b.t)&&!(b.t==='hall'&&m.v1));
 }
 function moveReason(s,m,b,nx,ny){
- if(!canMoveBuilding(m,b))return b?.t==='hall'?'Kantor Wali Kota lama tetap di lokasi asal':'Bangunan ini tidak bisa dipindahkan';
- if(nx===b.x&&ny===b.y)return 'Pilih lokasi baru yang berbeda';
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
+ if(!canMoveBuilding(m,b))return b?.t==='hall'?_t('Original City Hall stays in place','Kantor Wali Kota lama tetap di lokasi asal'):_t('This building cannot be moved','Bangunan ini tidak bisa dipindahkan');
+ if(nx===b.x&&ny===b.y)return _t('Pick a different tile','Pilih lokasi baru yang berbeda');
  const w=cellSize(b);
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
   const cx=nx+dx,cy=ny+dy;
-  if(!inside(cx,cy))return 'Di luar batas kota';
-  if(river(cx,cy))return 'Sungai ini dilindungi';
-  if(lockedLand(cx,cy,s))return NORTH_LOCK_MSG;
+  if(!inside(cx,cy))return _t('Outside city border','Di luar batas kota');
+  if(river(cx,cy))return _t('This river is protected','Sungai ini dilindungi');
+  if(lockedLand(cx,cy,s))return northLockMsg();
   const occ=m.occ.get(key(cx,cy));
-  if(occ&&occ!==b)return 'Lahan sudah terisi';
+  if(occ&&occ!==b)return _t('Tile is occupied','Lahan sudah terisi');
  }
  const cost=moveCost(b);
- if(s.money<cost)return 'Koin belum cukup ('+fmt(cost)+' koin)';
- if(!m.linked(nx,ny,w))return m.net.size?'Pilih lahan di sisi jalan utama':'Buat jalan dahulu';
+ if(s.money<cost)return _t('Not enough coins ('+fmt(cost)+' coins)','Koin belum cukup ('+fmt(cost)+' koin)');
+ if(!m.linked(nx,ny,w))return m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu');
  return '';
 }
 function moveFootprintPreview(s,m,b,nx,ny){
@@ -149,7 +150,8 @@ const river=(x,y)=>y===-4||y===-5;
 const NORTH_BANK_LOCKED=true;
 const isV1Save=s=>s?.cells?.['0,0']?.t==='hall'&&cellSize(s.cells['0,0'])===1;
 const lockedLand=(x,y,s=state)=>NORTH_BANK_LOCKED&&y<=-6&&!isV1Save(s);
-const NORTH_LOCK_MSG='Lahan seberang sungai masih terkunci · Tunggu update berikutnya ya ♡';
+const NORTH_LOCK_MSG='Across the river is still locked · Coming in the next update!';
+const northLockMsg=()=>typeof tr==='function'?tr('Across the river is still locked · Coming in the next update!','Lahan seberang sungai masih terkunci · Tunggu update berikutnya ya ♡'):NORTH_LOCK_MSG;
 function placedTreeYears(s){
  const years=new Set();
  for(const b of Object.values(s?.cells||{}))if(b.t==='xmas_tree')years.add(Number.isSafeInteger(b.year)?b.year:2026);
@@ -236,19 +238,20 @@ function happinessFactors(s,m){
  const pphDelta=-3*(pph-9);
  const bizDelta=Math.round(-1.2*(biz-11));
  const pbbDelta=Math.round(-1.5*(pbb-2));
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
  const list=[
-  {label:'Listrik & air',delta:util,max:14,hint:m.use>m.power&&m.use>m.water?'Tambah PLTB dan Menara air.':m.use>m.power?'Tambah PLTB untuk listrik.':m.use>m.water?'Bangun Menara air.':'Pasokan terpenuhi.'},
-  {label:'Lapangan kerja',delta:work,max:14,hint:work<14?'Buka Toko roti, Kafe, atau Perkantoran.':'Warga mudah bekerja.'},
-  {label:'Taman & ruang hijau',delta:green,max:13,hint:green<13?'Tambah Taman atau Air mancur.':'Lingkungan teduh & asri.'},
-  {label:'Kesehatan',delta:health,max:10,hint:health<10?'Tambah atau tingkatkan Klinik.':'Klinik mencukupi.'},
-  {label:'Pendidikan',delta:edu,max:10,hint:edu<10?'Bangun Sekolah untuk warga.':'Sekolah mencukupi.'},
-  {label:'PPh 21 Warga ('+pph+'%)',delta:pphDelta,max:0,hint:pphDelta>0?'PPh warga ringan, daya beli naik.':pphDelta<0?'PPh warga tinggi bikin mengeluh.':'Tarif PPh warga seimbang.'},
-  {label:'PPN & PPh Badan ('+biz+'%)',delta:bizDelta,max:0,hint:bizDelta>0?'Pajak usaha ramah, harga terjangkau.':bizDelta<0?'Pajak bisnis tinggi menaikkan harga barang.':'Tarif pajak bisnis wajar (standar PPN 11%).'},
-  {label:'PBB-P2 Bangunan ('+pbb+'%)',delta:pbbDelta,max:0,hint:pbbDelta>0?'PBB properti ringan.':pbbDelta<0?'PBB tinggi membebani pemilik bangunan.':'Tarif PBB seimbang.'}
+  {label:_t('Power & water','Listrik & air'),delta:util,max:14,hint:m.use>m.power&&m.use>m.water?_t('Add a Wind Turbine and Water Tower.','Tambah PLTB dan Menara air.'):m.use>m.power?_t('Add a Wind Turbine for power.','Tambah PLTB untuk listrik.'):m.use>m.water?_t('Build a Water Tower.','Bangun Menara air.'):_t('Utilities supplied.','Pasokan terpenuhi.')},
+  {label:_t('Jobs','Lapangan kerja'),delta:work,max:14,hint:work<14?_t('Open a Bakery, Cafe, or Office.','Buka Toko roti, Kafe, atau Perkantoran.'):_t('Plenty of jobs available.','Warga mudah bekerja.')},
+  {label:_t('Parks & green space','Taman & ruang hijau'),delta:green,max:13,hint:green<13?_t('Add a Park or Fountain.','Tambah Taman atau Air mancur.'):_t('Shady and peaceful.','Lingkungan teduh & asri.')},
+  {label:_t('Healthcare','Kesehatan'),delta:health,max:10,hint:health<10?_t('Add or upgrade a Clinic.','Tambah atau tingkatkan Klinik.'):_t('Clinics cover everyone.','Klinik mencukupi.')},
+  {label:_t('Education','Pendidikan'),delta:edu,max:10,hint:edu<10?_t('Build a School for citizens.','Bangun Sekolah untuk warga.'):_t('Schools cover everyone.','Sekolah mencukupi.')},
+  {label:_t('Income Tax ('+pph+'%)','PPh 21 Warga ('+pph+'%)'),delta:pphDelta,max:0,hint:pphDelta>0?_t('Low income tax keeps citizens happy.','PPh warga ringan, daya beli naik.'):pphDelta<0?_t('High income tax hurts mood.','PPh warga tinggi bikin mengeluh.'):_t('Balanced income tax rate.','Tarif PPh warga seimbang.')},
+  {label:_t('Sales & Corp Tax ('+biz+'%)','PPN & PPh Badan ('+biz+'%)'),delta:bizDelta,max:0,hint:bizDelta>0?_t('Business-friendly rates.','Pajak usaha ramah, harga terjangkau.'):bizDelta<0?_t('High business tax raises prices.','Pajak bisnis tinggi menaikkan harga barang.'):_t('Fair business tax rate.','Tarif pajak bisnis wajar (standar PPN 11%).')},
+  {label:_t('Property Tax ('+pbb+'%)','PBB-P2 Bangunan ('+pbb+'%)'),delta:pbbDelta,max:0,hint:pbbDelta>0?_t('Light property tax.','PBB properti ringan.'):pbbDelta<0?_t('High property tax burdens owners.','PBB tinggi membebani pemilik bangunan.'):_t('Balanced property tax.','Tarif PBB seimbang.')}
  ];
- if(s.bus)list.push({label:'Bus gratis',delta:4,max:4,hint:'Transportasi gratis aktif.'});
- if(s.festival)list.push({label:'Festival kota',delta:6,max:6,hint:'Suasana kota meriah.'});
- if(m.isolated)list.push({label:'Akses jalan',delta:-1,max:0,hint:m.isolated+' bangunan belum terhubung jalan.'});
+ if(s.bus)list.push({label:_t('Free transit bus','Bus gratis'),delta:4,max:4,hint:_t('Free public transit active.','Transportasi gratis aktif.')});
+ if(s.festival)list.push({label:_t('City festival','Festival kota'),delta:6,max:6,hint:_t('Festive city mood.','Suasana kota meriah.')});
+ if(m.isolated)list.push({label:_t('Road access','Akses jalan'),delta:-1,max:0,hint:m.isolated+_t(' building(s) disconnected from roads.',' bangunan belum terhubung jalan.')});
  return list;
 }
 function calculate(s){
@@ -342,12 +345,27 @@ const missions=[
  ['Rumah untuk semua','Capai 650 warga. Tambah hunian dan bisnis, lalu biarkan waktu berjalan.',650,1600,s=>s.pop,'flat'],
  ['Hadiah untuk warga','Bangun Taman Cinta sebagai ikon kota yang asri.',1,2500,s=>s.built.love||0,'love']
 ];
+const missionsEN=[
+ ['Build 2 houses','Pick Homes and place two houses beside a road.'],
+ ['Add green space','Build one cherry blossom park for citizens.'],
+ ['Open a local shop','Build a cafe to create jobs.'],
+ ['Expand road network','Drag roads to add six new road tiles.'],
+ ['Upgrade buildings','Tap a building and upgrade it twice.'],
+ ['Clean energy','Build one Wind Turbine and one Water Tower.'],
+ ['Caring city','Build a School and a Clinic.'],
+ ['Happy citizens','Balance taxes & policies to reach 95% happiness.'],
+ ['Homes for everyone','Reach 650 residents. Add homes & jobs, then let time run.'],
+ ['Gift for citizens','Build the Heart Park as a city landmark.']
+];
 function objective(s,m){
  const a=missions[s.quest];
  if(!a)return null;
- const [name,info,total,reward,get,tool]=a, progress=Math.min(total,get(s,m));
+ const [idName,idInfo,total,reward,get,tool]=a, progress=Math.min(total,get(s,m));
+ const en=typeof isEN==='function'&&isEN();
+ const name=en?(missionsEN[s.quest]?.[0]||idName):idName;
+ const info=en?(missionsEN[s.quest]?.[1]||idInfo):idInfo;
  if(!m.net.size&&tool==='home'&&progress<total)
-  return {name,info:'Buat jalan dahulu, lalu bangun rumah di petak di sampingnya.',total,reward,progress,tool:'road',ready:false};
+  return {name,info:en?'Build a road first, then place houses beside it.':'Buat jalan dahulu, lalu bangun rumah di petak di sampingnya.',total,reward,progress,tool:'road',ready:false};
  return {name,info,total,reward,progress,tool,ready:progress===total};
 }
 function advance(s,mins){
@@ -387,34 +405,35 @@ function footprintPreview(s,m,x,y,t){
  return out;
 }
 function reason(s,m,x,y,t){
- if(lockedTeasers[t])return types[t][0]+' segera hadir setelah Natal!';
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
+ if(lockedTeasers[t])return (typeof tName==='function'?tName(t):types[t][0])+_t(' is coming soon!',' segera hadir!');
  if(t==='clear'){
   const b=m.occ.get(key(x,y));
-  if(!inside(x,y))return 'Di luar batas kota';
-  if(river(x,y))return 'Sungai ini dilindungi';
-  if(lockedLand(x,y,s))return NORTH_LOCK_MSG;
-  return !b?'Lahan sudah kosong':b.t==='hall'?'Kantor Wali Kota dilindungi':b.t==='xmas_tree'?'Pohon Natal barang limited — ketuk lalu pilih Simpan agar tidak hilang':'';
+  if(!inside(x,y))return _t('Outside city border','Di luar batas kota');
+  if(river(x,y))return _t('This river is protected','Sungai ini dilindungi');
+  if(lockedLand(x,y,s))return northLockMsg();
+  return !b?_t('Tile is already empty','Lahan sudah kosong'):b.t==='hall'?_t('City Hall is protected','Kantor Wali Kota dilindungi'):b.t==='xmas_tree'?_t('Limited Christmas Tree — tap it and choose Store so it is never lost','Pohon Natal barang limited — ketuk lalu pilih Simpan agar tidak hilang'):'';
  }
  const w=newSize(t);
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
   const cx=x+dx,cy=y+dy;
-  if(!inside(cx,cy))return 'Di luar batas kota';
-  if(river(cx,cy))return 'Sungai ini dilindungi';
-  if(lockedLand(cx,cy,s))return NORTH_LOCK_MSG;
-  if(m.occ.has(key(cx,cy)))return 'Lahan sudah terisi';
+  if(!inside(cx,cy))return _t('Outside city border','Di luar batas kota');
+  if(river(cx,cy))return _t('This river is protected','Sungai ini dilindungi');
+  if(lockedLand(cx,cy,s))return northLockMsg();
+  if(m.occ.has(key(cx,cy)))return _t('Tile is occupied','Lahan sudah terisi');
  }
- if(t==='hall'&&activeCount(s,'hall')>=1)return 'Kantor Wali Kota sudah berdiri';
+ if(t==='hall'&&activeCount(s,'hall')>=1)return _t('City Hall is already built','Kantor Wali Kota sudah berdiri');
  if(t==='bundaran_hi'){
-  if(m.level<3)return 'Terbuka di Level 3';
-  if(activeCount(s,'bundaran_hi')>=1)return 'Bundaran HI hanya bisa dipasang satu di kota';
+  if(m.level<3)return _t('Unlocks at Level 3','Terbuka di Level 3');
+  if(activeCount(s,'bundaran_hi')>=1)return _t('Only one HI Roundabout allowed','Bundaran HI hanya bisa dipasang satu di kota');
  }
- if(t==='love'&&s.quest<9)return 'Selesaikan 9 misi untuk membukanya';
+ if(t==='love'&&s.quest<9)return _t('Complete 9 quests to unlock','Selesaikan 9 misi untuk membukanya');
  if(t==='xmas_tree'){
   const yr=pendingTreeYear(s);
-  if(!yr)return 'Pohon Natal hanya didapat 1× per tahun dari event atau surat Natal';
+  if(!yr)return _t('Christmas Tree is earned 1× per year from the Holiday event or letter','Pohon Natal hanya didapat 1× per tahun dari event atau surat Natal');
  }
- if(s.money<buildCost(s,t))return 'Koin belum cukup';
- return t!=='road'&&!m.linked(x,y,w)?(m.net.size?'Pilih lahan di sisi jalan utama':'Buat jalan dahulu'):'';
+ if(s.money<buildCost(s,t))return _t('Not enough coins','Koin belum cukup');
+ return t!=='road'&&!m.linked(x,y,w)?(m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu')):'';
 }
 function price(b){return Math.floor(cellPaid(b)/2)}
 function setCell(s,x,y,t){

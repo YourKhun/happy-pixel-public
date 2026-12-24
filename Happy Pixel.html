@@ -931,20 +931,21 @@ function canMoveBuilding(m,b){
  return !!(b&&!isRoad(b.t)&&!(b.t==='hall'&&m.v1));
 }
 function moveReason(s,m,b,nx,ny){
- if(!canMoveBuilding(m,b))return b?.t==='hall'?'Kantor Wali Kota lama tetap di lokasi asal':'Bangunan ini tidak bisa dipindahkan';
- if(nx===b.x&&ny===b.y)return 'Pilih lokasi baru yang berbeda';
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
+ if(!canMoveBuilding(m,b))return b?.t==='hall'?_t('Original City Hall stays in place','Kantor Wali Kota lama tetap di lokasi asal'):_t('This building cannot be moved','Bangunan ini tidak bisa dipindahkan');
+ if(nx===b.x&&ny===b.y)return _t('Pick a different tile','Pilih lokasi baru yang berbeda');
  const w=cellSize(b);
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
   const cx=nx+dx,cy=ny+dy;
-  if(!inside(cx,cy))return 'Di luar batas kota';
-  if(river(cx,cy))return 'Sungai ini dilindungi';
-  if(lockedLand(cx,cy,s))return NORTH_LOCK_MSG;
+  if(!inside(cx,cy))return _t('Outside city border','Di luar batas kota');
+  if(river(cx,cy))return _t('This river is protected','Sungai ini dilindungi');
+  if(lockedLand(cx,cy,s))return northLockMsg();
   const occ=m.occ.get(key(cx,cy));
-  if(occ&&occ!==b)return 'Lahan sudah terisi';
+  if(occ&&occ!==b)return _t('Tile is occupied','Lahan sudah terisi');
  }
  const cost=moveCost(b);
- if(s.money<cost)return 'Koin belum cukup ('+fmt(cost)+' koin)';
- if(!m.linked(nx,ny,w))return m.net.size?'Pilih lahan di sisi jalan utama':'Buat jalan dahulu';
+ if(s.money<cost)return _t('Not enough coins ('+fmt(cost)+' coins)','Koin belum cukup ('+fmt(cost)+' koin)');
+ if(!m.linked(nx,ny,w))return m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu');
  return '';
 }
 function moveFootprintPreview(s,m,b,nx,ny){
@@ -1044,7 +1045,8 @@ const river=(x,y)=>y===-4||y===-5;
 const NORTH_BANK_LOCKED=true;
 const isV1Save=s=>s?.cells?.['0,0']?.t==='hall'&&cellSize(s.cells['0,0'])===1;
 const lockedLand=(x,y,s=state)=>NORTH_BANK_LOCKED&&y<=-6&&!isV1Save(s);
-const NORTH_LOCK_MSG='Lahan seberang sungai masih terkunci · Tunggu update berikutnya ya ♡';
+const NORTH_LOCK_MSG='Across the river is still locked · Coming in the next update!';
+const northLockMsg=()=>typeof tr==='function'?tr('Across the river is still locked · Coming in the next update!','Lahan seberang sungai masih terkunci · Tunggu update berikutnya ya ♡'):NORTH_LOCK_MSG;
 function placedTreeYears(s){
  const years=new Set();
  for(const b of Object.values(s?.cells||{}))if(b.t==='xmas_tree')years.add(Number.isSafeInteger(b.year)?b.year:2026);
@@ -1131,19 +1133,20 @@ function happinessFactors(s,m){
  const pphDelta=-3*(pph-9);
  const bizDelta=Math.round(-1.2*(biz-11));
  const pbbDelta=Math.round(-1.5*(pbb-2));
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
  const list=[
-  {label:'Listrik & air',delta:util,max:14,hint:m.use>m.power&&m.use>m.water?'Tambah PLTB dan Menara air.':m.use>m.power?'Tambah PLTB untuk listrik.':m.use>m.water?'Bangun Menara air.':'Pasokan terpenuhi.'},
-  {label:'Lapangan kerja',delta:work,max:14,hint:work<14?'Buka Toko roti, Kafe, atau Perkantoran.':'Warga mudah bekerja.'},
-  {label:'Taman & ruang hijau',delta:green,max:13,hint:green<13?'Tambah Taman atau Air mancur.':'Lingkungan teduh & asri.'},
-  {label:'Kesehatan',delta:health,max:10,hint:health<10?'Tambah atau tingkatkan Klinik.':'Klinik mencukupi.'},
-  {label:'Pendidikan',delta:edu,max:10,hint:edu<10?'Bangun Sekolah untuk warga.':'Sekolah mencukupi.'},
-  {label:'PPh 21 Warga ('+pph+'%)',delta:pphDelta,max:0,hint:pphDelta>0?'PPh warga ringan, daya beli naik.':pphDelta<0?'PPh warga tinggi bikin mengeluh.':'Tarif PPh warga seimbang.'},
-  {label:'PPN & PPh Badan ('+biz+'%)',delta:bizDelta,max:0,hint:bizDelta>0?'Pajak usaha ramah, harga terjangkau.':bizDelta<0?'Pajak bisnis tinggi menaikkan harga barang.':'Tarif pajak bisnis wajar (standar PPN 11%).'},
-  {label:'PBB-P2 Bangunan ('+pbb+'%)',delta:pbbDelta,max:0,hint:pbbDelta>0?'PBB properti ringan.':pbbDelta<0?'PBB tinggi membebani pemilik bangunan.':'Tarif PBB seimbang.'}
+  {label:_t('Power & water','Listrik & air'),delta:util,max:14,hint:m.use>m.power&&m.use>m.water?_t('Add a Wind Turbine and Water Tower.','Tambah PLTB dan Menara air.'):m.use>m.power?_t('Add a Wind Turbine for power.','Tambah PLTB untuk listrik.'):m.use>m.water?_t('Build a Water Tower.','Bangun Menara air.'):_t('Utilities supplied.','Pasokan terpenuhi.')},
+  {label:_t('Jobs','Lapangan kerja'),delta:work,max:14,hint:work<14?_t('Open a Bakery, Cafe, or Office.','Buka Toko roti, Kafe, atau Perkantoran.'):_t('Plenty of jobs available.','Warga mudah bekerja.')},
+  {label:_t('Parks & green space','Taman & ruang hijau'),delta:green,max:13,hint:green<13?_t('Add a Park or Fountain.','Tambah Taman atau Air mancur.'):_t('Shady and peaceful.','Lingkungan teduh & asri.')},
+  {label:_t('Healthcare','Kesehatan'),delta:health,max:10,hint:health<10?_t('Add or upgrade a Clinic.','Tambah atau tingkatkan Klinik.'):_t('Clinics cover everyone.','Klinik mencukupi.')},
+  {label:_t('Education','Pendidikan'),delta:edu,max:10,hint:edu<10?_t('Build a School for citizens.','Bangun Sekolah untuk warga.'):_t('Schools cover everyone.','Sekolah mencukupi.')},
+  {label:_t('Income Tax ('+pph+'%)','PPh 21 Warga ('+pph+'%)'),delta:pphDelta,max:0,hint:pphDelta>0?_t('Low income tax keeps citizens happy.','PPh warga ringan, daya beli naik.'):pphDelta<0?_t('High income tax hurts mood.','PPh warga tinggi bikin mengeluh.'):_t('Balanced income tax rate.','Tarif PPh warga seimbang.')},
+  {label:_t('Sales & Corp Tax ('+biz+'%)','PPN & PPh Badan ('+biz+'%)'),delta:bizDelta,max:0,hint:bizDelta>0?_t('Business-friendly rates.','Pajak usaha ramah, harga terjangkau.'):bizDelta<0?_t('High business tax raises prices.','Pajak bisnis tinggi menaikkan harga barang.'):_t('Fair business tax rate.','Tarif pajak bisnis wajar (standar PPN 11%).')},
+  {label:_t('Property Tax ('+pbb+'%)','PBB-P2 Bangunan ('+pbb+'%)'),delta:pbbDelta,max:0,hint:pbbDelta>0?_t('Light property tax.','PBB properti ringan.'):pbbDelta<0?_t('High property tax burdens owners.','PBB tinggi membebani pemilik bangunan.'):_t('Balanced property tax.','Tarif PBB seimbang.')}
  ];
- if(s.bus)list.push({label:'Bus gratis',delta:4,max:4,hint:'Transportasi gratis aktif.'});
- if(s.festival)list.push({label:'Festival kota',delta:6,max:6,hint:'Suasana kota meriah.'});
- if(m.isolated)list.push({label:'Akses jalan',delta:-1,max:0,hint:m.isolated+' bangunan belum terhubung jalan.'});
+ if(s.bus)list.push({label:_t('Free transit bus','Bus gratis'),delta:4,max:4,hint:_t('Free public transit active.','Transportasi gratis aktif.')});
+ if(s.festival)list.push({label:_t('City festival','Festival kota'),delta:6,max:6,hint:_t('Festive city mood.','Suasana kota meriah.')});
+ if(m.isolated)list.push({label:_t('Road access','Akses jalan'),delta:-1,max:0,hint:m.isolated+_t(' building(s) disconnected from roads.',' bangunan belum terhubung jalan.')});
  return list;
 }
 function calculate(s){
@@ -1237,12 +1240,27 @@ const missions=[
  ['Rumah untuk semua','Capai 650 warga. Tambah hunian dan bisnis, lalu biarkan waktu berjalan.',650,1600,s=>s.pop,'flat'],
  ['Hadiah untuk warga','Bangun Taman Cinta sebagai ikon kota yang asri.',1,2500,s=>s.built.love||0,'love']
 ];
+const missionsEN=[
+ ['Build 2 houses','Pick Homes and place two houses beside a road.'],
+ ['Add green space','Build one cherry blossom park for citizens.'],
+ ['Open a local shop','Build a cafe to create jobs.'],
+ ['Expand road network','Drag roads to add six new road tiles.'],
+ ['Upgrade buildings','Tap a building and upgrade it twice.'],
+ ['Clean energy','Build one Wind Turbine and one Water Tower.'],
+ ['Caring city','Build a School and a Clinic.'],
+ ['Happy citizens','Balance taxes & policies to reach 95% happiness.'],
+ ['Homes for everyone','Reach 650 residents. Add homes & jobs, then let time run.'],
+ ['Gift for citizens','Build the Heart Park as a city landmark.']
+];
 function objective(s,m){
  const a=missions[s.quest];
  if(!a)return null;
- const [name,info,total,reward,get,tool]=a, progress=Math.min(total,get(s,m));
+ const [idName,idInfo,total,reward,get,tool]=a, progress=Math.min(total,get(s,m));
+ const en=typeof isEN==='function'&&isEN();
+ const name=en?(missionsEN[s.quest]?.[0]||idName):idName;
+ const info=en?(missionsEN[s.quest]?.[1]||idInfo):idInfo;
  if(!m.net.size&&tool==='home'&&progress<total)
-  return {name,info:'Buat jalan dahulu, lalu bangun rumah di petak di sampingnya.',total,reward,progress,tool:'road',ready:false};
+  return {name,info:en?'Build a road first, then place houses beside it.':'Buat jalan dahulu, lalu bangun rumah di petak di sampingnya.',total,reward,progress,tool:'road',ready:false};
  return {name,info,total,reward,progress,tool,ready:progress===total};
 }
 function advance(s,mins){
@@ -1282,34 +1300,35 @@ function footprintPreview(s,m,x,y,t){
  return out;
 }
 function reason(s,m,x,y,t){
- if(lockedTeasers[t])return types[t][0]+' segera hadir setelah Natal!';
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
+ if(lockedTeasers[t])return (typeof tName==='function'?tName(t):types[t][0])+_t(' is coming soon!',' segera hadir!');
  if(t==='clear'){
   const b=m.occ.get(key(x,y));
-  if(!inside(x,y))return 'Di luar batas kota';
-  if(river(x,y))return 'Sungai ini dilindungi';
-  if(lockedLand(x,y,s))return NORTH_LOCK_MSG;
-  return !b?'Lahan sudah kosong':b.t==='hall'?'Kantor Wali Kota dilindungi':b.t==='xmas_tree'?'Pohon Natal barang limited — ketuk lalu pilih Simpan agar tidak hilang':'';
+  if(!inside(x,y))return _t('Outside city border','Di luar batas kota');
+  if(river(x,y))return _t('This river is protected','Sungai ini dilindungi');
+  if(lockedLand(x,y,s))return northLockMsg();
+  return !b?_t('Tile is already empty','Lahan sudah kosong'):b.t==='hall'?_t('City Hall is protected','Kantor Wali Kota dilindungi'):b.t==='xmas_tree'?_t('Limited Christmas Tree — tap it and choose Store so it is never lost','Pohon Natal barang limited — ketuk lalu pilih Simpan agar tidak hilang'):'';
  }
  const w=newSize(t);
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
   const cx=x+dx,cy=y+dy;
-  if(!inside(cx,cy))return 'Di luar batas kota';
-  if(river(cx,cy))return 'Sungai ini dilindungi';
-  if(lockedLand(cx,cy,s))return NORTH_LOCK_MSG;
-  if(m.occ.has(key(cx,cy)))return 'Lahan sudah terisi';
+  if(!inside(cx,cy))return _t('Outside city border','Di luar batas kota');
+  if(river(cx,cy))return _t('This river is protected','Sungai ini dilindungi');
+  if(lockedLand(cx,cy,s))return northLockMsg();
+  if(m.occ.has(key(cx,cy)))return _t('Tile is occupied','Lahan sudah terisi');
  }
- if(t==='hall'&&activeCount(s,'hall')>=1)return 'Kantor Wali Kota sudah berdiri';
+ if(t==='hall'&&activeCount(s,'hall')>=1)return _t('City Hall is already built','Kantor Wali Kota sudah berdiri');
  if(t==='bundaran_hi'){
-  if(m.level<3)return 'Terbuka di Level 3';
-  if(activeCount(s,'bundaran_hi')>=1)return 'Bundaran HI hanya bisa dipasang satu di kota';
+  if(m.level<3)return _t('Unlocks at Level 3','Terbuka di Level 3');
+  if(activeCount(s,'bundaran_hi')>=1)return _t('Only one HI Roundabout allowed','Bundaran HI hanya bisa dipasang satu di kota');
  }
- if(t==='love'&&s.quest<9)return 'Selesaikan 9 misi untuk membukanya';
+ if(t==='love'&&s.quest<9)return _t('Complete 9 quests to unlock','Selesaikan 9 misi untuk membukanya');
  if(t==='xmas_tree'){
   const yr=pendingTreeYear(s);
-  if(!yr)return 'Pohon Natal hanya didapat 1× per tahun dari event atau surat Natal';
+  if(!yr)return _t('Christmas Tree is earned 1× per year from the Holiday event or letter','Pohon Natal hanya didapat 1× per tahun dari event atau surat Natal');
  }
- if(s.money<buildCost(s,t))return 'Koin belum cukup';
- return t!=='road'&&!m.linked(x,y,w)?(m.net.size?'Pilih lahan di sisi jalan utama':'Buat jalan dahulu'):'';
+ if(s.money<buildCost(s,t))return _t('Not enough coins','Koin belum cukup');
+ return t!=='road'&&!m.linked(x,y,w)?(m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu')):'';
 }
 function price(b){return Math.floor(cellPaid(b)/2)}
 function setCell(s,x,y,t){
@@ -1444,7 +1463,7 @@ function toggleWeatherFx(){
  try{localStorage.setItem('happy-pixel-public.fx',weatherFx?'on':'off')}catch{}
  if(typeof sfx==='function')sfx('tap');else ding();
  settings();
- toast(weatherFx?'Efek salju & lampu aktif':'Mode hemat baterai: efek gerak dimatikan');
+ toast(weatherFx?tr('Snow & light FX enabled','Efek salju & lampu aktif'):tr('Battery saver: motion FX disabled','Mode hemat baterai: efek gerak dimatikan'));
 }
 function gameCalendarDate(){
  if(seasonDateOverride)return new Date(seasonDateOverride);
@@ -1504,25 +1523,25 @@ function updateEventBadge(){
 }
 function openChristmasEvent(){
  const ev=activeEvent();
- if(!ev||ev.kind!=='natal'){toast('Event Natal aktif tanggal 20–28 Desember.');return}
+ if(!ev||ev.kind!=='natal'){toast(tr('Christmas Event is active Dec 20–28.','Event Natal aktif tanggal 20–28 Desember.'));return}
  closeDialog();choose(null);
  const claimed=christmasTreeClaimed(ev.year,state);
  const pendingYr=typeof pendingTreeYear==='function'?pendingTreeYear(state):null;
- const mayor=esc(state.mayor||'Wali Kota');
+ const mayor=esc(state.mayor||tr('Mayor','Wali Kota'));
  const msg=claimed?
-  (pendingYr?'Hadiah Natal '+ev.year+' sudah kamu terima! Pohon Natal kenangan '+pendingYr+' siap dipasang gratis di tepi jalan kota (tidak bisa dibeli, gratis dipindah).':
-   'Selamat Natal, '+mayor+'! Pohon Natal '+ev.year+' sudah jadi kenangan permanen di kotamu. Salju lembut dan lampu Natal aktif hingga 28 Desember. Cek juga menu <b>Surat</b> ya ♡'):
-  'Selamat Natal, '+mayor+'! Kota kita diselimuti salju dan lampu berkelip. Ambil hadiah Natal '+ev.year+': <b>+500 koin</b> dan <b>Pohon Natal '+ev.year+'</b> (hadiah event 1× per tahun, tidak bisa dibeli, berplakat tahun '+ev.year+', gratis dipindah). Cek juga menu <b>Surat</b> ya ♡';
- const actionBtn=!claimed?btn('claimNatal',art('gift',22)+'Ambil hadiah Natal','primary'):
-  pendingYr?btn('placeXmasTree',art('xmas_tree',24)+'Pasang Pohon Natal '+pendingYr,'primary'):
-  btn('close','Tutup','primary');
+  (pendingYr?tr('Your '+ev.year+' Christmas gift is claimed! Your limited '+ev.year+' Christmas Tree is ready to place for free by a road.','Hadiah Natal '+ev.year+' sudah kamu terima! Pohon Natal kenangan '+ev.year+' siap dipasang gratis di tepi jalan kota (tidak bisa dibeli, gratis dipindah).'):
+   tr('Merry Christmas, '+mayor+'! Your '+ev.year+' Christmas Tree is part of your city permanently. Soft snow & twinkling lights run through Dec 28. Check <b>Mail</b> too!','Selamat Natal, '+mayor+'! Pohon Natal '+ev.year+' sudah jadi kenangan permanen di kotamu. Salju lembut dan lampu Natal aktif hingga 28 Desember. Cek juga menu <b>Surat</b> ya ♡')):
+  tr('Merry Christmas, '+mayor+'! Soft snow and twinkling lights fill your city. Claim your '+ev.year+' gift: <b>+500 coins</b> and a limited <b>'+ev.year+' Christmas Tree</b> keepsake (1×/year, free to move & store). Check <b>Mail</b> too!','Selamat Natal, '+mayor+'! Kota kita diselimuti salju dan lampu berkelip. Ambil hadiah Natal '+ev.year+': <b>+500 koin</b> dan <b>Pohon Natal '+ev.year+'</b> (hadiah event 1× per tahun, tidak bisa dibeli, berplakat tahun '+ev.year+', gratis dipindah). Cek juga menu <b>Surat</b> ya ♡');
+ const actionBtn=!claimed?btn('claimNatal',art('gift',22)+tr('Claim Christmas gift','Ambil hadiah Natal'),'primary'):
+  pendingYr?btn('placeXmasTree',art('xmas_tree',24)+tr('Place Tree '+pendingYr,'Pasang Pohon Natal '+pendingYr),'primary'):
+  btn('close',tr('Close','Tutup'),'primary');
  panel='natal';
  $('shade').classList.add('presidentDialog');
  $('shade').hidden=false;
  $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
-  '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><small>Event Natal '+ev.year+'</small></div>'+
-  '<h2 id="dialogTitle">Selamat Natal!</h2><p>'+msg+'</p></div></div>'+
-  '<div class="presidentActions">'+(claimed&&!pendingYr?'':btn('close','Nanti saja'))+actionBtn+'</div>';
+  '<div class="presidentText"><div class="presidentTop"><span class="speaker">'+tr('President Bima','Presiden Bima')+'</span><small>'+tr('Christmas '+ev.year,'Event Natal '+ev.year)+'</small></div>'+
+  '<h2 id="dialogTitle">'+tr('Merry Christmas!','Selamat Natal!')+'</h2><p>'+msg+'</p></div></div>'+
+  '<div class="presidentActions">'+(claimed&&!pendingYr?'':btn('close',tr('Later','Nanti saja')))+actionBtn+'</div>';
 }
 function claimChristmasGift(yearOverride){
  const ev=activeEvent();
@@ -1535,34 +1554,34 @@ function claimChristmasGift(yearOverride){
  state.money+=500;
  historyList=[];
  changed();ding(true);celebrate();
- toast('Hadiah Natal '+ev.year+' +500 koin & Pohon Natal '+ev.year+' terbuka!');
+ toast(tr('Christmas '+ev.year+' gift: +500 coins & Tree '+ev.year+' unlocked!','Hadiah Natal '+ev.year+' +500 koin & Pohon Natal '+ev.year+' terbuka!'));
  openChristmasEvent();
 }
 function placeChristmasTree(){
  const yr=typeof pendingTreeYear==='function'?pendingTreeYear(state):null;
  if(!yr){closeDialog();return}
  closeDialog();choose('xmas_tree');
- toast('Pasang Pohon Natal '+yr+' (gratis) di tepi jalan.');
+ toast(tr('Place Christmas Tree '+yr+' (free) beside a road.','Pasang Pohon Natal '+yr+' (gratis) di tepi jalan.'));
 }
 function openNewYearEvent(){
  const ev=activeEvent();
- if(!ev||ev.kind!=='newyear'){toast('Event Tahun Baru aktif tanggal 1–3 Januari.');return}
+ if(!ev||ev.kind!=='newyear'){toast(tr('New Year Event runs Jan 1–3.','Event Tahun Baru aktif tanggal 1–3 Januari.'));return}
  clearTimeout(newYearDialogTimer);newYearDialogTimer=0;
  closeDialog();choose(null);
  const claimed=hasClaimed(ev.id);
- const mayor=esc(state.mayor||'Wali Kota');
+ const mayor=esc(state.mayor||tr('Mayor','Wali Kota'));
  const cityName=esc(state.name||GAME_TITLE);
  const msg=claimed?
-  'Selamat Tahun Baru '+ev.year+', '+mayor+'! Hadiah tahun barumu sudah diterima. Kamu tetap bisa menyalakan pertunjukan kembang api di langit '+cityName+' kapan saja. Cek juga menu <b>Surat</b> ya ♡':
-  'Selamat Tahun Baru '+ev.year+', '+mayor+'! Langit '+cityName+' menyala dengan kembang api untukmu. Ambil hadiah Tahun Baru '+ev.year+': <b>+500 koin</b> (1× per tahun) dan cek pesan spesial di menu <b>Surat</b> ya ♡';
- const leftBtn=claimed?btn('close','Tutup'):btn('replayFireworks','Kembang Api');
- const rightBtn=claimed?btn('replayFireworks',art('firework',22)+'Nyalakan Kembang Api','primary'):btn('claimNewYear',art('firework',22)+'Ambil +500 koin','primary');
+  tr('Happy New Year '+ev.year+', '+mayor+'! You already claimed your gift. Replay the fireworks show over '+cityName+' anytime! Check <b>Mail</b> too.','Selamat Tahun Baru '+ev.year+', '+mayor+'! Hadiah tahun barumu sudah diterima. Kamu tetap bisa menyalakan pertunjukan kembang api di langit '+cityName+' kapan saja. Cek juga menu <b>Surat</b> ya ♡'):
+  tr('Happy New Year '+ev.year+', '+mayor+'! Fireworks light up '+cityName+'! Claim your '+ev.year+' gift: <b>+500 coins</b> (1×/year) and check <b>Mail</b>.','Selamat Tahun Baru '+ev.year+', '+mayor+'! Langit '+cityName+' menyala dengan kembang api untukmu. Ambil hadiah Tahun Baru '+ev.year+': <b>+500 koin</b> (1× per tahun) dan cek pesan spesial di menu <b>Surat</b> ya ♡');
+ const leftBtn=claimed?btn('close',tr('Close','Tutup')):btn('replayFireworks',tr('Fireworks','Kembang Api'));
+ const rightBtn=claimed?btn('replayFireworks',art('firework',22)+tr('Launch Fireworks','Nyalakan Kembang Api'),'primary'):btn('claimNewYear',art('firework',22)+tr('Claim +500 coins','Ambil +500 koin'),'primary');
  panel='newyear';
  $('shade').classList.add('presidentDialog');
  $('shade').hidden=false;
  $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
-  '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><small>Tahun Baru '+ev.year+'</small></div>'+
-  '<h2 id="dialogTitle">Selamat Tahun Baru '+ev.year+'!</h2><p>'+msg+'</p></div></div>'+
+  '<div class="presidentText"><div class="presidentTop"><span class="speaker">'+tr('President Bima','Presiden Bima')+'</span><small>'+tr('New Year '+ev.year,'Tahun Baru '+ev.year)+'</small></div>'+
+  '<h2 id="dialogTitle">'+tr('Happy New Year '+ev.year+'!','Selamat Tahun Baru '+ev.year+'!')+'</h2><p>'+msg+'</p></div></div>'+
   '<div class="presidentActions">'+leftBtn+rightBtn+'</div>';
 }
 function claimNewYearGift(){
@@ -1576,7 +1595,7 @@ function claimNewYearGift(){
  if(typeof sfx==='function')sfx('newyear');else ding(true);
  celebrate();
  if(typeof startFireworks==='function')startFireworks(18);
- toast('Hadiah Tahun Baru '+ev.year+' +500 koin diterima! 🎆');
+ toast(tr('New Year '+ev.year+' +500 coins claimed! 🎆','Hadiah Tahun Baru '+ev.year+' +500 koin diterima! 🎆'));
  openNewYearEvent();
 }
 function replayNewYearFireworks(){
@@ -1584,14 +1603,14 @@ function replayNewYearFireworks(){
  closeDialog();choose(null);
  if(typeof startFireworks==='function')startFireworks(20);
  if(typeof sfx==='function')sfx('newyear');else ding(true);
- toast('🎆 Kembang api Tahun Baru menyala di langit kotamu!');
+ toast(tr('🎆 New Year fireworks light up your city sky!','🎆 Kembang api Tahun Baru menyala di langit kotamu!'));
 }
 function triggerNewYearCelebration(year){
  markClaimed('newyear-show-'+year);
  save();
  if(typeof startFireworks==='function')startFireworks(22);
  if(typeof sfx==='function')sfx('newyear');else ding(true);
- toast('🎆 Selamat Tahun Baru '+year+'! Cek juga menu Surat ♡');
+ toast(tr('🎆 Happy New Year '+year+'! Check Mail too!','🎆 Selamat Tahun Baru '+year+'! Cek juga menu Surat ♡'));
  hud();
  clearTimeout(newYearDialogTimer);
  newYearDialogTimer=setTimeout(()=>{
@@ -3561,7 +3580,7 @@ function finishWorld(){
  if(typeof NORTH_BANK_LOCKED!=='undefined'&&NORTH_BANK_LOCKED&&!city.v1){
   const [lx,ly]=project(0,-8);
   if(lx>-100&&lx<screen.width+100&&ly>-40&&ly<screen.height+40){
-   const bw=152,bh=31,bx=Math.round(lx-bw/2),by=Math.round(ly-bh/2);
+   const bw=158,bh=31,bx=Math.round(lx-bw/2),by=Math.round(ly-bh/2);
    rect(bx-2,by+2,bw+4,bh,'rgba(26,42,68,.24)');
    rect(bx,by,bw,bh,'#492f36');rect(bx+2,by+2,bw-4,bh-4,'#fff4d5');rect(bx+2,by+bh-5,bw-4,3,'#e3b57d');
    rect(bx+bw/2-2,by+bh,4,10,'#492f36');rect(bx+bw/2-1,by+bh,2,9,'#9f6b43');
@@ -3570,9 +3589,9 @@ function finishWorld(){
    rect(bx+9,by+13,11,9,'#492f36');rect(bx+10,by+14,9,7,'#ffca43');rect(bx+14,by+16,2,3,'#492f36');
    g.save();g.textAlign='left';
    g.font='900 8.5px Nunito,sans-serif';g.fillStyle='#492f36';
-   g.fillText('Seberang Sungai · Terkunci',bx+25,by+13);
+   g.fillText(typeof tr==='function'?tr('Across the River · Locked','Seberang Sungai · Terkunci'):'Across the River · Locked',bx+25,by+13);
    g.font='800 7.2px Nunito,sans-serif';g.fillStyle='#7f523d';
-   g.fillText('Tunggu update berikutnya',bx+25,by+22.5);
+   g.fillText(typeof tr==='function'?tr('Coming in next update','Tunggu update berikutnya'):'Coming in next update',bx+25,by+22.5);
    g.restore();
   }
  }
@@ -3942,7 +3961,7 @@ function hud(){
 function show(title,id,html){
  if(!panel&&typeof sfx==='function')sfx('open');
  panel=id;$('shade').hidden=false;$('float').hidden=true;
- $('dialog').innerHTML='<div class="heading">'+art(id,38)+'<h2 id="dialogTitle">'+title+'</h2><button aria-label="Tutup" data-do="close">×</button></div><div class="body">'+html+'</div>';
+ $('dialog').innerHTML='<div class="heading">'+art(id,38)+'<h2 id="dialogTitle">'+title+'</h2><button aria-label="'+tr('Close','Tutup')+'" data-do="close">×</button></div><div class="body">'+html+'</div>';
 }
 function closeDialog(){
  if(panel==='president'||panel==='natal'||panel==='newyear')$('shade').classList.remove('presidentDialog');
@@ -4013,37 +4032,37 @@ function choose(t){
 }
 function openMission(){
  const q=objective(state,city);
- if(!q){show('Kota impian','quest','<h3>Semua misi selesai!</h3><p>Selamat, Wali Kota '+esc(state.mayor)+'! Kota ini sudah punya semua yang kita butuhkan.</p><p class="note">Kalau nanti kita lupa jalan pulang, kita ketemu di Taman Cinta, ya? ♡</p><p>Kamu bisa terus membangun dan merawat kota ini.</p>'+actions(btn('mail','Buka surat','primary'),btn('close','Lanjut main')));return}
- show('Misi Wali Kota','quest','<small>MISI '+(state.quest+1)+' DARI '+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row('Hadiah',coins(q.reward))+row('Pengalaman','+40 XP')+actions(btn(q.ready?'claim':'go',q.ready?'Ambil hadiah':q.tool==='road'&&!city.net.size?'Buat jalan':q.tool?'Mulai bangun':state.quest===4?'Pilih bangunan':'Kelola kota','primary')));
+ if(!q){show(tr('Dream City','Kota impian'),'quest','<h3>'+tr('All quests completed!','Semua misi selesai!')+'</h3><p>'+tr('Congratulations, Mayor '+esc(state.mayor)+'! Your city has everything citizens need.','Selamat, Wali Kota '+esc(state.mayor)+'! Kota ini sudah punya semua yang warga butuhkan.')+'</p><p class="note">'+tr('Keep growing, decorating, and caring for your cozy town! ♡','Kamu bisa terus membangun dan merawat kota ini.')+'</p>'+actions(btn('mail',tr('Open mail','Buka surat'),'primary'),btn('close',tr('Keep playing','Lanjut main'))));return}
+ show(tr('Mayor Quests','Misi Wali Kota'),'quest','<small>'+tr('QUEST ','MISI ')+(state.quest+1)+tr(' OF ',' DARI ')+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row(tr('Reward','Hadiah'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+40 XP')+actions(btn(q.ready?'claim':'go',q.ready?tr('Claim reward','Ambil hadiah'):q.tool==='road'&&!city.net.size?tr('Build road','Buat jalan'):q.tool?tr('Start building','Mulai bangun'):state.quest===4?tr('Pick building','Pilih bangunan'):tr('Manage city','Kelola kota'),'primary')));
 }
 function openHappiness(){
  const m=city,s=state,face=happyFace(s,m);
- const mood=!s.pop?'Belum ada warga':m.happy>=75?'Warga sangat bahagia!':m.happy>=45?'Warga cukup nyaman':'Warga mulai mengeluh';
+ const mood=!s.pop?tr('No citizens yet','Belum ada warga'):m.happy>=75?tr('Citizens are very happy!','Warga sangat bahagia!'):m.happy>=45?tr('Citizens feel okay','Warga cukup nyaman'):tr('Citizens are unhappy','Warga mulai mengeluh');
  const factors=happinessFactors(s,m);
  const rows=factors.map(f=>{
   const sign=f.delta>0?'+':'';
   const cls=f.delta<0?'minus':(f.max&&f.delta<f.max)?'':'plus';
-  const badge=f.label==='Akses jalan'?'!':(f.max?sign+f.delta+' / '+f.max:sign+f.delta+'%');
+  const badge=f.label===tr('Road access','Akses jalan')?'!':(f.max?sign+f.delta+' / '+f.max:sign+f.delta+'%');
   return '<div class="happyRow"><div><b>'+f.label+'</b><small>'+f.hint+'</small></div><b class="'+cls+'">'+badge+'</b></div>';
  }).join('');
- show('Kepuasan warga',face,
+ show(tr('Citizen Happiness','Kepuasan warga'),face,
   '<div class="happyHero">'+art(face,48)+'<div><strong>'+(s.pop?m.happy+'%':'–')+'</strong><span>'+mood+'</span></div></div>'+
-  (s.pop?rows:'<p>Bangun jalan, rumah, air, dan listrik supaya warga mulai pindah ke kotamu.</p>')+
-  actions(btn('manage','Atur di Kelola','primary'),btn('close','Tutup')));
+  (s.pop?rows:'<p>'+tr('Build roads, homes, water, and power so citizens move in.','Bangun jalan, rumah, air, dan listrik supaya warga mulai pindah ke kotamu.')+'</p>')+
+  actions(btn('manage',tr('Open Manage','Atur di Kelola'),'primary'),btn('close',tr('Close','Tutup'))));
 }
 function manage(){
  const m=city,s=state;
  const check=(id,name,v)=>'<label class="row">'+name+'<input type="checkbox" id="'+id+'" '+(v?'checked':'')+'></label>';
  let warnings=[];
- if(m.isolated)warnings.push(m.isolated+' bangunan terputus dari jaringan utama. Sambungkan jalannya.');
- if(m.use>m.power)warnings.push('Tambahkan PLTB.');
- if(m.use>m.water)warnings.push('Bangun menara air.');
- if(m.outOfPower>0)warnings.push(m.outOfPower+' bangunan di luar jangkauan listrik PLTB.');
- if(m.outOfWater>0)warnings.push(m.outOfWater+' bangunan di luar jangkauan menara air.');
- if(m.jobs<s.pop*.65)warnings.push('Buka bisnis untuk menambah pekerjaan.');
- if(m.health<s.pop)warnings.push('Klinik mulai penuh.');
- if(m.edu<s.pop)warnings.push('Tambahkan sekolah.');
- if(m.green<s.pop)warnings.push('Warga butuh taman.');
+ if(m.isolated)warnings.push(m.isolated+tr(' building(s) disconnected from roads.',' bangunan terputus dari jaringan utama. Sambungkan jalannya.'));
+ if(m.use>m.power)warnings.push(tr('Add a Wind Turbine.','Tambahkan PLTB.'));
+ if(m.use>m.water)warnings.push(tr('Build a Water Tower.','Bangun menara air.'));
+ if(m.outOfPower>0)warnings.push(m.outOfPower+tr(' building(s) outside Wind Turbine range.',' bangunan di luar jangkauan listrik PLTB.'));
+ if(m.outOfWater>0)warnings.push(m.outOfWater+tr(' building(s) outside Water Tower range.',' bangunan di luar jangkauan menara air.'));
+ if(m.jobs<s.pop*.65)warnings.push(tr('Open shops to add jobs.','Buka bisnis untuk menambah pekerjaan.'));
+ if(m.health<s.pop)warnings.push(tr('Clinics are getting full.','Klinik mulai penuh.'));
+ if(m.edu<s.pop)warnings.push(tr('Add a School.','Tambahkan sekolah.'));
+ if(m.green<s.pop)warnings.push(tr('Citizens need more parks.','Warga butuh taman.'));
  const {pph,biz,pbb}=taxRates(s);
  show(tr('City Management','Kelola kota'),'manage','<small>'+esc(s.name)+' · '+tr('Mayor ','Wali Kota ')+esc(s.mayor||tr('New','Baru'))+'</small>'+
  '<div class="note" id="finance"></div>'+
@@ -4164,7 +4183,7 @@ function personalize(){
  const picked=$('profileAvatar')?.dataset.value;
  if(picked==='male'||picked==='female')state.avatar=picked;
  closeDialog();changed();
- toast('Profil tersimpan');ding(true)
+ toast(tr('Profile saved','Profil tersimpan'));ding(true)
 }
 
 
@@ -4247,19 +4266,19 @@ function applyOfflineEarnings(prevAt,now=trustedNow()){
 }
 function formatAway(minutes){
  const h=Math.floor(minutes/60),m=minutes%60;
- if(h&&m)return h+' jam '+m+' menit';
- if(h)return h+' jam';
- return m+' menit';
+ if(h&&m)return h+tr('h ',' jam ')+m+tr('m',' menit');
+ if(h)return h+tr('h',' jam');
+ return m+tr('m',' menit');
 }
 function openOfflineReward(){
  const r=state.offlineReward;
  if(!r||r.coins<=0||pending)return false;
  closeDialog();choose(null);
- show('Koin offline','coins',
-  '<p class="offlineLead">Selama kamu pergi, kota menghasilkan <b>'+fmt(r.coins)+' koin</b>.</p>'+
-  '<div class="note">'+row('Waktu pergi',formatAway(r.minutes))+row('Batas maksimal','8 jam')+row('Saldo setelah klaim',fmt(state.money+r.coins),'plus')+'</div>'+
-  '<small>Hadiah ini hanya bisa diklaim satu kali.</small>'+
-  actions(btn('claimOffline',art('coins',20)+'Ambil '+fmt(r.coins)+' koin','primary')));
+ show(tr('Offline coins','Koin offline'),'coins',
+  '<p class="offlineLead">'+tr('While you were away, your city earned <b>'+fmt(r.coins)+' coins</b>.','Selama kamu pergi, kota menghasilkan <b>'+fmt(r.coins)+' koin</b>.')+'</p>'+
+  '<div class="note">'+row(tr('Time away','Waktu pergi'),formatAway(r.minutes))+row(tr('Daily cap','Batas maksimal'),tr('8 hours','8 jam'))+row(tr('Balance after claim','Saldo setelah klaim'),fmt(state.money+r.coins),'plus')+'</div>'+
+  '<small>'+tr('This reward can only be claimed once.','Hadiah ini hanya bisa diklaim satu kali.')+'</small>'+
+  actions(btn('claimOffline',art('coins',20)+tr('Claim '+fmt(r.coins)+' coins','Ambil '+fmt(r.coins)+' koin'),'primary')));
  panel='offline';
  const closeBtn=$('dialog').querySelector('.heading [data-do="close"]');
  if(closeBtn)closeBtn.remove();
@@ -4273,7 +4292,7 @@ function claimOfflineReward(){
  state.money+=gain;
  historyList=[];
  closeDialog();changed();ding(true);celebrate();
- toast('+'+fmt(gain)+' koin offline diterima!');
+ toast(tr('+'+fmt(gain)+' offline coins claimed!','+'+fmt(gain)+' koin offline diterima!'));
  if(state.tutorial==='active')resumeGuide();
  else if(typeof checkLiveEvents==='function')checkLiveEvents(true);
 }
@@ -4403,7 +4422,7 @@ async function syncLetters(silent=false){
    hud();
    if(panel==='mail')openMail();
    if(!silent&&hasBrandNew){
-    toast('Ada surat baru di menu Surat ♡');ding(true);
+    toast(tr('New letter in Mail!','Ada surat baru di menu Surat ♡'));ding(true);
    }
   }
   return hasBrandNew;
@@ -4418,7 +4437,7 @@ function openMail(activeId){
  const tabs=list.length>1?'<div class="letterList">'+list.map(l=>
   '<button class="letterItem'+(l.id===current.id?' active':'')+'" data-do="letter-'+esc(l.id)+'">'+
   '<span>'+esc(l.judul)+'</span>'+(l.tanggal?'<small>'+esc(l.tanggal)+'</small>':'')+
-  (!afterRead.has(l.id)?'<b class="letterNew">Baru</b>':'')+'</button>'
+  (!afterRead.has(l.id)?'<b class="letterNew">'+tr('New','Baru')+'</b>':'')+'</button>'
  ).join('')+'</div>':'';
  const head=current.tanggal?'<small class="letterDate">'+esc(current.tanggal)+'</small>':'';
  let giftBox='';
@@ -4430,11 +4449,11 @@ function openMail(activeId){
    const claimed=typeof christmasTreeClaimed==='function'&&christmasTreeClaimed(yr,state);
    const pendYr=typeof pendingTreeYear==='function'?pendingTreeYear(state):null;
    if(ev?.kind==='natal'&&ev.year===yr&&!claimed){
-    giftBox='<div class="note"><small>HADIAH EVENT NATAL '+yr+'</small><p>Dapatkan <b>+500 koin</b> dan <b>Pohon Natal '+yr+'</b> berplakat tahun (gratis dipindah, 1× per tahun).</p>'+btn('claimNatal',art('gift',22)+'Ambil hadiah &amp; Pohon Natal '+yr,'primary wide')+'</div>';
+    giftBox='<div class="note"><small>'+tr('CHRISTMAS '+yr+' GIFT','HADIAH EVENT NATAL '+yr)+'</small><p>'+tr('Claim <b>+500 coins</b> and the limited <b>'+yr+' Christmas Tree</b> keepsake (free to move &amp; store).','Dapatkan <b>+500 koin</b> dan <b>Pohon Natal '+yr+'</b> berplakat tahun (gratis dipindah, 1× per tahun).')+'</p>'+btn('claimNatal',art('gift',22)+tr('Claim gift &amp; Tree '+yr,'Ambil hadiah &amp; Pohon Natal '+yr),'primary wide')+'</div>';
    }else if(pendYr===yr){
-    giftBox='<div class="note"><small>HADIAH SUDAH DIKLAIM</small><p>Pohon Natal kenangan <b>'+yr+'</b> siap dipasang gratis di tepi jalan kota.</p>'+btn('placeXmasTree',art('xmas_tree',24)+'Pasang Pohon Natal '+yr,'primary wide')+'</div>';
+    giftBox='<div class="note"><small>'+tr('GIFT CLAIMED','HADIAH SUDAH DIKLAIM')+'</small><p>'+tr('Your limited <b>'+yr+'</b> Christmas Tree is ready to place for free.','Pohon Natal kenangan <b>'+yr+'</b> siap dipasang gratis di tepi jalan kota.')+'</p>'+btn('placeXmasTree',art('xmas_tree',24)+tr('Place Tree '+yr,'Pasang Pohon Natal '+yr),'primary wide')+'</div>';
    }else if(claimed){
-    giftBox='<div class="note"><small>Hadiah Pohon Natal '+yr+' sudah diklaim ♡</small></div>';
+    giftBox='<div class="note"><small>'+tr('Christmas Tree '+yr+' claimed ♡','Hadiah Pohon Natal '+yr+' sudah diklaim ♡')+'</small></div>';
    }
   }
  }else if(current.id.startsWith('surat-tahun-baru-')&&state.tutorial==='done'&&!storageBlocked){
@@ -4443,16 +4462,16 @@ function openMail(activeId){
   const yr=m?Number(m[1]):(ev?.kind==='newyear'?ev.year:0);
   if(yr&&ev?.kind==='newyear'&&ev.year===yr){
    if(!hasClaimed(ev.id)){
-    giftBox='<div class="note"><small>HADIAH TAHUN BARU '+yr+'</small><p>Dapatkan <b>+500 koin</b> &amp; pertunjukan kembang api spesial di langit kotamu!</p>'+btn('claimNewYear',art('firework',22)+'Ambil +500 koin &amp; Kembang Api','primary wide')+'</div>';
+    giftBox='<div class="note"><small>'+tr('NEW YEAR '+yr+' GIFT','HADIAH TAHUN BARU '+yr)+'</small><p>'+tr('Claim <b>+500 coins</b> &amp; a fireworks show over your city sky!','Dapatkan <b>+500 koin</b> &amp; pertunjukan kembang api spesial di langit kotamu!')+'</p>'+btn('claimNewYear',art('firework',22)+tr('Claim +500 coins &amp; Fireworks','Ambil +500 koin &amp; Kembang Api'),'primary wide')+'</div>';
    }else{
-    giftBox='<div class="note"><small>Hadiah Tahun Baru '+yr+' sudah diklaim ♡</small>'+btn('replayFireworks',art('firework',22)+'Nyalakan Kembang Api '+yr,'primary wide')+'</div>';
+    giftBox='<div class="note"><small>'+tr('New Year '+yr+' gift claimed ♡','Hadiah Tahun Baru '+yr+' sudah diklaim ♡')+'</small>'+btn('replayFireworks',art('firework',22)+tr('Launch Fireworks '+yr,'Nyalakan Kembang Api '+yr),'primary wide')+'</div>';
    }
   }
  }
- show(list.length>1?'Surat untuk '+esc(state.mayor):esc(current.judul),'mail',
+ show(list.length>1?tr('Mail for ','Surat untuk ')+esc(state.mayor):esc(current.judul),'mail',
   tabs+head+(list.length>1?'<h3>'+esc(current.judul)+'</h3>':'')+
   '<p class="letter">'+esc(current.isi)+'</p>'+giftBox+
-  actions(btn('close','Simpan di hati ♡','primary')));
+  actions(btn('close',tr('Close','Simpan di hati ♡'),'primary')));
 }
 
 window.addEventListener('beforeinstallprompt',e=>{
@@ -4713,12 +4732,12 @@ function updateMoveUndoUI(){
  if(panel||storageBlocked){el.hidden=true;return}
  const left=Math.max(1,Math.ceil((moveUndo.expiresAt-Date.now())/1000));
  el.hidden=false;
- const txt='Urungkan Pindah ('+left+'d)';
+ const txt=tr('Undo Move ('+left+'s)','Urungkan Pindah ('+left+'d)');
  if(el.textContent!==txt)el.textContent=txt;
 }
 function plan(points,t){
  const valid=points.filter(([x,y])=>t!=='road'||!isRoad(state.cells[key(x,y)]?.t));
- if(!valid.length){sfx('error');toast('Jalan sudah ada');return}
+ if(!valid.length){sfx('error');toast(tr('Road already exists','Jalan sudah ada'));return}
  for(const pt of valid){
   const msg=reason(state,city,...pt,t);
   if(msg){
@@ -4728,7 +4747,7 @@ function plan(points,t){
  }
  let cost=0;
  if(t!=='clear')for(let i=0;i<valid.length;i++)cost+=buildCost(state,t,i);
- if(cost>state.money){sfx('error');toast('Koin belum cukup untuk seluruh jalur');return}
+ if(cost>state.money){sfx('error');toast(tr('Not enough coins for the whole road','Koin belum cukup untuk seluruh jalur'));return}
  return {points:valid,t,cost};
 }
 function confirmWork(action){
@@ -4736,7 +4755,7 @@ function confirmWork(action){
  if(pending.t==='move'){
   if(action!=='confirmMove')return;
   const fromKey=pending.fromKey,src=state.cells[fromKey],[nx,ny]=pending.points[0];
-  const msg=src?moveReason(state,city,src,nx,ny):'Bangunan tidak ditemukan';
+  const msg=src?moveReason(state,city,src,nx,ny):tr('Building not found','Bangunan tidak ditemukan');
   closeDialog();
   if(msg){toast(msg);return}
   const res=moveCell(state,fromKey,nx,ny);
@@ -4744,8 +4763,8 @@ function confirmWork(action){
   moving=null;historyList=[];
   moveUndo={fromKey:res.fromKey,toKey:res.toKey,oldX:res.oldX,oldY:res.oldY,cost:res.cost,expiresAt:Date.now()+10000};
   changed();sfx('move');choose(mode);updateMoveUndoUI();
-  const warn=city.use>city.power?' · Listrik kurang!':city.use>city.water?' · Air kurang!':'';
-  toast(types[res.moved.t][0]+' dipindahkan · '+(res.cost?cash(-res.cost)+' koin':'Gratis')+warn);
+  const warn=city.use>city.power?tr(' · Low power!',' · Listrik kurang!'):city.use>city.water?tr(' · Low water!',' · Air kurang!'):'';
+  toast(tName(res.moved.t)+tr(' moved · ',' dipindahkan · ')+(res.cost?cash(-res.cost)+tr(' coins',' koin'):tr('Free','Gratis'))+warn);
   return;
  }
  if((pending.t==='clear')!==(action==='confirmRemove'))return;
@@ -4766,9 +4785,9 @@ function confirmWork(action){
  if(t==='clear')sfx('demolish');else sfx('build',{size:newSize(t),type:t});
  choose(mode);
  if(afterGuideBuild(previousGuide,t,previousExt))return;
- if(!q?.ready&&objective(state,city)?.ready){toast('Misi selesai! Ambil hadiah di Misi.');sfx('win')}
- else if(city.level>prev){sfx('win');toast('Naik ke level '+city.level+'!')}
- else toast((t==='clear'?'Dibongkar':types[t][0]+(valid.length>1?' × '+valid.length:''))+'  ·  '+cash(state.money-before)+' koin')
+ if(!q?.ready&&objective(state,city)?.ready){toast(tr('Quest complete! Claim reward in Quests.','Misi selesai! Ambil hadiah di Misi.'));sfx('win')}
+ else if(city.level>prev){sfx('win');toast(tr('Reached Level '+city.level+'!','Naik ke level '+city.level+'!'))}
+ else toast((t==='clear'?tr('Removed','Dibongkar'):tName(t)+(valid.length>1?' × '+valid.length:''))+'  ·  '+cash(state.money-before)+tr(' coins',' koin'))
 }
 function updateReviewDialog(){
  if(!pending)return;
@@ -4779,20 +4798,21 @@ function updateReviewDialog(){
  job.previewOnly=previewOnly;
  const amount=remove?price(selected):-job.cost;
  const lowCoins=isBuild&&state.money<job.cost;
- const name=job.label||(job.t==='road'?job.points.length+' ruas jalan':types[job.t][0]);
+ const name=job.label||(job.t==='road'?job.points.length+tr(' road tiles',' ruas jalan'):tName(job.t));
  const icon=job.icon||job.t;
- const priceText=isMove&&amount===0?'<b class="plus">Gratis</b>':'<b class="'+(remove?'plus':'minus')+'">'+cash(amount)+'</b>';
- const balanceText=lowCoins?'<span class="minus">Koin kurang '+fmt(job.cost-state.money)+'</span>':'<span>Saldo akhir '+fmt(state.money+amount)+'</span>';
- const heading=previewOnly?'Pratinjau '+name+'?':(remove?'Bongkar ':isMove?'Pindah ':'Bangun ')+name+'?';
+ const priceText=isMove&&amount===0?'<b class="plus">'+tr('Free','Gratis')+'</b>':'<b class="'+(remove?'plus':'minus')+'">'+cash(amount)+'</b>';
+ const balanceText=lowCoins?'<span class="minus">'+tr('Short ','Koin kurang ')+fmt(job.cost-state.money)+'</span>':'<span>'+tr('Balance ','Saldo akhir ')+fmt(state.money+amount)+'</span>';
+ const heading=previewOnly?tr('Preview ','Pratinjau ')+name+'?':(remove?tr('Remove ','Bongkar '):isMove?tr('Move ','Pindah '):tr('Build ','Bangun '))+name+'?';
  const keepsake=remove&&selected?.t==='xmas_tree';
- const okBtn=remove?btn('confirmRemove','Bongkar','danger'):isMove?btn('confirmMove','Pindah','primary'):btn('confirmBuild','Bangun','primary');
- const closeLabel=previewOnly?'Tutup':'Batal';
- const keepsakeBox=keepsake?'<label class="keepsakeCheck"><input type="checkbox" id="confirmKeepsake"><span>Saya yakin ingin menghapus kenangan Pohon Natal '+(selected.year||2026)+'</span></label>':'';
+ const okBtn=remove?btn('confirmRemove',tr('Remove','Bongkar'),'danger'):isMove?btn('confirmMove',tr('Move','Pindah'),'primary'):btn('confirmBuild',tr('Build','Bangun'),'primary');
+ const closeLabel=previewOnly?tr('Close','Tutup'):tr('Cancel','Batal');
+ const keepsakeBox=keepsake?'<label class="keepsakeCheck"><input type="checkbox" id="confirmKeepsake"><span>'+tr('I am sure I want to remove Christmas Tree ','Saya yakin ingin menghapus kenangan Pohon Natal ')+(selected.year||2026)+'</span></label>':'';
+ const lowCoinErr=errMsg==='Not enough coins'||errMsg==='Koin belum cukup';
  const warnText=previewOnly?
-  (errMsg==='Koin belum cukup'?'Koin kurang '+fmt(job.cost-state.money)+' koin — geser pratinjau untuk membayangkan posisinya.':errMsg):
+  (lowCoinErr?tr('Short '+fmt(job.cost-state.money)+' coins — drag preview to imagine placement.','Koin kurang '+fmt(job.cost-state.money)+' koin — geser pratinjau untuk membayangkan posisinya.'):errMsg):
   (job.warning||'');
  $('dialog').innerHTML='<div class="reviewInfo">'+art(icon,44)+'<div><h2 id="dialogTitle">'+
-  heading.replace('Pratinjau '+name+'?','Pratinjau '+name)+'</h2><div class="reviewPrice">'+art('coins',20)+
+  heading.replace(tr('Preview ','Pratinjau ')+name+'?',tr('Preview ','Pratinjau ')+name)+'</h2><div class="reviewPrice">'+art('coins',20)+
   priceText+balanceText+'</div></div></div>'+
   actions(btn('close',closeLabel),okBtn)+
   keepsakeBox+
@@ -4847,9 +4867,9 @@ function buildPrompt(points,t){
   review({points:[pt],t,cost,previewOnly:false},types[t][0],t);
   return
  }
- if(msg==='Koin belum cukup'){
+ if(msg==='Not enough coins'||msg==='Koin belum cukup'){
   sfx('error');
-  review({points:[pt],t,cost,previewOnly:true},types[t][0],t,'Koin kurang '+fmt(cost-state.money)+' koin — geser pratinjau untuk membayangkan posisinya.');
+  review({points:[pt],t,cost,previewOnly:true},tName(t),t,tr('Short '+fmt(cost-state.money)+' coins — drag preview to imagine placement.','Koin kurang '+fmt(cost-state.money)+' koin — geser pratinjau untuk membayangkan posisinya.'));
   return
  }
  badPreview={pt,t,until:Date.now()+2200};
@@ -4916,12 +4936,12 @@ function handle(action){
  }
  if(action.startsWith('tool-')){
   const t=action.slice(5);
-  if(lockedTeasers[t]){sfx('error');toast(types[t][0]+' ('+newSize(t)+'×'+newSize(t)+') · '+lockedTeasers[t].note+'!');return}
+  if(lockedTeasers[t]){sfx('error');toast(tName(t)+' ('+newSize(t)+'×'+newSize(t)+') · '+tr('Coming soon!','Segera hadir!'));return}
   if(t==='bundaran_hi'){
-   if(city.level<3){sfx('error');toast('Bundaran HI terbuka di Level 3 (sekarang Lv. '+city.level+')');return}
-   if(activeCount(state,'bundaran_hi')>=1){sfx('error');toast('Bundaran HI sudah berdiri di kotamu');return}
+   if(city.level<3){sfx('error');toast(tr('HI Roundabout unlocks at Level 3 (now Lv. '+city.level+')','Bundaran HI terbuka di Level 3 (sekarang Lv. '+city.level+')'));return}
+   if(activeCount(state,'bundaran_hi')>=1){sfx('error');toast(tr('HI Roundabout is already built','Bundaran HI sudah berdiri di kotamu'));return}
   }
-  if(t==='love'&&state.quest<9){sfx('error');toast('Taman Cinta terbuka pada misi terakhir');return}
+  if(t==='love'&&state.quest<9){sfx('error');toast(tr('Heart Park unlocks on the final quest','Taman Cinta terbuka pada misi terakhir'));return}
   sfx('tap');choose(t);return
  }
  if(action.startsWith('letter-')){sfx('tap');openMail(action.slice(7));return}
@@ -4939,9 +4959,9 @@ function handle(action){
   case 'replayFireworks':replayNewYearFireworks();break;
   case 'placeXmasTree':sfx('tap');placeChristmasTree();break;
   case 'placeHall':{
-   if(activeCount(state,'hall')>=1){sfx('error');closeDialog();toast('Kantor Wali Kota sudah berdiri');return}
+   if(activeCount(state,'hall')>=1){sfx('error');closeDialog();toast(tr('City Hall is already built','Kantor Wali Kota sudah berdiri'));return}
    sfx('tap');closeDialog();choose('hall');
-   toast('Kantor Wali Kota (2×2) gratis! Ketuk lahan hijau di tepi jalan.');break;
+   toast(tr('City Hall (2×2) is free! Tap a green tile beside a road.','Kantor Wali Kota (2×2) gratis! Ketuk lahan hijau di tepi jalan.'));break;
   }
   case 'weatherFx':toggleWeatherFx();break;
   case 'pause':sfx('tap');paused=!paused;hud();break;
@@ -4963,7 +4983,7 @@ function handle(action){
     const goal=guideGoal(),act=goal&&nextGuideAction(goal);
     if(act?.spot&&act.tool===mode)focusGuideSpot(act.spot);
    }
-   toast('Perubahan diurungkan');break
+   toast(tr('Change undone','Perubahan diurungkan'));break
   }
   case 'homePlay':startFromHome();break;
   case 'homeLoad':startFromHome('load');break;
@@ -4980,7 +5000,9 @@ function handle(action){
   case 'import':sfx('tap');$('import').click();break;
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
-   sfx('tap');show('Cara main','quest','<h3>1. Buat jalan</h3><p>Ketuk Jalan, lalu ketuk petak untuk satu ruas. Di HP, tahan lalu tarik untuk beberapa ruas. Cek harga dan tekan Bangun untuk menyetujui. Sambungkan ruas berikutnya ke jalan pertama. Ketuk Selesai untuk kembali ke menu.</p><h3>2. Pilih lahan</h3><p>Ketuk Hunian, pilih Rumah, lalu ketuk petak bertanda + di sisi jalan. Geser dengan satu jari untuk menjelajah. Cubit dengan dua jari untuk zoom. Putar HP ke samping atau pilih Mendatar untuk layar lebar. Ketuk bangunan untuk meningkatkan kapasitasnya.</p><h3>3. Penuhi kebutuhan</h3><p>Lihat kebutuhan dan atur pajak di Kelola. Setiap tengah malam, kota menerima pemasukan setelah dikurangi biaya.</p><h3>4. Selesaikan misi</h3><p>Ambil hadiah di Misi. Selesaikan sembilan misi untuk membuka Taman Cinta.</p><small>Spasi untuk jeda, 1–6 untuk menu bangun, Esc untuk menutup. Kota tersimpan di browser ini. Unduh progres untuk pindah perangkat.</small>'+actions(btn('close','Mengerti','primary')));break;
+   sfx('tap');show(tr('How to play','Cara main'),'quest',tr(
+    '<h3>1. Build roads</h3><p>Tap Road, then tap a tile for one segment. Hold &amp; drag for longer roads. Check the cost and press Build. Keep connecting new segments to your main road.</p><h3>2. Build &amp; grow</h3><p>Pick Homes, Shops, Services, or Parks, then tap a + tile beside a road. Drag with one finger to pan, pinch or scroll to zoom. Tap any building to upgrade, move, or inspect utility coverage.</p><h3>3. Manage needs</h3><p>Check power, water, happiness, and tax rates in Manage. Taxes arrive every midnight, and gold coin bubbles can be harvested straight from roofs.</p><h3>4. Complete quests</h3><p>Claim rewards in Quests. Complete all nine quests to unlock the Heart Park.</p><small>Space to pause, 1–7 for build tabs, Esc to close. Auto-saves in your browser — export JSON to back up.</small>',
+    '<h3>1. Buat jalan</h3><p>Ketuk Jalan, lalu ketuk petak untuk satu ruas. Di HP, tahan lalu tarik untuk beberapa ruas. Cek harga dan tekan Bangun untuk menyetujui. Sambungkan ruas berikutnya ke jalan pertama. Ketuk Selesai untuk kembali ke menu.</p><h3>2. Pilih lahan</h3><p>Ketuk Hunian, pilih Rumah, lalu ketuk petak bertanda + di sisi jalan. Geser dengan satu jari untuk menjelajah. Cubit dengan dua jari untuk zoom. Putar HP ke samping atau pilih Mendatar untuk layar lebar. Ketuk bangunan untuk meningkatkan kapasitasnya.</p><h3>3. Penuhi kebutuhan</h3><p>Lihat kebutuhan dan atur pajak di Kelola. Setiap tengah malam, kota menerima pemasukan setelah dikurangi biaya.</p><h3>4. Selesaikan misi</h3><p>Ambil hadiah di Misi. Selesaikan sembilan misi untuk membuka Taman Cinta.</p><small>Spasi untuk jeda, 1–6 untuk menu bangun, Esc untuk menutup. Kota tersimpan di browser ini. Unduh progres untuk pindah perangkat.</small>')+actions(btn('close',tr('Got it','Mengerti'),'primary')));break;
   case 'mail':sfx('tap');openMail();break;
   case 'claimOffline':claimOfflineReward();break;
   case 'installPWA':installPWA();break;
@@ -4992,11 +5014,11 @@ function handle(action){
     markClaimed(cid);
     historyList=[];state.money+=q.reward;state.xp+=40;state.quest++;changed();choose(null);ding(true);celebrate();
     if(state.quest===missions.length){openMission();break}
-    show('Misi selesai!','quest','<h3>'+esc(q.name)+'</h3>'+row('Hadiah diterima',coins(q.reward))+row('Pengalaman','+40 XP')+'<p>Misi berikutnya · '+objective(state,city).name+'</p>'+actions(btn('close','Tutup'),btn('quest','Lihat misi','primary')))
+    show(tr('Quest complete!','Misi selesai!'),'quest','<h3>'+esc(q.name)+'</h3>'+row(tr('Reward received','Hadiah diterima'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+40 XP')+'<p>'+tr('Next quest · ','Misi berikutnya · ')+objective(state,city).name+'</p>'+actions(btn('close',tr('Close','Tutup')),btn('quest',tr('View quests','Lihat misi'),'primary')))
    }break;
   }
   case 'manage':sfx('tap');manage();break;
-  case 'apply':Object.assign(state,policy());changed();sfx('build');closeDialog();toast('Kebijakan baru diterapkan');break;
+  case 'apply':Object.assign(state,policy());changed();sfx('build');closeDialog();toast(tr('New tax policy applied','Kebijakan baru diterapkan'));break;
   case 'grant':{
    const gid='grant-'+state.day;
    if(state.money<350&&state.grants!==state.day&&!hasClaimed(gid)){
@@ -5005,7 +5027,7 @@ function handle(action){
   }
   case 'upgrade':{
    const b=selected,cost=upgradeFee(b);
-   if(state.money<cost){sfx('error');toast('Koin belum cukup');$('dialog').querySelector('h2').textContent='Koin belum cukup';break}
+   if(state.money<cost){sfx('error');toast(tr('Not enough coins','Koin belum cukup'));$('dialog').querySelector('h2').textContent=tr('Not enough coins','Koin belum cukup');break}
    clearMoveUndo();
    if(!Number.isSafeInteger(state.peakUpgrades))state.peakUpgrades=activeUpgrades(state);
    b.paid=cellPaid(b)+cost;
@@ -5014,13 +5036,13 @@ function handle(action){
    if(nowUp>state.peakUpgrades){state.peakUpgrades=nowUp;state.upgrades++;state.xp+=15}
    historyList=[];
    changed();sfx('upgrade');closeDialog();choose(mode);
-   toast(objective(state,city)?.ready?'Misi selesai! Ambil hadiahnya.':types[b.t][0]+' kini tingkat '+b.l);break
+   toast(objective(state,city)?.ready?tr('Quest complete! Claim your reward.','Misi selesai! Ambil hadiahnya.'):tName(b.t)+tr(' is now Level ',' kini tingkat ')+b.l);break
   }
   case 'startMove':{
    const b=selected;
    if(!canMoveBuilding(city,b)){sfx('error');toast('Bangunan ini tidak bisa dipindahkan');break}
    sfx('pick');closeDialog();moving=b;choose('move');
-   toast('Geser atau ketuk lahan hijau untuk memindahkan '+types[b.t][0]+'.');break;
+   toast(tr('Drag or tap a green tile to move ','Geser atau ketuk lahan hijau untuk memindahkan ')+tName(b.t)+'.');break;
   }
   case 'pickOther':sfx('tap');moving=null;choose('move');break;
   case 'undoMove':{
@@ -5041,7 +5063,7 @@ function handle(action){
    state.money+=cost;
    clearMoveUndo();
    changed();sfx('undo');choose(mode);
-   toast('Pindah diurungkan'+(cost?' · +'+fmt(cost)+' koin kembali':''));break;
+   toast(tr('Move undone','Pindah diurungkan')+(cost?' · +'+fmt(cost)+tr(' coins refunded',' koin kembali'):''));break;
   }
   case 'storeKeepsake':{
    const b=selected;
@@ -5127,7 +5149,7 @@ function tap(x,y){
  }
  const b=hit(x,y);
  if(b){sfx('tap');inspect(b);return}
-  if(!inside(i,j)||river(i,j)||lockedLand(i,j,state)){sfx('error');toast(river(i,j)?'Sungai':lockedLand(i,j,state)?NORTH_LOCK_MSG:'Di luar batas kota');return}
+  if(!inside(i,j)||river(i,j)||lockedLand(i,j,state)){sfx('error');toast(river(i,j)?tr('River','Sungai'):lockedLand(i,j,state)?northLockMsg():tr('Outside city border','Di luar batas kota'));return}
  sfx('tap');choose(city.linked(i,j)?'home':'road');cursor=[i,j];
 }
 function route([x,y],[i,j]){
@@ -5381,21 +5403,21 @@ function nextGuideAction(goal){
 }
 function guideSpeech(goal,action){
  const mayor=esc(state.mayor);
- if(action.blocked)return 'Semua sisi jalan sudah terisi. Bongkar satu bangunan di tepi jalan untuk membuka jalur baru, lalu ketuk potretku lagi.';
- if(action.extension)return 'Kita perlu lahan tambahan. Sambungkan satu ruas jalan di petak terakhir agar masih ada tempat untuk bangunan berikutnya.';
+ if(action.blocked)return tr('Every roadside tile is full. Remove one building beside a road to open space, then tap my portrait again.','Semua sisi jalan sudah terisi. Bongkar satu bangunan di tepi jalan untuk membuka jalur baru, lalu ketuk potretku lagi.');
+ if(action.extension)return tr('We need more room. Connect one more road tile at the end so there is space for the next building.','Kita perlu lahan tambahan. Sambungkan satu ruas jalan di petak terakhir agar masih ada tempat untuk bangunan berikutnya.');
  switch(goal.tool){
   case 'road':return action.road?
-    'Selamat datang, Wali Kota '+mayor+'! Aku siapkan jalur 4 ruas. Periksa biayanya, lalu pilih <b>Bangun</b>. Nanti, tahan dan tarik untuk menyambung jalan.':
-    'Wali Kota '+mayor+', ketuk lahan kosong untuk satu ruas jalan. Untuk jalan panjang, tahan lalu tarik. Pilih <b>Bangun</b> setelah melihat biayanya.';
-  case 'hall':return 'Jalan sudah siap! Bangunan pertamamu adalah <b>Kantor Wali Kota</b> (ukuran 2×2, <b>gratis</b>) yang tampilannya ikut naik bersama level kota. Ketuk petak kuning (hijau berarti pas), lalu pilih <b>Bangun</b>.';
-  case 'home':return (goal.progress?'Kita sudah punya '+goal.progress+' rumah. Bangun <b>'+(3-goal.progress)+' rumah lagi</b>.':'Kantor Wali Kota sudah berdiri! Mari bangun <b>3 rumah</b> di tepi jalan.')+
-    ' Ketuk petak kuning, lalu pilih <b>Bangun</b> untuk setiap rumah.';
-  case 'water':return goal.progress?'Listrik sudah tersedia. Bangun <b>menara air</b> agar warga mendapat air bersih.':
-    'Rumah sudah siap, tapi warga butuh air dan listrik sebelum pindah. Kita mulai dengan <b>menara air</b> di tepi jalan.';
-  case 'power':return 'Air sudah mengalir. Sekarang bangun <b>PLTB</b>. Kincir anginnya menghasilkan listrik untuk rumah warga.';
-  case 'shop':return 'Warga perlu pekerjaan. Buka <b>toko roti</b> di tepi jalan untuk menyediakan 15 lapangan kerja dan menambah pemasukan kota.';
-  case 'park':return 'Sepulang kerja, warga butuh tempat bersantai. Bangun <b>taman</b> dengan pohon sakura di dekat rumah mereka.';
-  case 'clinic':return 'Satu tugas terakhir, Wali Kota '+mayor+'! Bangun <b>klinik</b> (2×2) agar warga bisa berobat di kota sendiri.';
+    tr('Welcome, Mayor '+mayor+'! I prepared a 4-tile starter road. Check the cost, then tap <b>Build</b>. Later, hold and drag for long roads.','Selamat datang, Wali Kota '+mayor+'! Aku siapkan jalur 4 ruas. Periksa biayanya, lalu pilih <b>Bangun</b>. Nanti, tahan dan tarik untuk menyambung jalan.'):
+    tr('Mayor '+mayor+', tap an empty tile for one road segment. Hold & drag for longer roads, then tap <b>Build</b>.','Wali Kota '+mayor+', ketuk lahan kosong untuk satu ruas jalan. Untuk jalan panjang, tahan lalu tarik. Pilih <b>Bangun</b> setelah melihat biayanya.');
+  case 'hall':return tr('Roads are ready! Your first building is <b>City Hall</b> (2×2, <b>free</b>) — it evolves as your city levels up. Tap the yellow tile (green means clear), then tap <b>Build</b>.','Jalan sudah siap! Bangunan pertamamu adalah <b>Kantor Wali Kota</b> (ukuran 2×2, <b>gratis</b>) yang tampilannya ikut naik bersama level kota. Ketuk petak kuning (hijau berarti pas), lalu pilih <b>Bangun</b>.');
+  case 'home':return (goal.progress?tr('We already have '+goal.progress+' house(s). Build <b>'+(3-goal.progress)+' more</b>.','Kita sudah punya '+goal.progress+' rumah. Bangun <b>'+(3-goal.progress)+' rumah lagi</b>.'):tr('City Hall is up! Now build <b>3 houses</b> beside the road.','Kantor Wali Kota sudah berdiri! Mari bangun <b>3 rumah</b> di tepi jalan.'))+
+    tr(' Tap the yellow tile, then <b>Build</b> each house.',' Ketuk petak kuning, lalu pilih <b>Bangun</b> untuk setiap rumah.');
+  case 'water':return goal.progress?tr('Power is ready! Build a <b>Water Tower</b> for clean water.','Listrik sudah tersedia. Bangun <b>menara air</b> agar warga mendapat air bersih.'):
+    tr('Homes are ready, but citizens need water & power before moving in. Let’s build a <b>Water Tower</b> first.','Rumah sudah siap, tapi warga butuh air dan listrik sebelum pindah. Kita mulai dengan <b>menara air</b> di tepi jalan.');
+  case 'power':return tr('Water is flowing! Now build a <b>Wind Turbine</b> to supply clean electricity.','Air sudah mengalir. Sekarang bangun <b>PLTB</b>. Kincir anginnya menghasilkan listrik untuk rumah warga.');
+  case 'shop':return tr('Citizens need jobs. Open a <b>Bakery</b> beside the road for 15 jobs and extra income.','Warga perlu pekerjaan. Buka <b>toko roti</b> di tepi jalan untuk menyediakan 15 lapangan kerja dan menambah pemasukan kota.');
+  case 'park':return tr('After work, citizens love to relax. Build a cherry blossom <b>Park</b> near their homes.','Sepulang kerja, warga butuh tempat bersantai. Bangun <b>taman</b> dengan pohon sakura di dekat rumah mereka.');
+  case 'clinic':return tr('One last task, Mayor '+mayor+'! Build a <b>Clinic</b> (2×2) to keep everyone healthy.','Satu tugas terakhir, Wali Kota '+mayor+'! Bangun <b>klinik</b> (2×2) agar warga bisa berobat di kota sendiri.');
  }
 }
 function submitIntro(){
@@ -5437,17 +5459,17 @@ function openGuide(){
  const completed=!goal;
  state.tutorial=completed?'done':'active';updateGuideBadge();save();
  const step=completed?guideSteps.length:goal.index+1;
- const title=completed?'Kota kita siap!':action.extension||action.blocked?'Perluas jalan':goal.title;
- const bonusNote=hasClaimed('tutorial-bonus')?' Aku juga sudah kirim dana pembukaan kota <b>+1.000 koin</b> untuk modalmu berkembang.':'';
- let text=completed?'Terima kasih, Wali Kota '+esc(state.mayor)+'! Kantor Wali Kota, tiga rumah, air, listrik, toko, taman, dan klinik sudah terhubung.'+bonusNote+' Sekarang kota ini milikmu. Lihat <b>Misi</b> untuk tantangan berikutnya.':guideSpeech(goal,action);
- let main=btn('close','Lanjut bermain','primary');
+ const title=completed?tr('Your city is ready!','Kota kita siap!'):action.extension||action.blocked?tr('Extend road','Perluas jalan'):tName(goal.tool);
+ const bonusNote=hasClaimed('tutorial-bonus')?tr(' I also sent a <b>+1,000 coin</b> starter grant to help you grow.',' Aku juga sudah kirim dana pembukaan kota <b>+1.000 koin</b> untuk modalmu berkembang.'):'';
+ let text=completed?tr('Thank you, Mayor '+esc(state.mayor)+'! City Hall, three houses, water, power, bakery, park, and clinic are all connected.'+bonusNote+' The city is yours — check <b>Quests</b> for your next goal.','Terima kasih, Wali Kota '+esc(state.mayor)+'! Kantor Wali Kota, tiga rumah, air, listrik, toko, taman, dan klinik sudah terhubung.'+bonusNote+' Sekarang kota ini milikmu. Lihat <b>Misi</b> untuk tantangan berikutnya.'):guideSpeech(goal,action);
+ let main=btn('close',tr('Keep playing','Lanjut bermain'),'primary');
  if(!completed){
   let cost=0;
   for(let i=0;i<(action.road?.length||1);i++)cost+=buildCost(state,action.tool,i);
   const low=state.money<cost;
-  const label=action.road?'Lihat jalur':action.blocked?'Pilih bangunan':'Pilih '+types[action.tool][0];
-  if(low)text+=' Koin belum cukup. '+(objective(state,city)?.ready?'Ambil hadiah misi dahulu.':'Periksa anggaran di Kelola.');
-  main=low?btn('guideFunds',objective(state,city)?.ready?'Lihat misi':'Kelola kota','primary'):
+  const label=action.road?tr('Preview road','Lihat jalur'):action.blocked?tr('Pick building','Pilih bangunan'):tr('Pick ','Pilih ')+tName(action.tool);
+  if(low)text+=tr(' Not enough coins. ',' Koin belum cukup. ')+(objective(state,city)?.ready?tr('Claim your quest reward first.','Ambil hadiah misi dahulu.'):tr('Check your budget in Manage.','Periksa anggaran di Kelola.'));
+  main=low?btn('guideFunds',objective(state,city)?.ready?tr('View quests','Lihat misi'):tr('Manage city','Kelola kota'),'primary'):
    btn('guideNext',art(action.tool,28)+label,'primary');
  }
  const steps=guideSteps.map((s,i)=>'<i class="'+(completed||i+1<step?'passed':i+1===step?'current':'')+'"></i>').join('');
@@ -5455,7 +5477,7 @@ function openGuide(){
  $('shade').classList.add('presidentDialog');
  $('shade').hidden=false;
  $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
-  '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><div class="progressDots">'+steps+'</div><small>'+step+' / '+guideSteps.length+'</small></div>'+
+  '<div class="presidentText"><div class="presidentTop"><span class="speaker">'+tr('President Bima','Presiden Bima')+'</span><div class="progressDots">'+steps+'</div><small>'+step+' / '+guideSteps.length+'</small></div>'+
   '<h2 id="dialogTitle">'+title+'</h2><p>'+text+'</p></div></div>'+
   '<div class="presidentActions">'+main+'</div>';
 }

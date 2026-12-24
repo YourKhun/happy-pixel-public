@@ -149,21 +149,21 @@ function nextGuideAction(goal){
 }
 function guideSpeech(goal,action){
  const mayor=esc(state.mayor);
- if(action.blocked)return 'Semua sisi jalan sudah terisi. Bongkar satu bangunan di tepi jalan untuk membuka jalur baru, lalu ketuk potretku lagi.';
- if(action.extension)return 'Kita perlu lahan tambahan. Sambungkan satu ruas jalan di petak terakhir agar masih ada tempat untuk bangunan berikutnya.';
+ if(action.blocked)return tr('Every roadside tile is full. Remove one building beside a road to open space, then tap my portrait again.','Semua sisi jalan sudah terisi. Bongkar satu bangunan di tepi jalan untuk membuka jalur baru, lalu ketuk potretku lagi.');
+ if(action.extension)return tr('We need more room. Connect one more road tile at the end so there is space for the next building.','Kita perlu lahan tambahan. Sambungkan satu ruas jalan di petak terakhir agar masih ada tempat untuk bangunan berikutnya.');
  switch(goal.tool){
   case 'road':return action.road?
-    'Selamat datang, Wali Kota '+mayor+'! Aku siapkan jalur 4 ruas. Periksa biayanya, lalu pilih <b>Bangun</b>. Nanti, tahan dan tarik untuk menyambung jalan.':
-    'Wali Kota '+mayor+', ketuk lahan kosong untuk satu ruas jalan. Untuk jalan panjang, tahan lalu tarik. Pilih <b>Bangun</b> setelah melihat biayanya.';
-  case 'hall':return 'Jalan sudah siap! Bangunan pertamamu adalah <b>Kantor Wali Kota</b> (ukuran 2×2, <b>gratis</b>) yang tampilannya ikut naik bersama level kota. Ketuk petak kuning (hijau berarti pas), lalu pilih <b>Bangun</b>.';
-  case 'home':return (goal.progress?'Kita sudah punya '+goal.progress+' rumah. Bangun <b>'+(3-goal.progress)+' rumah lagi</b>.':'Kantor Wali Kota sudah berdiri! Mari bangun <b>3 rumah</b> di tepi jalan.')+
-    ' Ketuk petak kuning, lalu pilih <b>Bangun</b> untuk setiap rumah.';
-  case 'water':return goal.progress?'Listrik sudah tersedia. Bangun <b>menara air</b> agar warga mendapat air bersih.':
-    'Rumah sudah siap, tapi warga butuh air dan listrik sebelum pindah. Kita mulai dengan <b>menara air</b> di tepi jalan.';
-  case 'power':return 'Air sudah mengalir. Sekarang bangun <b>PLTB</b>. Kincir anginnya menghasilkan listrik untuk rumah warga.';
-  case 'shop':return 'Warga perlu pekerjaan. Buka <b>toko roti</b> di tepi jalan untuk menyediakan 15 lapangan kerja dan menambah pemasukan kota.';
-  case 'park':return 'Sepulang kerja, warga butuh tempat bersantai. Bangun <b>taman</b> dengan pohon sakura di dekat rumah mereka.';
-  case 'clinic':return 'Satu tugas terakhir, Wali Kota '+mayor+'! Bangun <b>klinik</b> (2×2) agar warga bisa berobat di kota sendiri.';
+    tr('Welcome, Mayor '+mayor+'! I prepared a 4-tile starter road. Check the cost, then tap <b>Build</b>. Later, hold and drag for long roads.','Selamat datang, Wali Kota '+mayor+'! Aku siapkan jalur 4 ruas. Periksa biayanya, lalu pilih <b>Bangun</b>. Nanti, tahan dan tarik untuk menyambung jalan.'):
+    tr('Mayor '+mayor+', tap an empty tile for one road segment. Hold & drag for longer roads, then tap <b>Build</b>.','Wali Kota '+mayor+', ketuk lahan kosong untuk satu ruas jalan. Untuk jalan panjang, tahan lalu tarik. Pilih <b>Bangun</b> setelah melihat biayanya.');
+  case 'hall':return tr('Roads are ready! Your first building is <b>City Hall</b> (2×2, <b>free</b>) — it evolves as your city levels up. Tap the yellow tile (green means clear), then tap <b>Build</b>.','Jalan sudah siap! Bangunan pertamamu adalah <b>Kantor Wali Kota</b> (ukuran 2×2, <b>gratis</b>) yang tampilannya ikut naik bersama level kota. Ketuk petak kuning (hijau berarti pas), lalu pilih <b>Bangun</b>.');
+  case 'home':return (goal.progress?tr('We already have '+goal.progress+' house(s). Build <b>'+(3-goal.progress)+' more</b>.','Kita sudah punya '+goal.progress+' rumah. Bangun <b>'+(3-goal.progress)+' rumah lagi</b>.'):tr('City Hall is up! Now build <b>3 houses</b> beside the road.','Kantor Wali Kota sudah berdiri! Mari bangun <b>3 rumah</b> di tepi jalan.'))+
+    tr(' Tap the yellow tile, then <b>Build</b> each house.',' Ketuk petak kuning, lalu pilih <b>Bangun</b> untuk setiap rumah.');
+  case 'water':return goal.progress?tr('Power is ready! Build a <b>Water Tower</b> for clean water.','Listrik sudah tersedia. Bangun <b>menara air</b> agar warga mendapat air bersih.'):
+    tr('Homes are ready, but citizens need water & power before moving in. Let’s build a <b>Water Tower</b> first.','Rumah sudah siap, tapi warga butuh air dan listrik sebelum pindah. Kita mulai dengan <b>menara air</b> di tepi jalan.');
+  case 'power':return tr('Water is flowing! Now build a <b>Wind Turbine</b> to supply clean electricity.','Air sudah mengalir. Sekarang bangun <b>PLTB</b>. Kincir anginnya menghasilkan listrik untuk rumah warga.');
+  case 'shop':return tr('Citizens need jobs. Open a <b>Bakery</b> beside the road for 15 jobs and extra income.','Warga perlu pekerjaan. Buka <b>toko roti</b> di tepi jalan untuk menyediakan 15 lapangan kerja dan menambah pemasukan kota.');
+  case 'park':return tr('After work, citizens love to relax. Build a cherry blossom <b>Park</b> near their homes.','Sepulang kerja, warga butuh tempat bersantai. Bangun <b>taman</b> dengan pohon sakura di dekat rumah mereka.');
+  case 'clinic':return tr('One last task, Mayor '+mayor+'! Build a <b>Clinic</b> (2×2) to keep everyone healthy.','Satu tugas terakhir, Wali Kota '+mayor+'! Bangun <b>klinik</b> (2×2) agar warga bisa berobat di kota sendiri.');
  }
 }
 function submitIntro(){
@@ -205,17 +205,17 @@ function openGuide(){
  const completed=!goal;
  state.tutorial=completed?'done':'active';updateGuideBadge();save();
  const step=completed?guideSteps.length:goal.index+1;
- const title=completed?'Kota kita siap!':action.extension||action.blocked?'Perluas jalan':goal.title;
- const bonusNote=hasClaimed('tutorial-bonus')?' Aku juga sudah kirim dana pembukaan kota <b>+1.000 koin</b> untuk modalmu berkembang.':'';
- let text=completed?'Terima kasih, Wali Kota '+esc(state.mayor)+'! Kantor Wali Kota, tiga rumah, air, listrik, toko, taman, dan klinik sudah terhubung.'+bonusNote+' Sekarang kota ini milikmu. Lihat <b>Misi</b> untuk tantangan berikutnya.':guideSpeech(goal,action);
- let main=btn('close','Lanjut bermain','primary');
+ const title=completed?tr('Your city is ready!','Kota kita siap!'):action.extension||action.blocked?tr('Extend road','Perluas jalan'):tName(goal.tool);
+ const bonusNote=hasClaimed('tutorial-bonus')?tr(' I also sent a <b>+1,000 coin</b> starter grant to help you grow.',' Aku juga sudah kirim dana pembukaan kota <b>+1.000 koin</b> untuk modalmu berkembang.'):'';
+ let text=completed?tr('Thank you, Mayor '+esc(state.mayor)+'! City Hall, three houses, water, power, bakery, park, and clinic are all connected.'+bonusNote+' The city is yours — check <b>Quests</b> for your next goal.','Terima kasih, Wali Kota '+esc(state.mayor)+'! Kantor Wali Kota, tiga rumah, air, listrik, toko, taman, dan klinik sudah terhubung.'+bonusNote+' Sekarang kota ini milikmu. Lihat <b>Misi</b> untuk tantangan berikutnya.'):guideSpeech(goal,action);
+ let main=btn('close',tr('Keep playing','Lanjut bermain'),'primary');
  if(!completed){
   let cost=0;
   for(let i=0;i<(action.road?.length||1);i++)cost+=buildCost(state,action.tool,i);
   const low=state.money<cost;
-  const label=action.road?'Lihat jalur':action.blocked?'Pilih bangunan':'Pilih '+types[action.tool][0];
-  if(low)text+=' Koin belum cukup. '+(objective(state,city)?.ready?'Ambil hadiah misi dahulu.':'Periksa anggaran di Kelola.');
-  main=low?btn('guideFunds',objective(state,city)?.ready?'Lihat misi':'Kelola kota','primary'):
+  const label=action.road?tr('Preview road','Lihat jalur'):action.blocked?tr('Pick building','Pilih bangunan'):tr('Pick ','Pilih ')+tName(action.tool);
+  if(low)text+=tr(' Not enough coins. ',' Koin belum cukup. ')+(objective(state,city)?.ready?tr('Claim your quest reward first.','Ambil hadiah misi dahulu.'):tr('Check your budget in Manage.','Periksa anggaran di Kelola.'));
+  main=low?btn('guideFunds',objective(state,city)?.ready?tr('View quests','Lihat misi'):tr('Manage city','Kelola kota'),'primary'):
    btn('guideNext',art(action.tool,28)+label,'primary');
  }
  const steps=guideSteps.map((s,i)=>'<i class="'+(completed||i+1<step?'passed':i+1===step?'current':'')+'"></i>').join('');
@@ -223,7 +223,7 @@ function openGuide(){
  $('shade').classList.add('presidentDialog');
  $('shade').hidden=false;
  $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
-  '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><div class="progressDots">'+steps+'</div><small>'+step+' / '+guideSteps.length+'</small></div>'+
+  '<div class="presidentText"><div class="presidentTop"><span class="speaker">'+tr('President Bima','Presiden Bima')+'</span><div class="progressDots">'+steps+'</div><small>'+step+' / '+guideSteps.length+'</small></div>'+
   '<h2 id="dialogTitle">'+title+'</h2><p>'+text+'</p></div></div>'+
   '<div class="presidentActions">'+main+'</div>';
 }

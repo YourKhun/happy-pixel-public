@@ -75,19 +75,19 @@ function applyOfflineEarnings(prevAt,now=trustedNow()){
 }
 function formatAway(minutes){
  const h=Math.floor(minutes/60),m=minutes%60;
- if(h&&m)return h+' jam '+m+' menit';
- if(h)return h+' jam';
- return m+' menit';
+ if(h&&m)return h+tr('h ',' jam ')+m+tr('m',' menit');
+ if(h)return h+tr('h',' jam');
+ return m+tr('m',' menit');
 }
 function openOfflineReward(){
  const r=state.offlineReward;
  if(!r||r.coins<=0||pending)return false;
  closeDialog();choose(null);
- show('Koin offline','coins',
-  '<p class="offlineLead">Selama kamu pergi, kota menghasilkan <b>'+fmt(r.coins)+' koin</b>.</p>'+
-  '<div class="note">'+row('Waktu pergi',formatAway(r.minutes))+row('Batas maksimal','8 jam')+row('Saldo setelah klaim',fmt(state.money+r.coins),'plus')+'</div>'+
-  '<small>Hadiah ini hanya bisa diklaim satu kali.</small>'+
-  actions(btn('claimOffline',art('coins',20)+'Ambil '+fmt(r.coins)+' koin','primary')));
+ show(tr('Offline coins','Koin offline'),'coins',
+  '<p class="offlineLead">'+tr('While you were away, your city earned <b>'+fmt(r.coins)+' coins</b>.','Selama kamu pergi, kota menghasilkan <b>'+fmt(r.coins)+' koin</b>.')+'</p>'+
+  '<div class="note">'+row(tr('Time away','Waktu pergi'),formatAway(r.minutes))+row(tr('Daily cap','Batas maksimal'),tr('8 hours','8 jam'))+row(tr('Balance after claim','Saldo setelah klaim'),fmt(state.money+r.coins),'plus')+'</div>'+
+  '<small>'+tr('This reward can only be claimed once.','Hadiah ini hanya bisa diklaim satu kali.')+'</small>'+
+  actions(btn('claimOffline',art('coins',20)+tr('Claim '+fmt(r.coins)+' coins','Ambil '+fmt(r.coins)+' koin'),'primary')));
  panel='offline';
  const closeBtn=$('dialog').querySelector('.heading [data-do="close"]');
  if(closeBtn)closeBtn.remove();
@@ -101,7 +101,7 @@ function claimOfflineReward(){
  state.money+=gain;
  historyList=[];
  closeDialog();changed();ding(true);celebrate();
- toast('+'+fmt(gain)+' koin offline diterima!');
+ toast(tr('+'+fmt(gain)+' offline coins claimed!','+'+fmt(gain)+' koin offline diterima!'));
  if(state.tutorial==='active')resumeGuide();
  else if(typeof checkLiveEvents==='function')checkLiveEvents(true);
 }
@@ -231,7 +231,7 @@ async function syncLetters(silent=false){
    hud();
    if(panel==='mail')openMail();
    if(!silent&&hasBrandNew){
-    toast('Ada surat baru di menu Surat ♡');ding(true);
+    toast(tr('New letter in Mail!','Ada surat baru di menu Surat ♡'));ding(true);
    }
   }
   return hasBrandNew;
@@ -246,7 +246,7 @@ function openMail(activeId){
  const tabs=list.length>1?'<div class="letterList">'+list.map(l=>
   '<button class="letterItem'+(l.id===current.id?' active':'')+'" data-do="letter-'+esc(l.id)+'">'+
   '<span>'+esc(l.judul)+'</span>'+(l.tanggal?'<small>'+esc(l.tanggal)+'</small>':'')+
-  (!afterRead.has(l.id)?'<b class="letterNew">Baru</b>':'')+'</button>'
+  (!afterRead.has(l.id)?'<b class="letterNew">'+tr('New','Baru')+'</b>':'')+'</button>'
  ).join('')+'</div>':'';
  const head=current.tanggal?'<small class="letterDate">'+esc(current.tanggal)+'</small>':'';
  let giftBox='';
@@ -258,11 +258,11 @@ function openMail(activeId){
    const claimed=typeof christmasTreeClaimed==='function'&&christmasTreeClaimed(yr,state);
    const pendYr=typeof pendingTreeYear==='function'?pendingTreeYear(state):null;
    if(ev?.kind==='natal'&&ev.year===yr&&!claimed){
-    giftBox='<div class="note"><small>HADIAH EVENT NATAL '+yr+'</small><p>Dapatkan <b>+500 koin</b> dan <b>Pohon Natal '+yr+'</b> berplakat tahun (gratis dipindah, 1× per tahun).</p>'+btn('claimNatal',art('gift',22)+'Ambil hadiah &amp; Pohon Natal '+yr,'primary wide')+'</div>';
+    giftBox='<div class="note"><small>'+tr('CHRISTMAS '+yr+' GIFT','HADIAH EVENT NATAL '+yr)+'</small><p>'+tr('Claim <b>+500 coins</b> and the limited <b>'+yr+' Christmas Tree</b> keepsake (free to move &amp; store).','Dapatkan <b>+500 koin</b> dan <b>Pohon Natal '+yr+'</b> berplakat tahun (gratis dipindah, 1× per tahun).')+'</p>'+btn('claimNatal',art('gift',22)+tr('Claim gift &amp; Tree '+yr,'Ambil hadiah &amp; Pohon Natal '+yr),'primary wide')+'</div>';
    }else if(pendYr===yr){
-    giftBox='<div class="note"><small>HADIAH SUDAH DIKLAIM</small><p>Pohon Natal kenangan <b>'+yr+'</b> siap dipasang gratis di tepi jalan kota.</p>'+btn('placeXmasTree',art('xmas_tree',24)+'Pasang Pohon Natal '+yr,'primary wide')+'</div>';
+    giftBox='<div class="note"><small>'+tr('GIFT CLAIMED','HADIAH SUDAH DIKLAIM')+'</small><p>'+tr('Your limited <b>'+yr+'</b> Christmas Tree is ready to place for free.','Pohon Natal kenangan <b>'+yr+'</b> siap dipasang gratis di tepi jalan kota.')+'</p>'+btn('placeXmasTree',art('xmas_tree',24)+tr('Place Tree '+yr,'Pasang Pohon Natal '+yr),'primary wide')+'</div>';
    }else if(claimed){
-    giftBox='<div class="note"><small>Hadiah Pohon Natal '+yr+' sudah diklaim ♡</small></div>';
+    giftBox='<div class="note"><small>'+tr('Christmas Tree '+yr+' claimed ♡','Hadiah Pohon Natal '+yr+' sudah diklaim ♡')+'</small></div>';
    }
   }
  }else if(current.id.startsWith('surat-tahun-baru-')&&state.tutorial==='done'&&!storageBlocked){
@@ -271,16 +271,16 @@ function openMail(activeId){
   const yr=m?Number(m[1]):(ev?.kind==='newyear'?ev.year:0);
   if(yr&&ev?.kind==='newyear'&&ev.year===yr){
    if(!hasClaimed(ev.id)){
-    giftBox='<div class="note"><small>HADIAH TAHUN BARU '+yr+'</small><p>Dapatkan <b>+500 koin</b> &amp; pertunjukan kembang api spesial di langit kotamu!</p>'+btn('claimNewYear',art('firework',22)+'Ambil +500 koin &amp; Kembang Api','primary wide')+'</div>';
+    giftBox='<div class="note"><small>'+tr('NEW YEAR '+yr+' GIFT','HADIAH TAHUN BARU '+yr)+'</small><p>'+tr('Claim <b>+500 coins</b> &amp; a fireworks show over your city sky!','Dapatkan <b>+500 koin</b> &amp; pertunjukan kembang api spesial di langit kotamu!')+'</p>'+btn('claimNewYear',art('firework',22)+tr('Claim +500 coins &amp; Fireworks','Ambil +500 koin &amp; Kembang Api'),'primary wide')+'</div>';
    }else{
-    giftBox='<div class="note"><small>Hadiah Tahun Baru '+yr+' sudah diklaim ♡</small>'+btn('replayFireworks',art('firework',22)+'Nyalakan Kembang Api '+yr,'primary wide')+'</div>';
+    giftBox='<div class="note"><small>'+tr('New Year '+yr+' gift claimed ♡','Hadiah Tahun Baru '+yr+' sudah diklaim ♡')+'</small>'+btn('replayFireworks',art('firework',22)+tr('Launch Fireworks '+yr,'Nyalakan Kembang Api '+yr),'primary wide')+'</div>';
    }
   }
  }
- show(list.length>1?'Surat untuk '+esc(state.mayor):esc(current.judul),'mail',
+ show(list.length>1?tr('Mail for ','Surat untuk ')+esc(state.mayor):esc(current.judul),'mail',
   tabs+head+(list.length>1?'<h3>'+esc(current.judul)+'</h3>':'')+
   '<p class="letter">'+esc(current.isi)+'</p>'+giftBox+
-  actions(btn('close','Simpan di hati ♡','primary')));
+  actions(btn('close',tr('Close','Simpan di hati ♡'),'primary')));
 }
 
 window.addEventListener('beforeinstallprompt',e=>{

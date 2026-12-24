@@ -372,7 +372,7 @@ function finishWorld(){
  if(typeof NORTH_BANK_LOCKED!=='undefined'&&NORTH_BANK_LOCKED&&!city.v1){
   const [lx,ly]=project(0,-8);
   if(lx>-100&&lx<screen.width+100&&ly>-40&&ly<screen.height+40){
-   const bw=152,bh=31,bx=Math.round(lx-bw/2),by=Math.round(ly-bh/2);
+   const bw=158,bh=31,bx=Math.round(lx-bw/2),by=Math.round(ly-bh/2);
    rect(bx-2,by+2,bw+4,bh,'rgba(26,42,68,.24)');
    rect(bx,by,bw,bh,'#492f36');rect(bx+2,by+2,bw-4,bh-4,'#fff4d5');rect(bx+2,by+bh-5,bw-4,3,'#e3b57d');
    rect(bx+bw/2-2,by+bh,4,10,'#492f36');rect(bx+bw/2-1,by+bh,2,9,'#9f6b43');
@@ -381,9 +381,9 @@ function finishWorld(){
    rect(bx+9,by+13,11,9,'#492f36');rect(bx+10,by+14,9,7,'#ffca43');rect(bx+14,by+16,2,3,'#492f36');
    g.save();g.textAlign='left';
    g.font='900 8.5px Nunito,sans-serif';g.fillStyle='#492f36';
-   g.fillText('Seberang Sungai · Terkunci',bx+25,by+13);
+   g.fillText(typeof tr==='function'?tr('Across the River · Locked','Seberang Sungai · Terkunci'):'Across the River · Locked',bx+25,by+13);
    g.font='800 7.2px Nunito,sans-serif';g.fillStyle='#7f523d';
-   g.fillText('Tunggu update berikutnya',bx+25,by+22.5);
+   g.fillText(typeof tr==='function'?tr('Coming in next update','Tunggu update berikutnya'):'Coming in next update',bx+25,by+22.5);
    g.restore();
   }
  }

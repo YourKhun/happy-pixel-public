@@ -83,8 +83,8 @@ async function run(){
   // 6. Manage -> shows out-of-range warning
   await p.evaluate(()=>{closeDialog();manage()});
   const mText=await p.locator('#dialog').textContent();
-  assert.match(mText,/1 bangunan di luar jangkauan listrik PLTB/);
-  assert.match(mText,/1 bangunan di luar jangkauan menara air/);
+  assert.match(mText,/1 building\(s\) outside Wind Turbine range/);
+  assert.match(mText,/1 building\(s\) outside Water Tower range/);
 
   assert.deepEqual(errors,[]);
   console.log('PASS: Utility range overlay, inspect coverage rows, and manage warnings verified');

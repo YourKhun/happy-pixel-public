@@ -82,7 +82,7 @@ function hud(){
 function show(title,id,html){
  if(!panel&&typeof sfx==='function')sfx('open');
  panel=id;$('shade').hidden=false;$('float').hidden=true;
- $('dialog').innerHTML='<div class="heading">'+art(id,38)+'<h2 id="dialogTitle">'+title+'</h2><button aria-label="Tutup" data-do="close">×</button></div><div class="body">'+html+'</div>';
+ $('dialog').innerHTML='<div class="heading">'+art(id,38)+'<h2 id="dialogTitle">'+title+'</h2><button aria-label="'+tr('Close','Tutup')+'" data-do="close">×</button></div><div class="body">'+html+'</div>';
 }
 function closeDialog(){
  if(panel==='president'||panel==='natal'||panel==='newyear')$('shade').classList.remove('presidentDialog');
@@ -153,37 +153,37 @@ function choose(t){
 }
 function openMission(){
  const q=objective(state,city);
- if(!q){show('Kota impian','quest','<h3>Semua misi selesai!</h3><p>Selamat, Wali Kota '+esc(state.mayor)+'! Kota ini sudah punya semua yang kita butuhkan.</p><p class="note">Kalau nanti kita lupa jalan pulang, kita ketemu di Taman Cinta, ya? ♡</p><p>Kamu bisa terus membangun dan merawat kota ini.</p>'+actions(btn('mail','Buka surat','primary'),btn('close','Lanjut main')));return}
- show('Misi Wali Kota','quest','<small>MISI '+(state.quest+1)+' DARI '+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row('Hadiah',coins(q.reward))+row('Pengalaman','+40 XP')+actions(btn(q.ready?'claim':'go',q.ready?'Ambil hadiah':q.tool==='road'&&!city.net.size?'Buat jalan':q.tool?'Mulai bangun':state.quest===4?'Pilih bangunan':'Kelola kota','primary')));
+ if(!q){show(tr('Dream City','Kota impian'),'quest','<h3>'+tr('All quests completed!','Semua misi selesai!')+'</h3><p>'+tr('Congratulations, Mayor '+esc(state.mayor)+'! Your city has everything citizens need.','Selamat, Wali Kota '+esc(state.mayor)+'! Kota ini sudah punya semua yang warga butuhkan.')+'</p><p class="note">'+tr('Keep growing, decorating, and caring for your cozy town! ♡','Kamu bisa terus membangun dan merawat kota ini.')+'</p>'+actions(btn('mail',tr('Open mail','Buka surat'),'primary'),btn('close',tr('Keep playing','Lanjut main'))));return}
+ show(tr('Mayor Quests','Misi Wali Kota'),'quest','<small>'+tr('QUEST ','MISI ')+(state.quest+1)+tr(' OF ',' DARI ')+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row(tr('Reward','Hadiah'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+40 XP')+actions(btn(q.ready?'claim':'go',q.ready?tr('Claim reward','Ambil hadiah'):q.tool==='road'&&!city.net.size?tr('Build road','Buat jalan'):q.tool?tr('Start building','Mulai bangun'):state.quest===4?tr('Pick building','Pilih bangunan'):tr('Manage city','Kelola kota'),'primary')));
 }
 function openHappiness(){
  const m=city,s=state,face=happyFace(s,m);
- const mood=!s.pop?'Belum ada warga':m.happy>=75?'Warga sangat bahagia!':m.happy>=45?'Warga cukup nyaman':'Warga mulai mengeluh';
+ const mood=!s.pop?tr('No citizens yet','Belum ada warga'):m.happy>=75?tr('Citizens are very happy!','Warga sangat bahagia!'):m.happy>=45?tr('Citizens feel okay','Warga cukup nyaman'):tr('Citizens are unhappy','Warga mulai mengeluh');
  const factors=happinessFactors(s,m);
  const rows=factors.map(f=>{
   const sign=f.delta>0?'+':'';
   const cls=f.delta<0?'minus':(f.max&&f.delta<f.max)?'':'plus';
-  const badge=f.label==='Akses jalan'?'!':(f.max?sign+f.delta+' / '+f.max:sign+f.delta+'%');
+  const badge=f.label===tr('Road access','Akses jalan')?'!':(f.max?sign+f.delta+' / '+f.max:sign+f.delta+'%');
   return '<div class="happyRow"><div><b>'+f.label+'</b><small>'+f.hint+'</small></div><b class="'+cls+'">'+badge+'</b></div>';
  }).join('');
- show('Kepuasan warga',face,
+ show(tr('Citizen Happiness','Kepuasan warga'),face,
   '<div class="happyHero">'+art(face,48)+'<div><strong>'+(s.pop?m.happy+'%':'–')+'</strong><span>'+mood+'</span></div></div>'+
-  (s.pop?rows:'<p>Bangun jalan, rumah, air, dan listrik supaya warga mulai pindah ke kotamu.</p>')+
-  actions(btn('manage','Atur di Kelola','primary'),btn('close','Tutup')));
+  (s.pop?rows:'<p>'+tr('Build roads, homes, water, and power so citizens move in.','Bangun jalan, rumah, air, dan listrik supaya warga mulai pindah ke kotamu.')+'</p>')+
+  actions(btn('manage',tr('Open Manage','Atur di Kelola'),'primary'),btn('close',tr('Close','Tutup'))));
 }
 function manage(){
  const m=city,s=state;
  const check=(id,name,v)=>'<label class="row">'+name+'<input type="checkbox" id="'+id+'" '+(v?'checked':'')+'></label>';
  let warnings=[];
- if(m.isolated)warnings.push(m.isolated+' bangunan terputus dari jaringan utama. Sambungkan jalannya.');
- if(m.use>m.power)warnings.push('Tambahkan PLTB.');
- if(m.use>m.water)warnings.push('Bangun menara air.');
- if(m.outOfPower>0)warnings.push(m.outOfPower+' bangunan di luar jangkauan listrik PLTB.');
- if(m.outOfWater>0)warnings.push(m.outOfWater+' bangunan di luar jangkauan menara air.');
- if(m.jobs<s.pop*.65)warnings.push('Buka bisnis untuk menambah pekerjaan.');
- if(m.health<s.pop)warnings.push('Klinik mulai penuh.');
- if(m.edu<s.pop)warnings.push('Tambahkan sekolah.');
- if(m.green<s.pop)warnings.push('Warga butuh taman.');
+ if(m.isolated)warnings.push(m.isolated+tr(' building(s) disconnected from roads.',' bangunan terputus dari jaringan utama. Sambungkan jalannya.'));
+ if(m.use>m.power)warnings.push(tr('Add a Wind Turbine.','Tambahkan PLTB.'));
+ if(m.use>m.water)warnings.push(tr('Build a Water Tower.','Bangun menara air.'));
+ if(m.outOfPower>0)warnings.push(m.outOfPower+tr(' building(s) outside Wind Turbine range.',' bangunan di luar jangkauan listrik PLTB.'));
+ if(m.outOfWater>0)warnings.push(m.outOfWater+tr(' building(s) outside Water Tower range.',' bangunan di luar jangkauan menara air.'));
+ if(m.jobs<s.pop*.65)warnings.push(tr('Open shops to add jobs.','Buka bisnis untuk menambah pekerjaan.'));
+ if(m.health<s.pop)warnings.push(tr('Clinics are getting full.','Klinik mulai penuh.'));
+ if(m.edu<s.pop)warnings.push(tr('Add a School.','Tambahkan sekolah.'));
+ if(m.green<s.pop)warnings.push(tr('Citizens need more parks.','Warga butuh taman.'));
  const {pph,biz,pbb}=taxRates(s);
  show(tr('City Management','Kelola kota'),'manage','<small>'+esc(s.name)+' · '+tr('Mayor ','Wali Kota ')+esc(s.mayor||tr('New','Baru'))+'</small>'+
  '<div class="note" id="finance"></div>'+
@@ -304,6 +304,6 @@ function personalize(){
  const picked=$('profileAvatar')?.dataset.value;
  if(picked==='male'||picked==='female')state.avatar=picked;
  closeDialog();changed();
- toast('Profil tersimpan');ding(true)
+ toast(tr('Profile saved','Profil tersimpan'));ding(true)
 }
 

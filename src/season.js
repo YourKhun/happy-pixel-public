@@ -10,7 +10,7 @@ function toggleWeatherFx(){
  try{localStorage.setItem('happy-pixel-public.fx',weatherFx?'on':'off')}catch{}
  if(typeof sfx==='function')sfx('tap');else ding();
  settings();
- toast(weatherFx?'Efek salju & lampu aktif':'Mode hemat baterai: efek gerak dimatikan');
+ toast(weatherFx?tr('Snow & light FX enabled','Efek salju & lampu aktif'):tr('Battery saver: motion FX disabled','Mode hemat baterai: efek gerak dimatikan'));
 }
 function gameCalendarDate(){
  if(seasonDateOverride)return new Date(seasonDateOverride);
@@ -70,25 +70,25 @@ function updateEventBadge(){
 }
 function openChristmasEvent(){
  const ev=activeEvent();
- if(!ev||ev.kind!=='natal'){toast('Event Natal aktif tanggal 20–28 Desember.');return}
+ if(!ev||ev.kind!=='natal'){toast(tr('Christmas Event is active Dec 20–28.','Event Natal aktif tanggal 20–28 Desember.'));return}
  closeDialog();choose(null);
  const claimed=christmasTreeClaimed(ev.year,state);
  const pendingYr=typeof pendingTreeYear==='function'?pendingTreeYear(state):null;
- const mayor=esc(state.mayor||'Wali Kota');
+ const mayor=esc(state.mayor||tr('Mayor','Wali Kota'));
  const msg=claimed?
-  (pendingYr?'Hadiah Natal '+ev.year+' sudah kamu terima! Pohon Natal kenangan '+pendingYr+' siap dipasang gratis di tepi jalan kota (tidak bisa dibeli, gratis dipindah).':
-   'Selamat Natal, '+mayor+'! Pohon Natal '+ev.year+' sudah jadi kenangan permanen di kotamu. Salju lembut dan lampu Natal aktif hingga 28 Desember. Cek juga menu <b>Surat</b> ya ♡'):
-  'Selamat Natal, '+mayor+'! Kota kita diselimuti salju dan lampu berkelip. Ambil hadiah Natal '+ev.year+': <b>+500 koin</b> dan <b>Pohon Natal '+ev.year+'</b> (hadiah event 1× per tahun, tidak bisa dibeli, berplakat tahun '+ev.year+', gratis dipindah). Cek juga menu <b>Surat</b> ya ♡';
- const actionBtn=!claimed?btn('claimNatal',art('gift',22)+'Ambil hadiah Natal','primary'):
-  pendingYr?btn('placeXmasTree',art('xmas_tree',24)+'Pasang Pohon Natal '+pendingYr,'primary'):
-  btn('close','Tutup','primary');
+  (pendingYr?tr('Your '+ev.year+' Christmas gift is claimed! Your limited '+ev.year+' Christmas Tree is ready to place for free by a road.','Hadiah Natal '+ev.year+' sudah kamu terima! Pohon Natal kenangan '+ev.year+' siap dipasang gratis di tepi jalan kota (tidak bisa dibeli, gratis dipindah).'):
+   tr('Merry Christmas, '+mayor+'! Your '+ev.year+' Christmas Tree is part of your city permanently. Soft snow & twinkling lights run through Dec 28. Check <b>Mail</b> too!','Selamat Natal, '+mayor+'! Pohon Natal '+ev.year+' sudah jadi kenangan permanen di kotamu. Salju lembut dan lampu Natal aktif hingga 28 Desember. Cek juga menu <b>Surat</b> ya ♡')):
+  tr('Merry Christmas, '+mayor+'! Soft snow and twinkling lights fill your city. Claim your '+ev.year+' gift: <b>+500 coins</b> and a limited <b>'+ev.year+' Christmas Tree</b> keepsake (1×/year, free to move & store). Check <b>Mail</b> too!','Selamat Natal, '+mayor+'! Kota kita diselimuti salju dan lampu berkelip. Ambil hadiah Natal '+ev.year+': <b>+500 koin</b> dan <b>Pohon Natal '+ev.year+'</b> (hadiah event 1× per tahun, tidak bisa dibeli, berplakat tahun '+ev.year+', gratis dipindah). Cek juga menu <b>Surat</b> ya ♡');
+ const actionBtn=!claimed?btn('claimNatal',art('gift',22)+tr('Claim Christmas gift','Ambil hadiah Natal'),'primary'):
+  pendingYr?btn('placeXmasTree',art('xmas_tree',24)+tr('Place Tree '+pendingYr,'Pasang Pohon Natal '+pendingYr),'primary'):
+  btn('close',tr('Close','Tutup'),'primary');
  panel='natal';
  $('shade').classList.add('presidentDialog');
  $('shade').hidden=false;
  $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
-  '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><small>Event Natal '+ev.year+'</small></div>'+
-  '<h2 id="dialogTitle">Selamat Natal!</h2><p>'+msg+'</p></div></div>'+
-  '<div class="presidentActions">'+(claimed&&!pendingYr?'':btn('close','Nanti saja'))+actionBtn+'</div>';
+  '<div class="presidentText"><div class="presidentTop"><span class="speaker">'+tr('President Bima','Presiden Bima')+'</span><small>'+tr('Christmas '+ev.year,'Event Natal '+ev.year)+'</small></div>'+
+  '<h2 id="dialogTitle">'+tr('Merry Christmas!','Selamat Natal!')+'</h2><p>'+msg+'</p></div></div>'+
+  '<div class="presidentActions">'+(claimed&&!pendingYr?'':btn('close',tr('Later','Nanti saja')))+actionBtn+'</div>';
 }
 function claimChristmasGift(yearOverride){
  const ev=activeEvent();
@@ -101,34 +101,34 @@ function claimChristmasGift(yearOverride){
  state.money+=500;
  historyList=[];
  changed();ding(true);celebrate();
- toast('Hadiah Natal '+ev.year+' +500 koin & Pohon Natal '+ev.year+' terbuka!');
+ toast(tr('Christmas '+ev.year+' gift: +500 coins & Tree '+ev.year+' unlocked!','Hadiah Natal '+ev.year+' +500 koin & Pohon Natal '+ev.year+' terbuka!'));
  openChristmasEvent();
 }
 function placeChristmasTree(){
  const yr=typeof pendingTreeYear==='function'?pendingTreeYear(state):null;
  if(!yr){closeDialog();return}
  closeDialog();choose('xmas_tree');
- toast('Pasang Pohon Natal '+yr+' (gratis) di tepi jalan.');
+ toast(tr('Place Christmas Tree '+yr+' (free) beside a road.','Pasang Pohon Natal '+yr+' (gratis) di tepi jalan.'));
 }
 function openNewYearEvent(){
  const ev=activeEvent();
- if(!ev||ev.kind!=='newyear'){toast('Event Tahun Baru aktif tanggal 1–3 Januari.');return}
+ if(!ev||ev.kind!=='newyear'){toast(tr('New Year Event runs Jan 1–3.','Event Tahun Baru aktif tanggal 1–3 Januari.'));return}
  clearTimeout(newYearDialogTimer);newYearDialogTimer=0;
  closeDialog();choose(null);
  const claimed=hasClaimed(ev.id);
- const mayor=esc(state.mayor||'Wali Kota');
+ const mayor=esc(state.mayor||tr('Mayor','Wali Kota'));
  const cityName=esc(state.name||GAME_TITLE);
  const msg=claimed?
-  'Selamat Tahun Baru '+ev.year+', '+mayor+'! Hadiah tahun barumu sudah diterima. Kamu tetap bisa menyalakan pertunjukan kembang api di langit '+cityName+' kapan saja. Cek juga menu <b>Surat</b> ya ♡':
-  'Selamat Tahun Baru '+ev.year+', '+mayor+'! Langit '+cityName+' menyala dengan kembang api untukmu. Ambil hadiah Tahun Baru '+ev.year+': <b>+500 koin</b> (1× per tahun) dan cek pesan spesial di menu <b>Surat</b> ya ♡';
- const leftBtn=claimed?btn('close','Tutup'):btn('replayFireworks','Kembang Api');
- const rightBtn=claimed?btn('replayFireworks',art('firework',22)+'Nyalakan Kembang Api','primary'):btn('claimNewYear',art('firework',22)+'Ambil +500 koin','primary');
+  tr('Happy New Year '+ev.year+', '+mayor+'! You already claimed your gift. Replay the fireworks show over '+cityName+' anytime! Check <b>Mail</b> too.','Selamat Tahun Baru '+ev.year+', '+mayor+'! Hadiah tahun barumu sudah diterima. Kamu tetap bisa menyalakan pertunjukan kembang api di langit '+cityName+' kapan saja. Cek juga menu <b>Surat</b> ya ♡'):
+  tr('Happy New Year '+ev.year+', '+mayor+'! Fireworks light up '+cityName+'! Claim your '+ev.year+' gift: <b>+500 coins</b> (1×/year) and check <b>Mail</b>.','Selamat Tahun Baru '+ev.year+', '+mayor+'! Langit '+cityName+' menyala dengan kembang api untukmu. Ambil hadiah Tahun Baru '+ev.year+': <b>+500 koin</b> (1× per tahun) dan cek pesan spesial di menu <b>Surat</b> ya ♡');
+ const leftBtn=claimed?btn('close',tr('Close','Tutup')):btn('replayFireworks',tr('Fireworks','Kembang Api'));
+ const rightBtn=claimed?btn('replayFireworks',art('firework',22)+tr('Launch Fireworks','Nyalakan Kembang Api'),'primary'):btn('claimNewYear',art('firework',22)+tr('Claim +500 coins','Ambil +500 koin'),'primary');
  panel='newyear';
  $('shade').classList.add('presidentDialog');
  $('shade').hidden=false;
  $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
-  '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><small>Tahun Baru '+ev.year+'</small></div>'+
-  '<h2 id="dialogTitle">Selamat Tahun Baru '+ev.year+'!</h2><p>'+msg+'</p></div></div>'+
+  '<div class="presidentText"><div class="presidentTop"><span class="speaker">'+tr('President Bima','Presiden Bima')+'</span><small>'+tr('New Year '+ev.year,'Tahun Baru '+ev.year)+'</small></div>'+
+  '<h2 id="dialogTitle">'+tr('Happy New Year '+ev.year+'!','Selamat Tahun Baru '+ev.year+'!')+'</h2><p>'+msg+'</p></div></div>'+
   '<div class="presidentActions">'+leftBtn+rightBtn+'</div>';
 }
 function claimNewYearGift(){
@@ -142,7 +142,7 @@ function claimNewYearGift(){
  if(typeof sfx==='function')sfx('newyear');else ding(true);
  celebrate();
  if(typeof startFireworks==='function')startFireworks(18);
- toast('Hadiah Tahun Baru '+ev.year+' +500 koin diterima! 🎆');
+ toast(tr('New Year '+ev.year+' +500 coins claimed! 🎆','Hadiah Tahun Baru '+ev.year+' +500 koin diterima! 🎆'));
  openNewYearEvent();
 }
 function replayNewYearFireworks(){
@@ -150,14 +150,14 @@ function replayNewYearFireworks(){
  closeDialog();choose(null);
  if(typeof startFireworks==='function')startFireworks(20);
  if(typeof sfx==='function')sfx('newyear');else ding(true);
- toast('🎆 Kembang api Tahun Baru menyala di langit kotamu!');
+ toast(tr('🎆 New Year fireworks light up your city sky!','🎆 Kembang api Tahun Baru menyala di langit kotamu!'));
 }
 function triggerNewYearCelebration(year){
  markClaimed('newyear-show-'+year);
  save();
  if(typeof startFireworks==='function')startFireworks(22);
  if(typeof sfx==='function')sfx('newyear');else ding(true);
- toast('🎆 Selamat Tahun Baru '+year+'! Cek juga menu Surat ♡');
+ toast(tr('🎆 Happy New Year '+year+'! Check Mail too!','🎆 Selamat Tahun Baru '+year+'! Cek juga menu Surat ♡'));
  hud();
  clearTimeout(newYearDialogTimer);
  newYearDialogTimer=setTimeout(()=>{
