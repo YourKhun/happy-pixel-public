@@ -64,8 +64,12 @@ function hud(){
  $('weather').innerHTML=art(s.minute>=1080||s.minute<360?'moon':'sun',35);
  const pad=n=>String(n).padStart(2,'0');
  $('day').innerHTML='<strong>'+tr('Day ','Hari ')+s.day+'</strong><b>'+pad(Math.floor(s.minute/60))+'.'+pad(s.minute%60)+'</b>';
- $('pause').innerHTML='<i class="'+(paused?'play':'pause')+'"></i>';$('pause').setAttribute('aria-label',paused?'Lanjut':'Jeda');
- $('speed').classList.toggle('on',speed>1);$('speed').setAttribute('aria-label','Kecepatan '+speed+' kali');
+ $('pause').innerHTML='<i class="'+(paused?'play':'pause')+'"></i>';$('pause').setAttribute('aria-label',paused?tr('Resume','Lanjut'):tr('Pause','Jeda'));
+ $('pause').title=tr('Pause or resume (Space)','Jeda atau lanjut (Spasi)');
+ $('speed').classList.toggle('on',speed>1);$('speed').setAttribute('aria-label',tr('Game speed '+speed+'x','Kecepatan '+speed+' kali'));
+ $('speed').title=tr('Game speed','Kecepatan waktu');
+ $('settings').title=tr('Settings','Pengaturan');$('settings').setAttribute('aria-label',tr('Settings','Pengaturan'));
+ $('center').title=tr('Back to city center','Kembali ke pusat kota');$('center').setAttribute('aria-label',tr('Back to city center','Kembali ke pusat kota'));
  $('speed').innerHTML=speed===1?'<i class="play"></i><i class="play"></i>':speed+'×';
  $('dotquest').hidden=!q;$('dotquest').textContent=q?.ready?'✓':'!';
  const unread=typeof unreadLetters==='function'?unreadLetters().length:(s.read?0:1);
@@ -300,7 +304,7 @@ function download(name,text,type){
 }
 function personalize(){
  state.name=$('inputName').value.trim()||GAME_TITLE;
- state.mayor=$('inputMayor').value.trim()||'Wali Kota';
+ state.mayor=$('inputMayor').value.trim()||tr('Mayor','Wali Kota');
  const picked=$('profileAvatar')?.dataset.value;
  if(picked==='male'||picked==='female')state.avatar=picked;
  closeDialog();changed();

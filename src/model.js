@@ -173,9 +173,9 @@ const inside=(x,y)=>x>=-15&&x<=15&&y>=-15&&y<=15;
 const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
 const near=(x,y,fn)=>dirs.some(([a,b])=>fn(x+a,y+b));
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
-const fmt=n=>Math.round(n).toLocaleString('id-ID');
+const fmt=n=>Math.round(n).toLocaleString(typeof isEN==='function'&&isEN()?'en-US':'id-ID');
 const cash=n=>(n>=0?'+':'−')+fmt(Math.abs(n));
-const greeting='Halo, Wali Kota!\n\nSelamat datang di Happy Pixel. Mulai dari lahan kosong di tepi sungai, rancang jalan, bangun hunian, dan wujudkan kota cozy impianmu.\n\nSelamat bermain! ♡';
+const greeting='Hello, Mayor!\n\nWelcome to Happy Pixel. Start from an empty plot by the river, design roads, build homes, and grow your cozy dream city.\n\nHave fun building! ♡';
 const GAME_TITLE='Happy Pixel';
 const SAVE_VERSION=2;
 // [escalation rate per extra active unit beyond starter grace, grace count, max multiplier]

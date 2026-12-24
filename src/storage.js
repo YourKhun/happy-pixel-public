@@ -95,13 +95,14 @@ function readSlot(){
  })
 }
 function saveStatus(){
- if(!storageOK||storageBlocked)return 'Unduh progres untuk menyimpan';
- if(savePending)return 'Menyimpan…';
- return lastSaved?'Tersimpan '+new Date(lastSaved).toLocaleTimeString('id-ID',{hour12:false}):'Simpan otomatis';
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
+ if(!storageOK||storageBlocked)return _t('Export save to back up','Unduh progres untuk menyimpan');
+ if(savePending)return _t('Saving…','Menyimpan…');
+ return lastSaved?_t('Saved ','Tersimpan ')+new Date(lastSaved).toLocaleTimeString(typeof isEN==='function'&&isEN()?'en-US':'id-ID',{hour12:false}):_t('Auto-save','Simpan otomatis');
 }
 function refreshStatus(){if($('saveStatus'))$('saveStatus').textContent=saveStatus()}
 function saveError(){
- if(storageOK)toast('Simpan otomatis terganggu. Unduh progres di Pengaturan.');
+ if(storageOK)toast(typeof tr==='function'?tr('Auto-save interrupted. Export your save in Settings.','Simpan otomatis terganggu. Unduh progres di Pengaturan.'):'Auto-save interrupted.');
  storageOK=false;refreshStatus()
 }
 function localValue(key){
@@ -138,7 +139,7 @@ async function loadState(){
  const original=localValue(legacyKey);
  if(original!==null){
   try{legacyCity=validate(JSON.parse(original))}
-  catch{toast('Simpanan lama tidak terbaca. Data aslinya tetap disimpan.')}
+  catch{toast(typeof tr==='function'?tr('Old save could not be read. Original data kept safe.','Simpanan lama tidak terbaca. Data aslinya tetap disimpan.'):'Old save could not be read.')}
  }
  let saved,firstMigration=false;
  try{db=await openSaves();saved=await readSlot()}
@@ -161,7 +162,7 @@ async function loadState(){
   // Never replace an unreadable or newer save with an empty map.
   storageBlocked=true;storageOK=false;
   state=fresh(custom());
-  toast('Versi simpanan tidak terbaca. Data asli dilindungi, simpan otomatis dijeda.')
+  toast(typeof tr==='function'?tr('Save version unreadable. Original data protected; auto-save paused.','Versi simpanan tidak terbaca. Data asli dilindungi, simpan otomatis dijeda.'):'Save version unreadable.')
  }
  if(typeof probeServerTime==='function')await probeServerTime(1200);
  city=calculate(state);loaded=true;

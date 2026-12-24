@@ -140,7 +140,7 @@ function normalizeLetters(list){
    (typeof item.isi64==='string'?decodeBase64Utf8(item.isi64).trim():'');
   if(!id||id.length>80||!rawIsi||rawIsi.length>4000||seen.has(id))continue;
   seen.add(id);
-  const judul=typeof item.judul==='string'&&item.judul.trim()?item.judul.trim().slice(0,80):'Surat untukmu';
+  const judul=typeof item.judul==='string'&&item.judul.trim()?item.judul.trim().slice(0,80):tr('Letter for you','Surat untukmu');
   const tanggal=typeof item.tanggal==='string'?item.tanggal.trim().slice(0,60):'';
   const mulai=typeof item.mulai==='string'&&parseUnlockMs(item.mulai)>0?item.mulai.trim():'';
   const entry={id,judul,tanggal,isi:rawIsi};
@@ -158,7 +158,7 @@ function initLetters(){
  let cached=[];
  try{cached=normalizeLetters(JSON.parse(localValue(LETTERS_CACHE_KEY)||'[]'))}catch{}
  letters=online&&cached.length?cached:bundled;
- if(!letters.length)letters=[{id:'surat-1',judul:'Untuk kamu',tanggal:'',isi:state?.note||greeting}];
+ if(!letters.length)letters=[{id:'surat-1',judul:tr('Welcome, Mayor!','Selamat Datang!'),tanggal:'',isi:state?.note||greeting}];
 }
 function localizeLetter(l){
  if(!l)return l;
@@ -192,7 +192,7 @@ function checkScheduledLetters(silent=false){
   hud();
   if(panel==='mail')openMail();
   if(!silent&&freshUnread){
-   toast('Ada surat baru di menu Surat ♡');ding(true);
+   toast(tr('New letter in Mail!','Ada surat baru di menu Surat ♡'));ding(true);
   }
  }
  return freshUnread;
@@ -288,7 +288,7 @@ window.addEventListener('beforeinstallprompt',e=>{
  if(panel==='gear')settings();
 });
 window.addEventListener('appinstalled',()=>{
- installPrompt=null;toast('Happy Pixel terpasang di layar utama ♡');
+ installPrompt=null;toast(tr('Happy Pixel installed on your home screen ♡','Happy Pixel terpasang di layar utama ♡'));
  if(panel==='gear')settings();
 });
 async function installPWA(){
@@ -314,7 +314,7 @@ function initPWA(){
   if(!hadController||reloadingForUpdate)return;
   reloadingForUpdate=true;
   save();
-  toast('Memperbarui Happy Pixel ke versi terbaru…');
+  toast(tr('Updating Happy Pixel to the latest version…','Memperbarui Happy Pixel ke versi terbaru…'));
   const start=Date.now();
   const wait=()=>{if(savePending===0||Date.now()-start>1200)location.reload();else setTimeout(wait,60)};
   setTimeout(wait,180);

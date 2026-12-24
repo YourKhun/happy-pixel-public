@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Happy Pixel">
-<meta name="description" content="Bangun kota dari lahan kosong di tepi sungai dalam Happy Pixel.">
+<meta name="description" content="Build your cozy pixel-art city from scratch by the river in Happy Pixel.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Happy Pixel · Your Cozy City</title>
@@ -18,29 +18,29 @@
 </head>
 <body>
 <script src="loading.js"></script>
-<canvas id="view" aria-label="Peta kota isometrik. Geser untuk menjelajah dan pilih lahan untuk membangun."></canvas>
+<canvas id="view" aria-label="Isometric city map. Drag to pan and tap tiles to build."></canvas>
 <div id="hud">
- <button class="panel" id="profile" data-do="personal" title="Ubah profil kota">
+ <button class="panel" id="profile" data-do="personal" title="Edit city profile">
   <span id="face"></span><span class="profileText"><span class="title"><span id="cityName"></span><span id="edit"></span></span>
   <span class="level"><b id="lvl"></b><span class="bar"><i id="xp"></i></span><span id="xpHeart"></span></span></span>
  </button>
  <div id="stats"></div>
  <div id="clockBox">
   <div id="clock" class="panel"><div id="weather"></div><span id="day"></span>
-  <button data-do="pause" id="pause" title="Jeda atau lanjut (Spasi)"></button>
-  <button data-do="speed" id="speed" title="Kecepatan waktu"><i class="play"></i><i class="play"></i></button></div>
-  <button class="panel" data-do="settings" id="settings" title="Pengaturan" aria-label="Pengaturan"></button>
+  <button data-do="pause" id="pause" title="Pause or resume (Space)"></button>
+  <button data-do="speed" id="speed" title="Game speed"><i class="play"></i><i class="play"></i></button></div>
+  <button class="panel" data-do="settings" id="settings" title="Settings" aria-label="Settings"></button>
  </div>
  <div id="quick"></div>
- <button class="panel" id="presidentGuide" hidden data-do="president" aria-label="Panduan Presiden"></button>
- <button class="panel" id="eventBtn" hidden data-do="natal" aria-label="Event Natal"></button>
- <button id="landscape" class="panel" aria-label="Main mendatar" title="Main mendatar" data-do="landscape">
-  <span class="expandIcon" aria-hidden="true"></span><span id="orientationLabel">Mendatar</span>
+ <button class="panel" id="presidentGuide" hidden data-do="president" aria-label="President Guide"></button>
+ <button class="panel" id="eventBtn" hidden data-do="natal" aria-label="Holiday Event"></button>
+ <button id="landscape" class="panel" aria-label="Landscape mode" title="Landscape mode" data-do="landscape">
+  <span class="expandIcon" aria-hidden="true"></span><span id="orientationLabel">Landscape</span>
  </button>
  <div id="dockArea"><button class="panel" id="undoMove" hidden data-do="undoMove"></button><div id="build" class="panel" hidden></div><div class="panel" id="dock"></div></div>
  <div id="mapControl">
-  <div class="panel"><button data-do="in" title="Perbesar" aria-label="Perbesar">+</button><button data-do="out" title="Perkecil" aria-label="Perkecil">−</button></div>
-  <button class="panel" data-do="center" id="center" title="Kembali ke pusat kota" aria-label="Kembali ke pusat kota"></button>
+  <div class="panel"><button data-do="in" title="Zoom in" aria-label="Zoom in">+</button><button data-do="out" title="Zoom out" aria-label="Zoom out">−</button></div>
+  <button class="panel" data-do="center" id="center" title="Back to city center" aria-label="Back to city center"></button>
  </div>
  <div id="float" hidden></div>
  <div id="toast" aria-live="polite" hidden></div>

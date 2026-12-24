@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Happy Pixel">
-<meta name="description" content="Bangun kota dari lahan kosong di tepi sungai dalam Happy Pixel.">
+<meta name="description" content="Build your cozy pixel-art city from scratch by the river in Happy Pixel.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Happy Pixel · Your Cozy City</title>
@@ -782,82 +782,262 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 <script>
-// Loading screen Happy Pixel Public (EN default, ID supported). Keeps the bouncing pixel house mascot!
+// Lively interactive loading screen for Happy Pixel Public (EN default, ID supported).
+// Keeps our signature bouncing pixel house mascot surrounded by clouds, stars, swaying trees,
+// chimney puffs, a tiny passing car, animated progress bar, and tap-to-cheer mascot interaction!
 (() => {
   let lang = 'en';
   try {
     const saved = localStorage.getItem('happy-pixel-public.lang');
     lang = (saved === 'id' || saved === 'en') ? saved : 'en';
   } catch {}
+  const isId = lang === 'id';
+
   const box = document.createElement('div');
   box.id = 'hpLoading';
-  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#2f4a6d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:bold 18px monospace;color:#fdf0d5;transition:opacity .45s;text-align:center';
-  box.innerHTML = '<canvas width="64" height="48" style="width:min(320px,70vw);image-rendering:pixelated"></canvas><div style="font-size:28px">Happy Pixel</div><div></div>';
+  box.style.cssText = [
+    'position:fixed;inset:0;z-index:99999;',
+    'background:linear-gradient(180deg,#243b5c 0%,#305077 58%,#223857 100%);',
+    'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;',
+    'font:800 16px/1.25 Nunito,monospace,sans-serif;color:#fdf0d5;',
+    'transition:opacity .45s;text-align:center;user-select:none;cursor:pointer;padding:16px'
+  ].join('');
+  box.innerHTML =
+    '<canvas width="192" height="96" style="width:min(460px,88vw);height:auto;image-rendering:pixelated;border-radius:14px;border:3px solid #182942;box-shadow:0 8px 24px rgba(10,18,32,.42)"></canvas>' +
+    '<div style="font:900 32px/1 monospace;letter-spacing:1.5px;color:#ffe66d;text-shadow:0 3px 0 #1b2c46">Happy Pixel</div>' +
+    '<div style="width:min(240px,68vw);height:10px;background:#1a2b44;border:2px solid #fdf0d5;border-radius:999px;padding:1px;box-sizing:border-box"><div id="hpLoadBar" style="height:100%;width:8%;background:linear-gradient(90deg,#70d46b,#ffe66d);border-radius:999px;transition:width .12s linear"></div></div>' +
+    '<div id="hpLoadTip" style="font-size:15px;min-height:20px;color:#fff6df"></div>' +
+    '<div id="hpLoadHint" style="font-size:12px;color:#9cd4f5;opacity:.9"></div>';
   document.body.appendChild(box);
 
-  const c = box.querySelector('canvas').getContext('2d');
-  const text = box.lastChild;
-  const tips = lang === 'id'
-    ? ['Menyiram bunga…', 'Membangunkan warga…', 'Menyiapkan toko roti…', 'Menyalakan lampu kota…']
-    : ['Watering the flowers…', 'Waking up the citizens…', 'Warming up the bakery…', 'Turning on city lights…'];
-  const rect = (color, x, y, w, h) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
-  const heart = (x, y) => {
-    rect('#ff7b93', x, y, 2, 2); rect('#ff7b93', x + 3, y, 2, 2);
-    rect('#ff7b93', x, y + 1, 5, 2); rect('#ff7b93', x + 1, y + 3, 3, 1); rect('#ff7b93', x + 2, y + 4, 1, 1);
+  const cv = box.querySelector('canvas');
+  const c = cv.getContext('2d');
+  const bar = box.querySelector('#hpLoadBar');
+  const tipEl = box.querySelector('#hpLoadTip');
+  const hintEl = box.querySelector('#hpLoadHint');
+
+  const tips = isId
+    ? ['Menyiram bunga sakura…', 'Membangunkan warga…', 'Memanggang roti hangat…', 'Menyalakan lampu kota…']
+    : ['Watering the sakura trees…', 'Waking up the citizens…', 'Baking warm croissants…', 'Turning on the city lights…'];
+
+  const rect = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const heart = (x, y, col = '#ff7b93') => {
+    rect(col, x, y, 2, 2); rect(col, x + 3, y, 2, 2);
+    rect(col, x, y + 1, 5, 2); rect(col, x + 1, y + 3, 3, 1); rect(col, x + 2, y + 4, 1, 1);
   };
+  const tree = (x, y, leaf1, leaf2, sway) => {
+    rect('#6d432e', x + 4, y + 10, 3, 7);
+    rect(leaf1, x + 1 + sway, y + 3, 9, 8);
+    rect(leaf1, x + 2 + sway, y + 1, 7, 10);
+    rect(leaf2, x + 2 + sway, y + 2, 5, 4);
+  };
+  const cloud = (x, y, w) => {
+    rect('#d9eefc', x, y + 3, w, 5);
+    rect('#ffffff', x + 3, y + 1, w - 6, 5);
+    rect('#ffffff', x + 6, y, Math.max(4, w - 12), 2);
+  };
+
+  // Interactive particles (hearts, gold stars, chimney puffs)
+  const fx = [];
+  const puffs = [];
+  let tapCount = 0, boost = 0, happyUntil = 0, lastPuff = 0;
+
+  const cheer = (px, py) => {
+    tapCount++;
+    boost = 11;
+    happyUntil = performance.now() + 550;
+    const cols = ['#ff7b93', '#ffe66d', '#7ceeff', '#ff9ec4', '#ffffff'];
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI * 0.9 + (i / 7) * Math.PI * 0.8 + (Math.random() - 0.5) * 0.2;
+      const spd = 24 + Math.random() * 28;
+      fx.push({
+        x: px, y: py,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 14,
+        t: 0, d: 0.75 + Math.random() * 0.35,
+        kind: i % 2 === 0 ? 'heart' : 'star',
+        col: cols[i % cols.length]
+      });
+    }
+  };
+
+  box.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect();
+    let cx = 96, cy = 50;
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      cx = ((e.clientX - r.left) / r.width) * 192;
+      cy = ((e.clientY - r.top) / r.height) * 96;
+    }
+    cheer(cx, cy);
+  });
+
   const start = performance.now();
+  let prev = start;
   let loaded = document.readyState === 'complete';
-  addEventListener('load', () => loaded = true);
+  let done = false;
+  addEventListener('load', () => { loaded = true; });
+
+  const stars = [[18,12],[42,8],[76,14],[118,9],[152,16],[176,10],[30,26],[164,28],[96,7]];
 
   function draw(now) {
     const t = now - start;
-    const hop = Math.round(Math.abs(Math.sin(t / 220)) * 6);
-    const y = 18 - hop;
-    c.clearRect(0, 0, 64, 48);
-    rect('#24395a', 22 + hop / 2, 43, 20 - hop, 2);
-    for (let i = 0; i < 8; i++) rect('#c8534f', 30 - i * 2, y + i, 4 + i * 4, 1);
-    rect('#fdf0d5', 19, y + 8, 26, 17);
-    const blink = t % 1800 < 120;
-    rect('#4a2c2a', 25, y + 13, 3, blink ? 1 : 3);
-    rect('#4a2c2a', 36, y + 13, 3, blink ? 1 : 3);
-    rect('#ff9fae', 22, y + 17, 3, 2); rect('#ff9fae', 39, y + 17, 3, 2);
-    rect('#4a2c2a', 29, y + 18, 1, 1); rect('#4a2c2a', 30, y + 19, 4, 1); rect('#4a2c2a', 34, y + 18, 1, 1);
-    heart(7, 34 - (t / 60) % 30);
-    heart(52, 34 - (t / 60 + 15) % 30);
-    text.textContent = tips[Math.floor(t / 900) % tips.length];
+    const dt = Math.min(0.05, (now - prev) / 1000);
+    prev = now;
+    if (boost > 0) boost = Math.max(0, boost - dt * 28);
 
-    if (loaded && t > 1800) {
-      box.style.opacity = 0;
-      setTimeout(() => box.remove(), 450);
-    } else requestAnimationFrame(draw);
+    // 1. Cozy gradient pixel sky
+    rect('#253e61', 0, 0, 192, 34);
+    rect('#2f507a', 0, 34, 192, 26);
+    rect('#3d6491', 0, 60, 192, 16);
+
+    // Twinkling stars
+    for (let i = 0; i < stars.length; i++) {
+      const [sx, sy] = stars[i];
+      const on = Math.floor(t / 350 + i * 1.7) % 3 !== 0;
+      rect(on ? '#fff8cc' : '#85add6', sx, sy, 1, 1);
+    }
+
+    // Soft crescent moon top-right
+    rect('#ffefc2', 166, 12, 8, 8);
+    rect('#ffefc2', 168, 10, 4, 12);
+    rect('#ffefc2', 164, 14, 12, 4);
+    rect('#253e61', 169, 11, 7, 7);
+
+    // Drifting pixel clouds
+    cloud(((t * 0.012) % 230) - 34, 16, 26);
+    cloud(((t * 0.008 + 115) % 230) - 34, 26, 20);
+
+    // Distant hills + cozy ground + tiny street
+    rect('#3d7a64', 0, 66, 192, 10);
+    rect('#5ca85e', 0, 72, 192, 12);
+    rect('#4b5568', 0, 82, 192, 10);
+    rect('#7f8a99', 0, 81, 192, 1);
+    rect('#7f8a99', 0, 92, 192, 1);
+    rect('#5ca85e', 0, 93, 192, 3);
+    // Dashed road stripes
+    for (let rx = 4; rx < 192; rx += 16) rect('#ffe88a', rx, 86, 7, 1);
+
+    // Swaying sakura & pine trees framing our mascot!
+    const sw = Math.round(Math.sin(t / 520));
+    tree(24, 57, '#e27098', '#ffa8c8', sw);
+    tree(44, 59, '#398a52', '#64c265', -sw);
+    tree(136, 59, '#398a52', '#64c265', sw);
+    tree(156, 57, '#e27098', '#ffa8c8', -sw);
+
+    // Cute pixel car cruising across the road
+    const carX = ((t * 0.042) % 224) - 24;
+    rect('#2b2029', carX + 1, 86, 3, 2); rect('#2b2029', carX + 10, 86, 3, 2);
+    rect('#f5b841', carX, 82, 14, 4);
+    rect('#ffe484', carX + 3, 79, 8, 3);
+    rect('#9ae8ff', carX + 5, 80, 5, 2);
+    rect('#fff8b8', carX + 13, 83, 2, 2); // headlight
+
+    // Chimney puffs rising gently
+    if (now - lastPuff > 420) {
+      lastPuff = now;
+      puffs.push({ x: 105, y: 40, vy: -12, t: 0, d: 1.4 });
+    }
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i]; p.t += dt;
+      if (p.t >= p.d) { puffs.splice(i, 1); continue; }
+      p.y += p.vy * dt; p.x += Math.sin(p.t * 4) * 4 * dt;
+      const sz = p.t < 0.5 ? 2 : 3;
+      c.globalAlpha = (1 - p.t / p.d) * 0.7;
+      rect('#ffffff', p.x, p.y, sz, sz);
+      c.globalAlpha = 1;
+    }
+
+    // Center signature bouncing Happy Pixel House Mascot!
+    const hop = Math.round(Math.abs(Math.sin(t / 220)) * 6 + boost);
+    const mx = 64;
+    const y = 47 - hop;
+    const shadowW = Math.max(10, 22 - hop * 0.8);
+    rect('#2b5c41', mx + 32 - shadowW / 2, 74, shadowW, 2); // shadow on grass
+
+    // Little chimney
+    rect('#9f433e', mx + 39, y + 1, 4, 6);
+    // Red pitched pixel roof
+    for (let i = 0; i < 8; i++) rect('#c8534f', mx + 30 - i * 2, y + i, 4 + i * 4, 1);
+    rect('#e36e66', mx + 29, y + 2, 6, 1); // roof highlight
+    // Warm cream house body
+    rect('#fdf0d5', mx + 19, y + 8, 26, 17);
+    rect('#edd8b2', mx + 19, y + 23, 26, 2);
+
+    // Mascot eyes (happy ^ ^ when tapped, periodic blink otherwise!)
+    const cheered = now < happyUntil;
+    const blink = t % 1900 < 120;
+    if (cheered) {
+      rect('#4a2c2a', mx + 24, y + 14, 1, 1); rect('#4a2c2a', mx + 25, y + 13, 2, 1); rect('#4a2c2a', mx + 27, y + 14, 1, 1);
+      rect('#4a2c2a', mx + 35, y + 14, 1, 1); rect('#4a2c2a', mx + 36, y + 13, 2, 1); rect('#4a2c2a', mx + 38, y + 14, 1, 1);
+    } else {
+      rect('#4a2c2a', mx + 25, y + 13, 3, blink ? 1 : 3);
+      rect('#4a2c2a', mx + 36, y + 13, 3, blink ? 1 : 3);
+      if (!blink) { rect('#ffffff', mx + 25, y + 13, 1, 1); rect('#ffffff', mx + 36, y + 13, 1, 1); }
+    }
+    // Rosy cheeks & smile
+    rect('#ff9fae', mx + 22, y + 17, 3, 2); rect('#ff9fae', mx + 39, y + 17, 3, 2);
+    rect('#4a2c2a', mx + 29, y + 18, 1, 1); rect('#4a2c2a', mx + 30, y + 19, 4, 1); rect('#4a2c2a', mx + 34, y + 18, 1, 1);
+
+    // Ambient floating pixel hearts around mascot
+    heart(mx + 8, 63 - (t / 62) % 30);
+    heart(mx + 51, 63 - (t / 62 + 15) % 30);
+
+    // Interactive tap bursts
+    for (let i = fx.length - 1; i >= 0; i--) {
+      const f = fx[i]; f.t += dt;
+      if (f.t >= f.d) { fx.splice(i, 1); continue; }
+      f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 42 * dt;
+      c.globalAlpha = Math.max(0, 1 - f.t / f.d);
+      if (f.kind === 'heart') heart(f.x, f.y, f.col);
+      else { rect(f.col, f.x - 1, f.y, 3, 1); rect(f.col, f.x, f.y - 1, 1, 3); }
+      c.globalAlpha = 1;
+    }
+
+    // Progress bar & tips
+    const minMs = 2400;
+    const pct = Math.min(100, Math.round((t / minMs) * 100));
+    bar.style.width = Math.max(8, pct) + '%';
+    tipEl.textContent = tips[Math.floor(t / 850) % tips.length];
+    hintEl.textContent = tapCount > 0
+      ? (isId ? 'Yey! ×' + tapCount + ' ♡' : 'Yay! ×' + tapCount + ' ♡')
+      : (isId ? 'Ketuk rumah untuk menyapa! ♡' : 'Tap the house to say hi! ♡');
+
+    if (loaded && t >= minMs && !done) {
+      done = true;
+      bar.style.width = '100%';
+      box.style.opacity = '0';
+      box.style.pointerEvents = 'none';
+      setTimeout(() => box.remove(), 460);
+    } else if (!done) {
+      requestAnimationFrame(draw);
+    }
   }
   requestAnimationFrame(draw);
 })();
 
 </script>
-<canvas id="view" aria-label="Peta kota isometrik. Geser untuk menjelajah dan pilih lahan untuk membangun."></canvas>
+<canvas id="view" aria-label="Isometric city map. Drag to pan and tap tiles to build."></canvas>
 <div id="hud">
- <button class="panel" id="profile" data-do="personal" title="Ubah profil kota">
+ <button class="panel" id="profile" data-do="personal" title="Edit city profile">
   <span id="face"></span><span class="profileText"><span class="title"><span id="cityName"></span><span id="edit"></span></span>
   <span class="level"><b id="lvl"></b><span class="bar"><i id="xp"></i></span><span id="xpHeart"></span></span></span>
  </button>
  <div id="stats"></div>
  <div id="clockBox">
   <div id="clock" class="panel"><div id="weather"></div><span id="day"></span>
-  <button data-do="pause" id="pause" title="Jeda atau lanjut (Spasi)"></button>
-  <button data-do="speed" id="speed" title="Kecepatan waktu"><i class="play"></i><i class="play"></i></button></div>
-  <button class="panel" data-do="settings" id="settings" title="Pengaturan" aria-label="Pengaturan"></button>
+  <button data-do="pause" id="pause" title="Pause or resume (Space)"></button>
+  <button data-do="speed" id="speed" title="Game speed"><i class="play"></i><i class="play"></i></button></div>
+  <button class="panel" data-do="settings" id="settings" title="Settings" aria-label="Settings"></button>
  </div>
  <div id="quick"></div>
- <button class="panel" id="presidentGuide" hidden data-do="president" aria-label="Panduan Presiden"></button>
- <button class="panel" id="eventBtn" hidden data-do="natal" aria-label="Event Natal"></button>
- <button id="landscape" class="panel" aria-label="Main mendatar" title="Main mendatar" data-do="landscape">
-  <span class="expandIcon" aria-hidden="true"></span><span id="orientationLabel">Mendatar</span>
+ <button class="panel" id="presidentGuide" hidden data-do="president" aria-label="President Guide"></button>
+ <button class="panel" id="eventBtn" hidden data-do="natal" aria-label="Holiday Event"></button>
+ <button id="landscape" class="panel" aria-label="Landscape mode" title="Landscape mode" data-do="landscape">
+  <span class="expandIcon" aria-hidden="true"></span><span id="orientationLabel">Landscape</span>
  </button>
  <div id="dockArea"><button class="panel" id="undoMove" hidden data-do="undoMove"></button><div id="build" class="panel" hidden></div><div class="panel" id="dock"></div></div>
  <div id="mapControl">
-  <div class="panel"><button data-do="in" title="Perbesar" aria-label="Perbesar">+</button><button data-do="out" title="Perkecil" aria-label="Perkecil">−</button></div>
-  <button class="panel" data-do="center" id="center" title="Kembali ke pusat kota" aria-label="Kembali ke pusat kota"></button>
+  <div class="panel"><button data-do="in" title="Zoom in" aria-label="Zoom in">+</button><button data-do="out" title="Zoom out" aria-label="Zoom out">−</button></div>
+  <button class="panel" data-do="center" id="center" title="Back to city center" aria-label="Back to city center"></button>
  </div>
  <div id="float" hidden></div>
  <div id="toast" aria-live="polite" hidden></div>
@@ -1068,9 +1248,9 @@ const inside=(x,y)=>x>=-15&&x<=15&&y>=-15&&y<=15;
 const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
 const near=(x,y,fn)=>dirs.some(([a,b])=>fn(x+a,y+b));
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
-const fmt=n=>Math.round(n).toLocaleString('id-ID');
+const fmt=n=>Math.round(n).toLocaleString(typeof isEN==='function'&&isEN()?'en-US':'id-ID');
 const cash=n=>(n>=0?'+':'−')+fmt(Math.abs(n));
-const greeting='Halo, Wali Kota!\n\nSelamat datang di Happy Pixel. Mulai dari lahan kosong di tepi sungai, rancang jalan, bangun hunian, dan wujudkan kota cozy impianmu.\n\nSelamat bermain! ♡';
+const greeting='Hello, Mayor!\n\nWelcome to Happy Pixel. Start from an empty plot by the river, design roads, build homes, and grow your cozy dream city.\n\nHave fun building! ♡';
 const GAME_TITLE='Happy Pixel';
 const SAVE_VERSION=2;
 // [escalation rate per extra active unit beyond starter grace, grace count, max multiplier]
@@ -1433,6 +1613,7 @@ function setLang(next){
  if(typeof initHUD==='function'&&loaded)initHUD();
  if(typeof mode!=='undefined'&&mode&&typeof choose==='function')choose(mode);
  if(typeof hud==='function'&&loaded)hud();
+ if(typeof landscapeLabel==='function')landscapeLabel();
 }
 function toggleLang(){
  setLang(lang==='en'?'id':'en');
@@ -1545,8 +1726,8 @@ function openChristmasEvent(){
 }
 function claimChristmasGift(yearOverride){
  const ev=activeEvent();
- if(!ev||ev.kind!=='natal'){toast('Hadiah Natal hanya tersedia saat event Natal (20–28 Des).');return}
- if(yearOverride!==undefined&&Number(yearOverride)!==ev.year){toast('Hadiah hanya berlaku untuk tahun '+ev.year+'.');return}
+ if(!ev||ev.kind!=='natal'){toast(tr('Christmas gift is only available during the Christmas event (Dec 20–28).','Hadiah Natal hanya tersedia saat event Natal (20–28 Des).'));return}
+ if(yearOverride!==undefined&&Number(yearOverride)!==ev.year){toast(tr('Gift is only valid for '+ev.year+'.','Hadiah hanya berlaku untuk tahun '+ev.year+'.'));return}
  if(christmasTreeClaimed(ev.year,state)){openChristmasEvent();return}
  if(!state.christmasTree||typeof state.christmasTree!=='object')state.christmasTree={};
  state.christmasTree[String(ev.year)]=true;
@@ -1586,7 +1767,7 @@ function openNewYearEvent(){
 }
 function claimNewYearGift(){
  const ev=activeEvent();
- if(!ev||ev.kind!=='newyear'){toast('Hadiah Tahun Baru hanya tersedia tanggal 1–3 Januari.');return}
+ if(!ev||ev.kind!=='newyear'){toast(tr('New Year gift is only available Jan 1–3.','Hadiah Tahun Baru hanya tersedia tanggal 1–3 Januari.'));return}
  if(hasClaimed(ev.id)){openNewYearEvent();return}
  markClaimed(ev.id);
  state.money+=500;
@@ -3943,8 +4124,12 @@ function hud(){
  $('weather').innerHTML=art(s.minute>=1080||s.minute<360?'moon':'sun',35);
  const pad=n=>String(n).padStart(2,'0');
  $('day').innerHTML='<strong>'+tr('Day ','Hari ')+s.day+'</strong><b>'+pad(Math.floor(s.minute/60))+'.'+pad(s.minute%60)+'</b>';
- $('pause').innerHTML='<i class="'+(paused?'play':'pause')+'"></i>';$('pause').setAttribute('aria-label',paused?'Lanjut':'Jeda');
- $('speed').classList.toggle('on',speed>1);$('speed').setAttribute('aria-label','Kecepatan '+speed+' kali');
+ $('pause').innerHTML='<i class="'+(paused?'play':'pause')+'"></i>';$('pause').setAttribute('aria-label',paused?tr('Resume','Lanjut'):tr('Pause','Jeda'));
+ $('pause').title=tr('Pause or resume (Space)','Jeda atau lanjut (Spasi)');
+ $('speed').classList.toggle('on',speed>1);$('speed').setAttribute('aria-label',tr('Game speed '+speed+'x','Kecepatan '+speed+' kali'));
+ $('speed').title=tr('Game speed','Kecepatan waktu');
+ $('settings').title=tr('Settings','Pengaturan');$('settings').setAttribute('aria-label',tr('Settings','Pengaturan'));
+ $('center').title=tr('Back to city center','Kembali ke pusat kota');$('center').setAttribute('aria-label',tr('Back to city center','Kembali ke pusat kota'));
  $('speed').innerHTML=speed===1?'<i class="play"></i><i class="play"></i>':speed+'×';
  $('dotquest').hidden=!q;$('dotquest').textContent=q?.ready?'✓':'!';
  const unread=typeof unreadLetters==='function'?unreadLetters().length:(s.read?0:1);
@@ -4179,7 +4364,7 @@ function download(name,text,type){
 }
 function personalize(){
  state.name=$('inputName').value.trim()||GAME_TITLE;
- state.mayor=$('inputMayor').value.trim()||'Wali Kota';
+ state.mayor=$('inputMayor').value.trim()||tr('Mayor','Wali Kota');
  const picked=$('profileAvatar')?.dataset.value;
  if(picked==='male'||picked==='female')state.avatar=picked;
  closeDialog();changed();
@@ -4331,7 +4516,7 @@ function normalizeLetters(list){
    (typeof item.isi64==='string'?decodeBase64Utf8(item.isi64).trim():'');
   if(!id||id.length>80||!rawIsi||rawIsi.length>4000||seen.has(id))continue;
   seen.add(id);
-  const judul=typeof item.judul==='string'&&item.judul.trim()?item.judul.trim().slice(0,80):'Surat untukmu';
+  const judul=typeof item.judul==='string'&&item.judul.trim()?item.judul.trim().slice(0,80):tr('Letter for you','Surat untukmu');
   const tanggal=typeof item.tanggal==='string'?item.tanggal.trim().slice(0,60):'';
   const mulai=typeof item.mulai==='string'&&parseUnlockMs(item.mulai)>0?item.mulai.trim():'';
   const entry={id,judul,tanggal,isi:rawIsi};
@@ -4349,7 +4534,7 @@ function initLetters(){
  let cached=[];
  try{cached=normalizeLetters(JSON.parse(localValue(LETTERS_CACHE_KEY)||'[]'))}catch{}
  letters=online&&cached.length?cached:bundled;
- if(!letters.length)letters=[{id:'surat-1',judul:'Untuk kamu',tanggal:'',isi:state?.note||greeting}];
+ if(!letters.length)letters=[{id:'surat-1',judul:tr('Welcome, Mayor!','Selamat Datang!'),tanggal:'',isi:state?.note||greeting}];
 }
 function localizeLetter(l){
  if(!l)return l;
@@ -4383,7 +4568,7 @@ function checkScheduledLetters(silent=false){
   hud();
   if(panel==='mail')openMail();
   if(!silent&&freshUnread){
-   toast('Ada surat baru di menu Surat ♡');ding(true);
+   toast(tr('New letter in Mail!','Ada surat baru di menu Surat ♡'));ding(true);
   }
  }
  return freshUnread;
@@ -4479,7 +4664,7 @@ window.addEventListener('beforeinstallprompt',e=>{
  if(panel==='gear')settings();
 });
 window.addEventListener('appinstalled',()=>{
- installPrompt=null;toast('Happy Pixel terpasang di layar utama ♡');
+ installPrompt=null;toast(tr('Happy Pixel installed on your home screen ♡','Happy Pixel terpasang di layar utama ♡'));
  if(panel==='gear')settings();
 });
 async function installPWA(){
@@ -4505,7 +4690,7 @@ function initPWA(){
   if(!hadController||reloadingForUpdate)return;
   reloadingForUpdate=true;
   save();
-  toast('Memperbarui Happy Pixel ke versi terbaru…');
+  toast(tr('Updating Happy Pixel to the latest version…','Memperbarui Happy Pixel ke versi terbaru…'));
   const start=Date.now();
   const wait=()=>{if(savePending===0||Date.now()-start>1200)location.reload();else setTimeout(wait,60)};
   setTimeout(wait,180);
@@ -4616,13 +4801,14 @@ function readSlot(){
  })
 }
 function saveStatus(){
- if(!storageOK||storageBlocked)return 'Unduh progres untuk menyimpan';
- if(savePending)return 'Menyimpan…';
- return lastSaved?'Tersimpan '+new Date(lastSaved).toLocaleTimeString('id-ID',{hour12:false}):'Simpan otomatis';
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
+ if(!storageOK||storageBlocked)return _t('Export save to back up','Unduh progres untuk menyimpan');
+ if(savePending)return _t('Saving…','Menyimpan…');
+ return lastSaved?_t('Saved ','Tersimpan ')+new Date(lastSaved).toLocaleTimeString(typeof isEN==='function'&&isEN()?'en-US':'id-ID',{hour12:false}):_t('Auto-save','Simpan otomatis');
 }
 function refreshStatus(){if($('saveStatus'))$('saveStatus').textContent=saveStatus()}
 function saveError(){
- if(storageOK)toast('Simpan otomatis terganggu. Unduh progres di Pengaturan.');
+ if(storageOK)toast(typeof tr==='function'?tr('Auto-save interrupted. Export your save in Settings.','Simpan otomatis terganggu. Unduh progres di Pengaturan.'):'Auto-save interrupted.');
  storageOK=false;refreshStatus()
 }
 function localValue(key){
@@ -4659,7 +4845,7 @@ async function loadState(){
  const original=localValue(legacyKey);
  if(original!==null){
   try{legacyCity=validate(JSON.parse(original))}
-  catch{toast('Simpanan lama tidak terbaca. Data aslinya tetap disimpan.')}
+  catch{toast(typeof tr==='function'?tr('Old save could not be read. Original data kept safe.','Simpanan lama tidak terbaca. Data aslinya tetap disimpan.'):'Old save could not be read.')}
  }
  let saved,firstMigration=false;
  try{db=await openSaves();saved=await readSlot()}
@@ -4682,7 +4868,7 @@ async function loadState(){
   // Never replace an unreadable or newer save with an empty map.
   storageBlocked=true;storageOK=false;
   state=fresh(custom());
-  toast('Versi simpanan tidak terbaca. Data asli dilindungi, simpan otomatis dijeda.')
+  toast(typeof tr==='function'?tr('Save version unreadable. Original data protected; auto-save paused.','Versi simpanan tidak terbaca. Data asli dilindungi, simpan otomatis dijeda.'):'Save version unreadable.')
  }
  if(typeof probeServerTime==='function')await probeServerTime(1200);
  city=calculate(state);loaded=true;
@@ -4769,7 +4955,7 @@ function confirmWork(action){
  }
  if((pending.t==='clear')!==(action==='confirmRemove'))return;
  if(pending.t==='clear'&&selected?.t==='xmas_tree'&&!$('confirmKeepsake')?.checked){
-  sfx('error');toast('Centang konfirmasi penghapusan kenangan dahulu');return
+  sfx('error');toast(tr('Check the confirmation box first','Centang konfirmasi penghapusan kenangan dahulu'));return
  }
  const job=plan(pending.points,pending.t);
  closeDialog();
@@ -4848,15 +5034,15 @@ function movePrompt(b,[nx,ny]){
  simCells[key(nx,ny)]={...b,x:nx,y:ny};
  const after=calculate({...state,cells:simCells});
  const notes=[];
- if(after.use>after.power)notes.push('Listrik kurang di kota.');
- if(after.use>after.water)notes.push('Air bersih kurang di kota.');
- review({points:[[nx,ny]],t:'move',cost,from:b,fromKey},types[b.t][0],b.t,notes.join(' '));
+ if(after.use>after.power)notes.push(tr('Not enough power in the city.','Listrik kurang di kota.'));
+ if(after.use>after.water)notes.push(tr('Not enough clean water in the city.','Air bersih kurang di kota.'));
+ review({points:[[nx,ny]],t:'move',cost,from:b,fromKey},tName(b.t),b.t,notes.join(' '));
 }
 function buildPrompt(points,t){
  if(t==='road'){
   const job=plan(points,t);
   if(!job)return;
-  review(job,job.points.length+' ruas jalan',t);
+  review(job,job.points.length+tr(job.points.length===1?' road tile':' road tiles',' ruas jalan'),t);
   return
  }
  const pt=points[0];
@@ -4864,7 +5050,7 @@ function buildPrompt(points,t){
  const msg=reason(state,city,pt[0],pt[1],t);
  const cost=buildCost(state,t);
  if(!msg){
-  review({points:[pt],t,cost,previewOnly:false},types[t][0],t);
+  review({points:[pt],t,cost,previewOnly:false},tName(t),t);
   return
  }
  if(msg==='Not enough coins'||msg==='Koin belum cukup'){
@@ -4881,7 +5067,7 @@ function removePrompt(b){
  selected=b;const cells={...state.cells};delete cells[key(b.x,b.y)];
  const after=calculate({...state,cells});
  const cut=Object.values(cells).filter(c=>!isRoad(c.t)&&!(c.t==='hall'&&city.v1)&&city.linked(c.x,c.y,cellSize(c))&&!after.linked(c.x,c.y,cellSize(c))).length;
- review(job,types[b.t][0],b.t,cut?cut+' bangunan akan kehilangan akses jalan.':'')
+ review(job,tName(b.t),b.t,cut?cut+tr(' building(s) will lose road access.',' bangunan akan kehilangan akses jalan.'):'')
 }
 function findLot(){
  const isMove=mode==='move'&&moving;
@@ -4900,7 +5086,7 @@ function findLot(){
   const [x,y]=coords(i+(w-1)/2,j+(w-1)/2),d=Math.hypot(x-camera.x,y-camera.y);
   if(d<best&&d>15){best=d;lot=[x,y];tilePos=[i,j]}
  }
- if(!lot){toast('Perluas jalan untuk membuka lahan '+w+'×'+w+' baru');return}
+ if(!lot){toast(tr('Extend roads to open new '+w+'×'+w+' land','Perluas jalan untuk membuka lahan '+w+'×'+w+' baru'));return}
  if(guideTarget){focusGuideSpot(tilePos);return}
  [camera.x,camera.y]=lot;cursor=null;
 }
@@ -4996,7 +5182,7 @@ function handle(action){
   case 'profileSave':personalize();break;
   case 'music':toggleMusic();settings();break;
   case 'audio':toggleSound();settings();break;
-  case 'download':sfx('tap');save();download('Happy-Pixel-Public-hari-'+state.day+'.json',JSON.stringify(state),'application/json');break;
+  case 'download':sfx('tap');save();download('Happy-Pixel-Public-'+(isEN()?'day-':'hari-')+state.day+'.json',JSON.stringify(state),'application/json');break;
   case 'import':sfx('tap');$('import').click();break;
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
@@ -5007,7 +5193,7 @@ function handle(action){
   case 'claimOffline':claimOfflineReward();break;
   case 'installPWA':installPWA();break;
   case 'quest':sfx('tap');openMission();break;
-  case 'go':sfx('tap');closeDialog();if(q.tool){choose(q.tool);if(innerWidth<611&&mode!=='road')findLot()}else if(state.quest===4){choose(null);toast('Ketuk rumah, toko, atau layanan untuk meningkatkannya.')}else manage();break;
+  case 'go':sfx('tap');closeDialog();if(q.tool){choose(q.tool);if(innerWidth<611&&mode!=='road')findLot()}else if(state.quest===4){choose(null);toast(tr('Tap a house, shop, or service building to upgrade it.','Ketuk rumah, toko, atau layanan untuk meningkatkannya.'))}else manage();break;
   case 'claim':{
    const cid='quest-'+state.quest;
    if(q?.ready&&!hasClaimed(cid)){
@@ -5040,13 +5226,13 @@ function handle(action){
   }
   case 'startMove':{
    const b=selected;
-   if(!canMoveBuilding(city,b)){sfx('error');toast('Bangunan ini tidak bisa dipindahkan');break}
+   if(!canMoveBuilding(city,b)){sfx('error');toast(tr('This building cannot be moved','Bangunan ini tidak bisa dipindahkan'));break}
    sfx('pick');closeDialog();moving=b;choose('move');
    toast(tr('Drag or tap a green tile to move ','Geser atau ketuk lahan hijau untuk memindahkan ')+tName(b.t)+'.');break;
   }
   case 'pickOther':sfx('tap');moving=null;choose('move');break;
   case 'undoMove':{
-   if(!moveUndo||Date.now()>=moveUndo.expiresAt){clearMoveUndo();sfx('error');toast('Batas Undo 10 detik sudah berakhir');break}
+   if(!moveUndo||Date.now()>=moveUndo.expiresAt){clearMoveUndo();sfx('error');toast(tr('10-second Undo window expired','Batas Undo 10 detik sudah berakhir'));break}
    const cur=state.cells[moveUndo.toKey];
    if(!cur){clearMoveUndo();break}
    const w=cellSize(cur);
@@ -5055,7 +5241,7 @@ function handle(action){
     const occ=city.occ.get(key(moveUndo.oldX+dx,moveUndo.oldY+dy));
     if(occ&&occ!==cur)blocked=true;
    }
-   if(blocked){clearMoveUndo();sfx('error');toast('Lokasi asal sudah terisi');break}
+   if(blocked){clearMoveUndo();sfx('error');toast(tr('Original tile is already occupied','Lokasi asal sudah terisi'));break}
    const {fromKey,toKey,oldX,oldY,cost}=moveUndo;
    const restored={...cur,x:oldX,y:oldY};
    delete state.cells[toKey];
@@ -5123,16 +5309,16 @@ function tap(x,y){
  const [i,j]=unproject(x,y).map(Math.round);
  if(mode==='clear'){
   const b=hit(x,y);
-  if(!b){sfx('error');toast('Pilih bangunan atau jalan');return}
+  if(!b){sfx('error');toast(tr('Select a building or road','Pilih bangunan atau jalan'));return}
   const msg=reason(state,city,b.x,b.y,mode);
   if(msg){sfx('error');toast(msg)}else{sfx('tap');removePrompt(b)}return
  }
  if(mode==='move'){
   if(!moving){
    const b=hit(x,y);
-   if(!canMoveBuilding(city,b)){sfx('error');toast(b?'Bangunan ini tidak bisa dipindahkan':'Ketuk bangunan yang ingin dipindahkan');return}
+   if(!canMoveBuilding(city,b)){sfx('error');toast(b?tr('This building cannot be moved','Bangunan ini tidak bisa dipindahkan'):tr('Tap a building to move','Ketuk bangunan yang ingin dipindahkan'));return}
    sfx('pick');moving=b;choose('move');
-   toast('Pilih lahan hijau untuk memindahkan '+types[b.t][0]+' ('+cellSize(b)+'×'+cellSize(b)+').');return
+   toast(tr('Pick a green tile to move ','Pilih lahan hijau untuk memindahkan ')+tName(b.t)+' ('+cellSize(b)+'×'+cellSize(b)+').');return
   }
   movePrompt(moving,[i,j]);return
  }
@@ -5143,7 +5329,7 @@ function tap(x,y){
   else if(p.type==='collect'){if(collectBubbleAt(x,y,20,0))changed()}
   else if(!state.collected[p.id]){
    const n=p.type==='balloon'?150:75;historyList=[];state.collected[p.id]=true;state.money+=n;state.xp+=3;
-   toast('Hadiah harian +'+n+' koin');ding(true);changed()
+   toast(tr('Daily bonus +'+n+' coins','Hadiah harian +'+n+' koin'));ding(true);changed()
   }
   return
  }
@@ -5186,8 +5372,8 @@ window.onkeydown=e=>{
  if(e.key==='+'||e.key==='=')handle('in');if(e.key==='-')handle('out')
 };
 function confirmLoad(data){
- show('Muat kota?','manage','<p>Ganti progres saat ini dengan '+esc(data.name)+' dari hari '+data.day+'?</p>'+actions(btn('close','Batal'),'<button id="confirmImport" class="btn primary">Muat kota</button>'));
- $('confirmImport').onclick=()=>{state=data;startOver();toast('Kota berhasil dimuat')}
+ show(tr('Load city?','Muat kota?'),'manage','<p>'+tr('Replace current progress with '+esc(data.name)+' from Day '+data.day+'?','Ganti progres saat ini dengan '+esc(data.name)+' dari hari '+data.day+'?')+'</p>'+actions(btn('close',tr('Cancel','Batal')),'<button id="confirmImport" class="btn primary">'+tr('Load city','Muat kota')+'</button>'));
+ $('confirmImport').onclick=()=>{state=data;startOver();toast(tr('City loaded','Kota berhasil dimuat'))}
 }
 $('import').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
@@ -5195,7 +5381,7 @@ $('import').onchange=async e=>{
   if(file.size>500000)throw Error();
   const data=validate(JSON.parse(await file.text()));
   confirmLoad(data);
- }catch{closeDialog();toast('File progres tidak dapat dibaca')}
+ }catch{closeDialog();toast(tr('Could not read save file','File progres tidak dapat dibaca'))}
  e.target.value=''
 };
 
@@ -5212,7 +5398,7 @@ function frame(now){
   time+=dt*Math.min(speed,2);simClock+=dt*speed;
   if(simClock>=1){
    const prev=state.day;simClock-=1;advance(state,5);city=calculate(state);
-   if(state.day!==prev){historyList=[];choose(mode);toast('Hari '+state.day+' · Saldo '+fmt(state.money)+' koin')}
+   if(state.day!==prev){historyList=[];choose(mode);toast(tr('Day '+state.day+' · Balance '+fmt(state.money)+' coins','Hari '+state.day+' · Saldo '+fmt(state.money)+' koin'))}
    hud();if(state.day!==prev)save()
   }
  }
@@ -5220,7 +5406,8 @@ function frame(now){
  applyPinch();render();
 }
 document.addEventListener('DOMContentLoaded',async()=>{
- splash=[...document.body.children].find(el=>el.tagName==='DIV'&&!el.id&&el.style.zIndex==='99999')||null;
+ if(typeof initLang==='function')initLang();
+ splash=$('hpLoading')||[...document.body.children].find(el=>el.tagName==='DIV'&&!el.id&&el.style.zIndex==='99999')||null;
  if(splash){
   const done=()=>{
    if(splash)splash.style.pointerEvents='none';
@@ -5232,21 +5419,20 @@ document.addEventListener('DOMContentLoaded',async()=>{
   mo.observe(document.body,{childList:true});
  }
  const clean=document.documentElement.cloneNode(true);
- for(const el of clean.querySelectorAll('body > div:not([id])'))if(el.style.zIndex==='99999')el.remove();
+ for(const el of clean.querySelectorAll('body > div:not([id]), #hpLoading'))if(el.id==='hpLoading'||el.style.zIndex==='99999')el.remove();
  source='<!doctype html>\n'+clean.outerHTML;
  document.body.inert=true;
  const migrated=await loadState();
- if(typeof initLang==='function')initLang();
  if(typeof initSeasonPrefs==='function')initSeasonPrefs();
  initPWA();initHUD();if(typeof initScheduledLetters==='function')initScheduledLetters();fit();installAutosave();requestAnimationFrame(frame);
  document.body.inert=false;
  if(state.tutorial==='active'&&!storageBlocked&&state.named&&!guideGoal()){state.tutorial='done';updateGuideBadge();save()}
- if(migrated)show('Progres lama ditemukan','manage','<p>Kota dari hari '+state.day+' sudah dimuat. Salinan aslinya tetap tersedia di Pengaturan.</p>'+actions(btn('close','Lanjutkan','primary')));
+ if(migrated)show(tr('Previous city found','Progres lama ditemukan'),'manage','<p>'+tr('City from Day '+state.day+' loaded. A backup copy remains in Settings.','Kota dari hari '+state.day+' sudah dimuat. Salinan aslinya tetap tersedia di Pengaturan.')+'</p>'+actions(btn('close',tr('Continue','Lanjutkan'),'primary')));
  else if(typeof openHomeScreen==='function')openHomeScreen();
  else if(state.offlineReward&&!storageBlocked)openOfflineReward();
  else resumeGuide();
  if(!splash&&!homeOpen&&typeof checkLiveEvents==='function')checkLiveEvents(true);
- if(gift.broken)toast('Link hadiah tidak lengkap. Minta link utuh dari pengirim.');
+ if(gift.broken)toast(tr('Incomplete gift link.','Link hadiah tidak lengkap. Minta link utuh dari pengirim.'));
 });
 
 
@@ -5922,14 +6108,16 @@ $('dialog').addEventListener('touchend',e=>{
 },{passive:false});
 
 function landscapeLabel(){
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
  const wide=innerWidth>innerHeight;
- const label=document.fullscreenElement?'Keluar layar penuh':wide?'Layar penuh':'Main mendatar';
+ const label=document.fullscreenElement?_t('Exit fullscreen','Keluar layar penuh'):wide?_t('Fullscreen','Layar penuh'):_t('Landscape mode','Main mendatar');
  $('landscape').title=label;
  $('landscape').setAttribute('aria-label',label);
- $('orientationLabel').textContent=document.fullscreenElement?'Keluar':'Mendatar';
+ $('orientationLabel').textContent=document.fullscreenElement?_t('Exit','Keluar'):_t('Landscape','Mendatar');
  $('landscape').classList.toggle('full',!!document.fullscreenElement)
 }
 async function toggleLandscape(){
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
  const orientation=window.screen.orientation;
  if(document.fullscreenElement){
   try{orientation?.unlock?.()}catch{}
@@ -5942,8 +6130,8 @@ async function toggleLandscape(){
  if(orientation?.lock){
   try{await orientation.lock('landscape');return}catch{}
  }
- if(innerHeight>innerWidth)toast('Putar HP ke samping untuk tampilan mendatar.');
- else if(!document.fullscreenElement)toast('Tampilan mendatar aktif. Layar penuh tidak tersedia di browser ini.')
+ if(innerHeight>innerWidth)toast(_t('Rotate your phone sideways for landscape view.','Putar HP ke samping untuk tampilan mendatar.'));
+ else if(!document.fullscreenElement)toast(_t('Landscape view active. Fullscreen is unavailable in this browser.','Tampilan mendatar aktif. Layar penuh tidak tersedia di browser ini.'))
 }
 function resizeGame(){
  forgetGesture();fit();landscapeLabel();

@@ -92,8 +92,8 @@ function openChristmasEvent(){
 }
 function claimChristmasGift(yearOverride){
  const ev=activeEvent();
- if(!ev||ev.kind!=='natal'){toast('Hadiah Natal hanya tersedia saat event Natal (20–28 Des).');return}
- if(yearOverride!==undefined&&Number(yearOverride)!==ev.year){toast('Hadiah hanya berlaku untuk tahun '+ev.year+'.');return}
+ if(!ev||ev.kind!=='natal'){toast(tr('Christmas gift is only available during the Christmas event (Dec 20–28).','Hadiah Natal hanya tersedia saat event Natal (20–28 Des).'));return}
+ if(yearOverride!==undefined&&Number(yearOverride)!==ev.year){toast(tr('Gift is only valid for '+ev.year+'.','Hadiah hanya berlaku untuk tahun '+ev.year+'.'));return}
  if(christmasTreeClaimed(ev.year,state)){openChristmasEvent();return}
  if(!state.christmasTree||typeof state.christmasTree!=='object')state.christmasTree={};
  state.christmasTree[String(ev.year)]=true;
@@ -133,7 +133,7 @@ function openNewYearEvent(){
 }
 function claimNewYearGift(){
  const ev=activeEvent();
- if(!ev||ev.kind!=='newyear'){toast('Hadiah Tahun Baru hanya tersedia tanggal 1–3 Januari.');return}
+ if(!ev||ev.kind!=='newyear'){toast(tr('New Year gift is only available Jan 1–3.','Hadiah Tahun Baru hanya tersedia tanggal 1–3 Januari.'));return}
  if(hasClaimed(ev.id)){openNewYearEvent();return}
  markClaimed(ev.id);
  state.money+=500;

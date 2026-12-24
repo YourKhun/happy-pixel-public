@@ -67,6 +67,7 @@ function setLang(next){
  if(typeof initHUD==='function'&&loaded)initHUD();
  if(typeof mode!=='undefined'&&mode&&typeof choose==='function')choose(mode);
  if(typeof hud==='function'&&loaded)hud();
+ if(typeof landscapeLabel==='function')landscapeLabel();
 }
 function toggleLang(){
  setLang(lang==='en'?'id':'en');

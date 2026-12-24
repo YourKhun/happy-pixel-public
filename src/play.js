@@ -53,7 +53,7 @@ function confirmWork(action){
  }
  if((pending.t==='clear')!==(action==='confirmRemove'))return;
  if(pending.t==='clear'&&selected?.t==='xmas_tree'&&!$('confirmKeepsake')?.checked){
-  sfx('error');toast('Centang konfirmasi penghapusan kenangan dahulu');return
+  sfx('error');toast(tr('Check the confirmation box first','Centang konfirmasi penghapusan kenangan dahulu'));return
  }
  const job=plan(pending.points,pending.t);
  closeDialog();
@@ -132,15 +132,15 @@ function movePrompt(b,[nx,ny]){
  simCells[key(nx,ny)]={...b,x:nx,y:ny};
  const after=calculate({...state,cells:simCells});
  const notes=[];
- if(after.use>after.power)notes.push('Listrik kurang di kota.');
- if(after.use>after.water)notes.push('Air bersih kurang di kota.');
- review({points:[[nx,ny]],t:'move',cost,from:b,fromKey},types[b.t][0],b.t,notes.join(' '));
+ if(after.use>after.power)notes.push(tr('Not enough power in the city.','Listrik kurang di kota.'));
+ if(after.use>after.water)notes.push(tr('Not enough clean water in the city.','Air bersih kurang di kota.'));
+ review({points:[[nx,ny]],t:'move',cost,from:b,fromKey},tName(b.t),b.t,notes.join(' '));
 }
 function buildPrompt(points,t){
  if(t==='road'){
   const job=plan(points,t);
   if(!job)return;
-  review(job,job.points.length+' ruas jalan',t);
+  review(job,job.points.length+tr(job.points.length===1?' road tile':' road tiles',' ruas jalan'),t);
   return
  }
  const pt=points[0];
@@ -148,7 +148,7 @@ function buildPrompt(points,t){
  const msg=reason(state,city,pt[0],pt[1],t);
  const cost=buildCost(state,t);
  if(!msg){
-  review({points:[pt],t,cost,previewOnly:false},types[t][0],t);
+  review({points:[pt],t,cost,previewOnly:false},tName(t),t);
   return
  }
  if(msg==='Not enough coins'||msg==='Koin belum cukup'){
@@ -165,7 +165,7 @@ function removePrompt(b){
  selected=b;const cells={...state.cells};delete cells[key(b.x,b.y)];
  const after=calculate({...state,cells});
  const cut=Object.values(cells).filter(c=>!isRoad(c.t)&&!(c.t==='hall'&&city.v1)&&city.linked(c.x,c.y,cellSize(c))&&!after.linked(c.x,c.y,cellSize(c))).length;
- review(job,types[b.t][0],b.t,cut?cut+' bangunan akan kehilangan akses jalan.':'')
+ review(job,tName(b.t),b.t,cut?cut+tr(' building(s) will lose road access.',' bangunan akan kehilangan akses jalan.'):'')
 }
 function findLot(){
  const isMove=mode==='move'&&moving;
@@ -184,7 +184,7 @@ function findLot(){
   const [x,y]=coords(i+(w-1)/2,j+(w-1)/2),d=Math.hypot(x-camera.x,y-camera.y);
   if(d<best&&d>15){best=d;lot=[x,y];tilePos=[i,j]}
  }
- if(!lot){toast('Perluas jalan untuk membuka lahan '+w+'×'+w+' baru');return}
+ if(!lot){toast(tr('Extend roads to open new '+w+'×'+w+' land','Perluas jalan untuk membuka lahan '+w+'×'+w+' baru'));return}
  if(guideTarget){focusGuideSpot(tilePos);return}
  [camera.x,camera.y]=lot;cursor=null;
 }
@@ -280,7 +280,7 @@ function handle(action){
   case 'profileSave':personalize();break;
   case 'music':toggleMusic();settings();break;
   case 'audio':toggleSound();settings();break;
-  case 'download':sfx('tap');save();download('Happy-Pixel-Public-hari-'+state.day+'.json',JSON.stringify(state),'application/json');break;
+  case 'download':sfx('tap');save();download('Happy-Pixel-Public-'+(isEN()?'day-':'hari-')+state.day+'.json',JSON.stringify(state),'application/json');break;
   case 'import':sfx('tap');$('import').click();break;
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
@@ -291,7 +291,7 @@ function handle(action){
   case 'claimOffline':claimOfflineReward();break;
   case 'installPWA':installPWA();break;
   case 'quest':sfx('tap');openMission();break;
-  case 'go':sfx('tap');closeDialog();if(q.tool){choose(q.tool);if(innerWidth<611&&mode!=='road')findLot()}else if(state.quest===4){choose(null);toast('Ketuk rumah, toko, atau layanan untuk meningkatkannya.')}else manage();break;
+  case 'go':sfx('tap');closeDialog();if(q.tool){choose(q.tool);if(innerWidth<611&&mode!=='road')findLot()}else if(state.quest===4){choose(null);toast(tr('Tap a house, shop, or service building to upgrade it.','Ketuk rumah, toko, atau layanan untuk meningkatkannya.'))}else manage();break;
   case 'claim':{
    const cid='quest-'+state.quest;
    if(q?.ready&&!hasClaimed(cid)){
@@ -324,13 +324,13 @@ function handle(action){
   }
   case 'startMove':{
    const b=selected;
-   if(!canMoveBuilding(city,b)){sfx('error');toast('Bangunan ini tidak bisa dipindahkan');break}
+   if(!canMoveBuilding(city,b)){sfx('error');toast(tr('This building cannot be moved','Bangunan ini tidak bisa dipindahkan'));break}
    sfx('pick');closeDialog();moving=b;choose('move');
    toast(tr('Drag or tap a green tile to move ','Geser atau ketuk lahan hijau untuk memindahkan ')+tName(b.t)+'.');break;
   }
   case 'pickOther':sfx('tap');moving=null;choose('move');break;
   case 'undoMove':{
-   if(!moveUndo||Date.now()>=moveUndo.expiresAt){clearMoveUndo();sfx('error');toast('Batas Undo 10 detik sudah berakhir');break}
+   if(!moveUndo||Date.now()>=moveUndo.expiresAt){clearMoveUndo();sfx('error');toast(tr('10-second Undo window expired','Batas Undo 10 detik sudah berakhir'));break}
    const cur=state.cells[moveUndo.toKey];
    if(!cur){clearMoveUndo();break}
    const w=cellSize(cur);
@@ -339,7 +339,7 @@ function handle(action){
     const occ=city.occ.get(key(moveUndo.oldX+dx,moveUndo.oldY+dy));
     if(occ&&occ!==cur)blocked=true;
    }
-   if(blocked){clearMoveUndo();sfx('error');toast('Lokasi asal sudah terisi');break}
+   if(blocked){clearMoveUndo();sfx('error');toast(tr('Original tile is already occupied','Lokasi asal sudah terisi'));break}
    const {fromKey,toKey,oldX,oldY,cost}=moveUndo;
    const restored={...cur,x:oldX,y:oldY};
    delete state.cells[toKey];
@@ -407,16 +407,16 @@ function tap(x,y){
  const [i,j]=unproject(x,y).map(Math.round);
  if(mode==='clear'){
   const b=hit(x,y);
-  if(!b){sfx('error');toast('Pilih bangunan atau jalan');return}
+  if(!b){sfx('error');toast(tr('Select a building or road','Pilih bangunan atau jalan'));return}
   const msg=reason(state,city,b.x,b.y,mode);
   if(msg){sfx('error');toast(msg)}else{sfx('tap');removePrompt(b)}return
  }
  if(mode==='move'){
   if(!moving){
    const b=hit(x,y);
-   if(!canMoveBuilding(city,b)){sfx('error');toast(b?'Bangunan ini tidak bisa dipindahkan':'Ketuk bangunan yang ingin dipindahkan');return}
+   if(!canMoveBuilding(city,b)){sfx('error');toast(b?tr('This building cannot be moved','Bangunan ini tidak bisa dipindahkan'):tr('Tap a building to move','Ketuk bangunan yang ingin dipindahkan'));return}
    sfx('pick');moving=b;choose('move');
-   toast('Pilih lahan hijau untuk memindahkan '+types[b.t][0]+' ('+cellSize(b)+'×'+cellSize(b)+').');return
+   toast(tr('Pick a green tile to move ','Pilih lahan hijau untuk memindahkan ')+tName(b.t)+' ('+cellSize(b)+'×'+cellSize(b)+').');return
   }
   movePrompt(moving,[i,j]);return
  }
@@ -427,7 +427,7 @@ function tap(x,y){
   else if(p.type==='collect'){if(collectBubbleAt(x,y,20,0))changed()}
   else if(!state.collected[p.id]){
    const n=p.type==='balloon'?150:75;historyList=[];state.collected[p.id]=true;state.money+=n;state.xp+=3;
-   toast('Hadiah harian +'+n+' koin');ding(true);changed()
+   toast(tr('Daily bonus +'+n+' coins','Hadiah harian +'+n+' koin'));ding(true);changed()
   }
   return
  }
@@ -470,8 +470,8 @@ window.onkeydown=e=>{
  if(e.key==='+'||e.key==='=')handle('in');if(e.key==='-')handle('out')
 };
 function confirmLoad(data){
- show('Muat kota?','manage','<p>Ganti progres saat ini dengan '+esc(data.name)+' dari hari '+data.day+'?</p>'+actions(btn('close','Batal'),'<button id="confirmImport" class="btn primary">Muat kota</button>'));
- $('confirmImport').onclick=()=>{state=data;startOver();toast('Kota berhasil dimuat')}
+ show(tr('Load city?','Muat kota?'),'manage','<p>'+tr('Replace current progress with '+esc(data.name)+' from Day '+data.day+'?','Ganti progres saat ini dengan '+esc(data.name)+' dari hari '+data.day+'?')+'</p>'+actions(btn('close',tr('Cancel','Batal')),'<button id="confirmImport" class="btn primary">'+tr('Load city','Muat kota')+'</button>'));
+ $('confirmImport').onclick=()=>{state=data;startOver();toast(tr('City loaded','Kota berhasil dimuat'))}
 }
 $('import').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
@@ -479,7 +479,7 @@ $('import').onchange=async e=>{
   if(file.size>500000)throw Error();
   const data=validate(JSON.parse(await file.text()));
   confirmLoad(data);
- }catch{closeDialog();toast('File progres tidak dapat dibaca')}
+ }catch{closeDialog();toast(tr('Could not read save file','File progres tidak dapat dibaca'))}
  e.target.value=''
 };
 
@@ -496,7 +496,7 @@ function frame(now){
   time+=dt*Math.min(speed,2);simClock+=dt*speed;
   if(simClock>=1){
    const prev=state.day;simClock-=1;advance(state,5);city=calculate(state);
-   if(state.day!==prev){historyList=[];choose(mode);toast('Hari '+state.day+' · Saldo '+fmt(state.money)+' koin')}
+   if(state.day!==prev){historyList=[];choose(mode);toast(tr('Day '+state.day+' · Balance '+fmt(state.money)+' coins','Hari '+state.day+' · Saldo '+fmt(state.money)+' koin'))}
    hud();if(state.day!==prev)save()
   }
  }
@@ -504,7 +504,8 @@ function frame(now){
  applyPinch();render();
 }
 document.addEventListener('DOMContentLoaded',async()=>{
- splash=[...document.body.children].find(el=>el.tagName==='DIV'&&!el.id&&el.style.zIndex==='99999')||null;
+ if(typeof initLang==='function')initLang();
+ splash=$('hpLoading')||[...document.body.children].find(el=>el.tagName==='DIV'&&!el.id&&el.style.zIndex==='99999')||null;
  if(splash){
   const done=()=>{
    if(splash)splash.style.pointerEvents='none';
@@ -516,20 +517,19 @@ document.addEventListener('DOMContentLoaded',async()=>{
   mo.observe(document.body,{childList:true});
  }
  const clean=document.documentElement.cloneNode(true);
- for(const el of clean.querySelectorAll('body > div:not([id])'))if(el.style.zIndex==='99999')el.remove();
+ for(const el of clean.querySelectorAll('body > div:not([id]), #hpLoading'))if(el.id==='hpLoading'||el.style.zIndex==='99999')el.remove();
  source='<!doctype html>\n'+clean.outerHTML;
  document.body.inert=true;
  const migrated=await loadState();
- if(typeof initLang==='function')initLang();
  if(typeof initSeasonPrefs==='function')initSeasonPrefs();
  initPWA();initHUD();if(typeof initScheduledLetters==='function')initScheduledLetters();fit();installAutosave();requestAnimationFrame(frame);
  document.body.inert=false;
  if(state.tutorial==='active'&&!storageBlocked&&state.named&&!guideGoal()){state.tutorial='done';updateGuideBadge();save()}
- if(migrated)show('Progres lama ditemukan','manage','<p>Kota dari hari '+state.day+' sudah dimuat. Salinan aslinya tetap tersedia di Pengaturan.</p>'+actions(btn('close','Lanjutkan','primary')));
+ if(migrated)show(tr('Previous city found','Progres lama ditemukan'),'manage','<p>'+tr('City from Day '+state.day+' loaded. A backup copy remains in Settings.','Kota dari hari '+state.day+' sudah dimuat. Salinan aslinya tetap tersedia di Pengaturan.')+'</p>'+actions(btn('close',tr('Continue','Lanjutkan'),'primary')));
  else if(typeof openHomeScreen==='function')openHomeScreen();
  else if(state.offlineReward&&!storageBlocked)openOfflineReward();
  else resumeGuide();
  if(!splash&&!homeOpen&&typeof checkLiveEvents==='function')checkLiveEvents(true);
- if(gift.broken)toast('Link hadiah tidak lengkap. Minta link utuh dari pengirim.');
+ if(gift.broken)toast(tr('Incomplete gift link.','Link hadiah tidak lengkap. Minta link utuh dari pengirim.'));
 });
 

@@ -296,14 +296,16 @@ $('dialog').addEventListener('touchend',e=>{
 },{passive:false});
 
 function landscapeLabel(){
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
  const wide=innerWidth>innerHeight;
- const label=document.fullscreenElement?'Keluar layar penuh':wide?'Layar penuh':'Main mendatar';
+ const label=document.fullscreenElement?_t('Exit fullscreen','Keluar layar penuh'):wide?_t('Fullscreen','Layar penuh'):_t('Landscape mode','Main mendatar');
  $('landscape').title=label;
  $('landscape').setAttribute('aria-label',label);
- $('orientationLabel').textContent=document.fullscreenElement?'Keluar':'Mendatar';
+ $('orientationLabel').textContent=document.fullscreenElement?_t('Exit','Keluar'):_t('Landscape','Mendatar');
  $('landscape').classList.toggle('full',!!document.fullscreenElement)
 }
 async function toggleLandscape(){
+ const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
  const orientation=window.screen.orientation;
  if(document.fullscreenElement){
   try{orientation?.unlock?.()}catch{}
@@ -316,8 +318,8 @@ async function toggleLandscape(){
  if(orientation?.lock){
   try{await orientation.lock('landscape');return}catch{}
  }
- if(innerHeight>innerWidth)toast('Putar HP ke samping untuk tampilan mendatar.');
- else if(!document.fullscreenElement)toast('Tampilan mendatar aktif. Layar penuh tidak tersedia di browser ini.')
+ if(innerHeight>innerWidth)toast(_t('Rotate your phone sideways for landscape view.','Putar HP ke samping untuk tampilan mendatar.'));
+ else if(!document.fullscreenElement)toast(_t('Landscape view active. Fullscreen is unavailable in this browser.','Tampilan mendatar aktif. Layar penuh tidak tersedia di browser ini.'))
 }
 function resizeGame(){
  forgetGesture();fit();landscapeLabel();
