@@ -33,17 +33,13 @@
 #hud.onHome{opacity:0;pointer-events:none;transition:opacity .22s}
 #homeScreen{
  position:fixed;inset:0;z-index:45;overflow:hidden;
- background:linear-gradient(125deg,#ffd38c 0%,#f7e6c0 44%,#95d4de 100%);
+ background:transparent;
  transition:opacity .24s;display:flex;align-items:center
 }
 #homeScreen.leaving{opacity:0;pointer-events:none}
-.homeBgArt{
- position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
- object-position:76% 58%;pointer-events:none;user-select:none
-}
 .homeBgShade{
  position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(90deg,rgba(255,222,158,.86) 0%,rgba(255,232,182,.56) 36%,rgba(255,232,182,.08) 62%,rgba(0,0,0,0) 100%)
+ background:linear-gradient(90deg,rgba(28,45,72,.68) 0%,rgba(28,45,72,.38) 32%,rgba(28,45,72,.08) 54%,rgba(0,0,0,0) 76%)
 }
 .homeLayout{
  position:relative;z-index:2;width:100%;height:100%;
@@ -107,7 +103,7 @@
  background:rgba(255,244,210,.82);padding:3px 9px;border-radius:999px;border:2px solid #3a1f16
 }
 @media(max-width:680px){
- .homeBgShade{background:linear-gradient(180deg,rgba(255,222,158,.72) 0%,rgba(255,232,182,.55) 100%)}
+ .homeBgShade{background:linear-gradient(180deg,rgba(28,45,72,.52) 0%,rgba(28,45,72,.34) 100%)}
  .homeLayout{justify-content:center;padding:12px}
  .homeLeft{max-width:340px;gap:8px}
  .homeTitle{font-size:48px;-webkit-text-stroke:5px #3a1f16}

@@ -1,6 +1,58 @@
 'use strict';
-// Cozy reference-inspired Home Screen keeping our signature bouncing pixel house mascot!
-let homeOpen=false,homeRaf=0,homeStart=0;
+// Cozy Home Screen over a LIVE ANIMATED isometric pixel city (player's own city if built,
+// or a lush animated Showcase City for new players!) + our bouncing pixel house mascot!
+let homeOpen=false,homeRaf=0,homeStart=0,homeCamT=0,homeDemoState=null,homeDemoCity=null;
+
+function getHomeDemo(){
+ const snow=typeof isSnow==='function'&&isSnow();
+ if(!homeDemoState||homeDemoState._snow!==snow){
+  const cells={
+   '-4,0':{x:-4,y:0,t:'road',l:1},'-3,0':{x:-3,y:0,t:'road',l:1},'-2,0':{x:-2,y:0,t:'road',l:1},
+   '-1,0':{x:-1,y:0,t:'road',l:1},'0,0':{x:0,y:0,t:'road',l:1},'1,0':{x:1,y:0,t:'road',l:1},
+   '2,0':{x:2,y:0,t:'road',l:1},'3,0':{x:3,y:0,t:'road',l:1},'4,0':{x:4,y:0,t:'road',l:1},'5,0':{x:5,y:0,t:'road',l:1},
+   '0,1':{x:0,y:1,t:'road',l:1},'0,2':{x:0,y:2,t:'road',l:1},'0,3':{x:0,y:3,t:'road',l:1},
+   '-1,3':{x:-1,y:3,t:'road',l:1},'1,3':{x:1,y:3,t:'road',l:1},'2,3':{x:2,y:3,t:'road',l:1},'3,3':{x:3,y:3,t:'road',l:1},'4,3':{x:4,y:3,t:'road',l:1},
+   '-3,-2':{x:-3,y:-2,t:'hall',l:1,w:2},
+   '-1,-1':snow?{x:-1,y:-1,t:'xmas_tree',l:1,year:2026}:{x:-1,y:-1,t:'park',l:1},
+   '0,-1':{x:0,y:-1,t:'power',l:2},'1,-1':{x:1,y:-1,t:'water',l:2},
+   '2,-2':{x:2,y:-2,t:'clinic',l:1,w:2},'4,-2':{x:4,y:-2,t:'school',l:1,w:2},
+   '-4,1':{x:-4,y:1,t:'bundaran_hi',l:1,w:3},
+   '1,1':{x:1,y:1,t:'shop',l:2},'2,1':{x:2,y:1,t:'cafe',l:2},
+   '3,1':{x:3,y:1,t:'home',l:2},'4,1':{x:4,y:1,t:'home',l:2},
+   '1,2':{x:1,y:2,t:'fountain',l:1},'2,2':{x:2,y:2,t:'home',l:2},'3,2':{x:3,y:2,t:'home',l:1},'4,2':{x:4,y:2,t:'park',l:1},
+   '-1,4':{x:-1,y:4,t:'love',l:1},'0,4':{x:0,y:4,t:'flat',l:1,w:2},'2,4':{x:2,y:4,t:'office',l:1,w:2}
+  };
+  homeDemoState={...fresh({name:'Sunny Bay',mayor:'Mayor'}),_snow:snow,named:true,tutorial:'done',xp:540,pop:290,minute:640,cells};
+  homeDemoCity=calculate(homeDemoState);
+ }
+ return {s:homeDemoState,m:homeDemoCity};
+}
+
+function renderHomeScene(dt){
+ homeCamT+=dt;
+ time+=dt*1.15;
+ const useOwn=Object.keys(state?.cells||{}).length>=4;
+ const realState=state,realCity=city;
+ const prevCam={...camera};
+ try{
+  if(!useOwn){
+   const demo=getHomeDemo();
+   state=demo.s;city=demo.m;
+  }
+  const narrow=innerWidth<=680;
+  camera.zoom=narrow?.82:.96;
+  fit();
+  // Frame the lively city on the right two-thirds so it shines beside the left menu!
+  const [bx,by]=useOwn?coords(0,0):coords(.4,.6);
+  const shiftX=narrow?0:-screen.width*.17;
+  camera.x=bx+shiftX+Math.sin(homeCamT*.28)*28;
+  camera.y=by+Math.cos(homeCamT*.22)*12;
+  render(false);
+ }finally{
+  state=realState;city=realCity;
+  camera=prevCam;
+ }
+}
 
 function renderHomeScreen(){
  const el=$('homeScreen');
@@ -49,6 +101,7 @@ function openHomeScreen(){
  const el=$('homeScreen');
  if(!el)return;
  homeOpen=true;
+ homeCamT=0;
  el.hidden=false;
  el.classList.remove('leaving');
  $('hud').classList.add('onHome');
@@ -64,6 +117,7 @@ function startFromHome(afterAction=null){
   setTimeout(()=>{el.hidden=true;el.classList.remove('leaving')},240);
  }
  $('hud').classList.remove('onHome');
+ goHome();
  if(afterAction==='load'){$('import')?.click();return}
  if(afterAction==='opts'){settings();return}
  if(afterAction==='avatar'){state.named?personal():openGuide();return}

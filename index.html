@@ -402,17 +402,13 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
 #hud.onHome{opacity:0;pointer-events:none;transition:opacity .22s}
 #homeScreen{
  position:fixed;inset:0;z-index:45;overflow:hidden;
- background:linear-gradient(125deg,#ffd38c 0%,#f7e6c0 44%,#95d4de 100%);
+ background:transparent;
  transition:opacity .24s;display:flex;align-items:center
 }
 #homeScreen.leaving{opacity:0;pointer-events:none}
-.homeBgArt{
- position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
- object-position:76% 58%;pointer-events:none;user-select:none
-}
 .homeBgShade{
  position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(90deg,rgba(255,222,158,.86) 0%,rgba(255,232,182,.56) 36%,rgba(255,232,182,.08) 62%,rgba(0,0,0,0) 100%)
+ background:linear-gradient(90deg,rgba(28,45,72,.68) 0%,rgba(28,45,72,.38) 32%,rgba(28,45,72,.08) 54%,rgba(0,0,0,0) 76%)
 }
 .homeLayout{
  position:relative;z-index:2;width:100%;height:100%;
@@ -476,7 +472,7 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
  background:rgba(255,244,210,.82);padding:3px 9px;border-radius:999px;border:2px solid #3a1f16
 }
 @media(max-width:680px){
- .homeBgShade{background:linear-gradient(180deg,rgba(255,222,158,.72) 0%,rgba(255,232,182,.55) 100%)}
+ .homeBgShade{background:linear-gradient(180deg,rgba(28,45,72,.52) 0%,rgba(28,45,72,.34) 100%)}
  .homeLayout{justify-content:center;padding:12px}
  .homeLeft{max-width:340px;gap:8px}
  .homeTitle{font-size:48px;-webkit-text-stroke:5px #3a1f16}
@@ -1043,7 +1039,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div id="toast" aria-live="polite" hidden></div>
 </div>
 <div id="homeScreen" hidden aria-label="Happy Pixel home screen">
- <img class="homeBgArt" src="assets/home-bg.jpg" alt="" aria-hidden="true">
  <div class="homeBgShade" aria-hidden="true"></div>
  <button type="button" id="homeLang" class="langMini homeLangBtn" data-do="lang">EN · ID?</button>
  <div class="homeLayout">
@@ -5403,7 +5398,9 @@ function frame(now){
   }
  }
  if(moveUndo&&now-lastUndoTick>180){lastUndoTick=now;updateMoveUndoUI()}
- applyPinch();render();
+ applyPinch();
+ if(typeof homeOpen!=='undefined'&&homeOpen&&typeof renderHomeScene==='function')renderHomeScene(dt||.033);
+ else render();
 }
 document.addEventListener('DOMContentLoaded',async()=>{
  if(typeof initLang==='function')initLang();
@@ -5735,8 +5732,60 @@ function drawGuideTarget(){
 </script>
 <script>
 'use strict';
-// Cozy reference-inspired Home Screen keeping our signature bouncing pixel house mascot!
-let homeOpen=false,homeRaf=0,homeStart=0;
+// Cozy Home Screen over a LIVE ANIMATED isometric pixel city (player's own city if built,
+// or a lush animated Showcase City for new players!) + our bouncing pixel house mascot!
+let homeOpen=false,homeRaf=0,homeStart=0,homeCamT=0,homeDemoState=null,homeDemoCity=null;
+
+function getHomeDemo(){
+ const snow=typeof isSnow==='function'&&isSnow();
+ if(!homeDemoState||homeDemoState._snow!==snow){
+  const cells={
+   '-4,0':{x:-4,y:0,t:'road',l:1},'-3,0':{x:-3,y:0,t:'road',l:1},'-2,0':{x:-2,y:0,t:'road',l:1},
+   '-1,0':{x:-1,y:0,t:'road',l:1},'0,0':{x:0,y:0,t:'road',l:1},'1,0':{x:1,y:0,t:'road',l:1},
+   '2,0':{x:2,y:0,t:'road',l:1},'3,0':{x:3,y:0,t:'road',l:1},'4,0':{x:4,y:0,t:'road',l:1},'5,0':{x:5,y:0,t:'road',l:1},
+   '0,1':{x:0,y:1,t:'road',l:1},'0,2':{x:0,y:2,t:'road',l:1},'0,3':{x:0,y:3,t:'road',l:1},
+   '-1,3':{x:-1,y:3,t:'road',l:1},'1,3':{x:1,y:3,t:'road',l:1},'2,3':{x:2,y:3,t:'road',l:1},'3,3':{x:3,y:3,t:'road',l:1},'4,3':{x:4,y:3,t:'road',l:1},
+   '-3,-2':{x:-3,y:-2,t:'hall',l:1,w:2},
+   '-1,-1':snow?{x:-1,y:-1,t:'xmas_tree',l:1,year:2026}:{x:-1,y:-1,t:'park',l:1},
+   '0,-1':{x:0,y:-1,t:'power',l:2},'1,-1':{x:1,y:-1,t:'water',l:2},
+   '2,-2':{x:2,y:-2,t:'clinic',l:1,w:2},'4,-2':{x:4,y:-2,t:'school',l:1,w:2},
+   '-4,1':{x:-4,y:1,t:'bundaran_hi',l:1,w:3},
+   '1,1':{x:1,y:1,t:'shop',l:2},'2,1':{x:2,y:1,t:'cafe',l:2},
+   '3,1':{x:3,y:1,t:'home',l:2},'4,1':{x:4,y:1,t:'home',l:2},
+   '1,2':{x:1,y:2,t:'fountain',l:1},'2,2':{x:2,y:2,t:'home',l:2},'3,2':{x:3,y:2,t:'home',l:1},'4,2':{x:4,y:2,t:'park',l:1},
+   '-1,4':{x:-1,y:4,t:'love',l:1},'0,4':{x:0,y:4,t:'flat',l:1,w:2},'2,4':{x:2,y:4,t:'office',l:1,w:2}
+  };
+  homeDemoState={...fresh({name:'Sunny Bay',mayor:'Mayor'}),_snow:snow,named:true,tutorial:'done',xp:540,pop:290,minute:640,cells};
+  homeDemoCity=calculate(homeDemoState);
+ }
+ return {s:homeDemoState,m:homeDemoCity};
+}
+
+function renderHomeScene(dt){
+ homeCamT+=dt;
+ time+=dt*1.15;
+ const useOwn=Object.keys(state?.cells||{}).length>=4;
+ const realState=state,realCity=city;
+ const prevCam={...camera};
+ try{
+  if(!useOwn){
+   const demo=getHomeDemo();
+   state=demo.s;city=demo.m;
+  }
+  const narrow=innerWidth<=680;
+  camera.zoom=narrow?.82:.96;
+  fit();
+  // Frame the lively city on the right two-thirds so it shines beside the left menu!
+  const [bx,by]=useOwn?coords(0,0):coords(.4,.6);
+  const shiftX=narrow?0:-screen.width*.17;
+  camera.x=bx+shiftX+Math.sin(homeCamT*.28)*28;
+  camera.y=by+Math.cos(homeCamT*.22)*12;
+  render(false);
+ }finally{
+  state=realState;city=realCity;
+  camera=prevCam;
+ }
+}
 
 function renderHomeScreen(){
  const el=$('homeScreen');
@@ -5785,6 +5834,7 @@ function openHomeScreen(){
  const el=$('homeScreen');
  if(!el)return;
  homeOpen=true;
+ homeCamT=0;
  el.hidden=false;
  el.classList.remove('leaving');
  $('hud').classList.add('onHome');
@@ -5800,6 +5850,7 @@ function startFromHome(afterAction=null){
   setTimeout(()=>{el.hidden=true;el.classList.remove('leaving')},240);
  }
  $('hud').classList.remove('onHome');
+ goHome();
  if(afterAction==='load'){$('import')?.click();return}
  if(afterAction==='opts'){settings();return}
  if(afterAction==='avatar'){state.named?personal():openGuide();return}

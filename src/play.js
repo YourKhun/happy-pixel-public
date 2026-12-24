@@ -501,7 +501,9 @@ function frame(now){
   }
  }
  if(moveUndo&&now-lastUndoTick>180){lastUndoTick=now;updateMoveUndoUI()}
- applyPinch();render();
+ applyPinch();
+ if(typeof homeOpen!=='undefined'&&homeOpen&&typeof renderHomeScene==='function')renderHomeScene(dt||.033);
+ else render();
 }
 document.addEventListener('DOMContentLoaded',async()=>{
  if(typeof initLang==='function')initLang();
