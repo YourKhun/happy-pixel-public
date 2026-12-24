@@ -25,6 +25,12 @@ for (const f of webFiles) {
 }
 fs.cpSync(path.join(root, 'icons'), path.join(webStage, 'icons'), { recursive: true });
 fs.cpSync(path.join(root, 'icons'), path.join(winWww, 'icons'), { recursive: true });
+fs.mkdirSync(path.join(webStage, 'assets'), { recursive: true });
+fs.mkdirSync(path.join(winWww, 'assets'), { recursive: true });
+if (fs.existsSync(path.join(root, 'assets', 'home-bg.jpg'))) {
+  fs.copyFileSync(path.join(root, 'assets', 'home-bg.jpg'), path.join(webStage, 'assets', 'home-bg.jpg'));
+  fs.copyFileSync(path.join(root, 'assets', 'home-bg.jpg'), path.join(winWww, 'assets', 'home-bg.jpg'));
+}
 
 // Write native Windows C# launcher (zero external dependencies, TcpListener on 127.0.0.1 ephemeral port)
 const launcherCs = String.raw`using System;

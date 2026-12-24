@@ -46,17 +46,30 @@
  <div id="toast" aria-live="polite" hidden></div>
 </div>
 <div id="homeScreen" hidden aria-label="Happy Pixel home screen">
- <div class="homeCard">
-  <button type="button" id="homeLang" class="langMini homeLangBtn" data-do="lang">EN · ID?</button>
-  <canvas id="homeMascot" width="64" height="48" aria-hidden="true"></canvas>
-  <h1 class="homeTitle">HAPPY PIXEL</h1>
-  <p id="homeSub" class="homeSub">Your Cozy City Builder</p>
-  <div class="homeActions">
-   <button type="button" id="homePlay" class="btn primary homePlayBtn" data-do="homePlay">Play</button>
-   <button type="button" id="homeHelp" class="btn homeHelpBtn" data-do="homeHelp">How to play</button>
+ <img class="homeBgArt" src="assets/home-bg.jpg" alt="" aria-hidden="true">
+ <div class="homeBgShade" aria-hidden="true"></div>
+ <button type="button" id="homeLang" class="langMini homeLangBtn" data-do="lang">EN · ID?</button>
+ <div class="homeLayout">
+  <div class="homeLeft">
+   <div class="homeLogoWrap">
+    <h1 class="homeTitle">HAPPY<br>PIXEL</h1>
+    <div id="homeSub" class="homeRibbon">A Cozy City-Building Adventure</div>
+   </div>
+   <div class="homeRow">
+    <button type="button" class="homeMascotBtn" data-do="homeAvatar" title="Mayor profile">
+     <canvas id="homeMascot" width="64" height="48" aria-hidden="true"></canvas>
+     <span id="homeMascotLbl">CUSTOMIZE</span>
+    </button>
+    <div class="homeMenuCard">
+     <button type="button" id="homePlay" class="hmBtn hmGreen" data-do="homePlay">▶ START GAME</button>
+     <button type="button" id="homeLoad" class="hmBtn hmBrown" data-do="homeLoad">LOAD CITY</button>
+     <button type="button" id="homeOpts" class="hmBtn hmBlue" data-do="homeOpts">OPTIONS</button>
+     <button type="button" id="homeHelp" class="hmBtn hmGold" data-do="homeHelp">HOW TO PLAY</button>
+    </div>
+   </div>
   </div>
-  <small id="homeVer" class="homeVer">v1</small>
  </div>
+ <small id="homeVer" class="homeVer">v1 · WEB &amp; WINDOWS</small>
 </div>
 <div id="shade" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <input type="file" id="import" accept=".json" hidden>

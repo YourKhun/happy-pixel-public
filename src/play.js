@@ -269,6 +269,9 @@ function handle(action){
    toast('Perubahan diurungkan');break
   }
   case 'homePlay':startFromHome();break;
+  case 'homeLoad':startFromHome('load');break;
+  case 'homeOpts':startFromHome('opts');break;
+  case 'homeAvatar':startFromHome('avatar');break;
   case 'homeHelp':sfx('tap');show(tr('How to play','Cara main'),'quest','<p>'+tr('Click/tap to place roads & buildings, drag to pan, pinch/scroll to zoom. Build homes, utilities, shops, and landmarks to keep your citizens happy!','Ketuk/klik untuk membangun jalan & bangunan, geser untuk menjelajah peta, cubit/scroll untuk zoom. Bangun rumah, listrik, air, toko, dan landmark agar warga bahagia!')+'</p>'+actions(btn('close',tr('Got it','Mengerti'),'primary')));break;
   case 'lang':toggleLang();break;
   case 'settings':sfx('tap');settings();break;

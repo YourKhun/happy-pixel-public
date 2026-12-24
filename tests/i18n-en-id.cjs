@@ -23,7 +23,7 @@ async function run(){
 
   // Home screen appears first in English with bouncing mascot!
   await p.waitForSelector('#homeScreen:not([hidden])',{timeout:4000});
-  assert.equal(await p.locator('#homePlay').textContent(),'Play');
+  assert.match(await p.locator('#homePlay').textContent(),/START GAME/i);
   await p.waitForTimeout(180);
   await p.screenshot({path:'work/public-homescreen.png'});
   await tap('homePlay');
@@ -84,7 +84,7 @@ async function run(){
   await p.reload();
   await waitReady(p);
   assert.equal(await p.evaluate(()=>lang),'id');
-  assert.equal(await p.locator('#homePlay').textContent(),'Lanjutkan');
+  assert.match(await p.locator('#homePlay').textContent(),/LANJUTKAN/i);
   await tap('homePlay');
   await p.waitForTimeout(260);
 

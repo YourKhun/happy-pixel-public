@@ -401,32 +401,95 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
 .presidentText b{font-weight:1000}
 #hud.onHome{opacity:0;pointer-events:none;transition:opacity .22s}
 #homeScreen{
- position:fixed;inset:0;z-index:45;display:grid;place-items:center;
- background:radial-gradient(circle at 50% 42%,rgba(47,74,109,.55),rgba(24,38,62,.82));
- backdrop-filter:blur(3px);padding:16px;transition:opacity .24s
+ position:fixed;inset:0;z-index:45;overflow:hidden;
+ background:linear-gradient(125deg,#ffd38c 0%,#f7e6c0 44%,#95d4de 100%);
+ transition:opacity .24s;display:flex;align-items:center
 }
 #homeScreen.leaving{opacity:0;pointer-events:none}
-.homeCard{
- position:relative;width:min(380px,92vw);padding:26px 26px 18px;
- text-align:center;border-radius:18px;background:#fff5dc;border:4px solid #382535;
- box-shadow:0 8px 0 #2e1b14,0 18px 40px rgba(15,24,42,.45);
- display:flex;flex-direction:column;align-items:center;gap:6px
+.homeBgArt{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ object-position:76% 58%;pointer-events:none;user-select:none
 }
-.homeLangBtn{position:absolute;top:12px;right:12px;margin:0}
-#homeMascot{width:152px;height:114px;image-rendering:pixelated;margin-top:4px;background:#2f4a6d;border:3px solid #382535;border-radius:12px;box-shadow:0 4px #c69d72}
-.homeTitle{font:400 58px/.88 Jersey,Nunito,sans-serif;color:#ffe66d;margin:8px 0 0;letter-spacing:1.5px;-webkit-text-stroke:5px #2e1b14;paint-order:stroke fill;text-shadow:0 4px #5b3120}
-.homeSub{margin:0 0 10px;font:800 14px/1.2 Nunito,sans-serif;color:#6e4334}
-.homeActions{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
-.homePlayBtn{font-size:19px!important;min-height:48px!important;width:100%}
-.homeHelpBtn{min-height:40px!important;width:100%}
-.homeVer{font:800 11px/1 Nunito,sans-serif;color:#9b765b;margin-top:4px}
+.homeBgShade{
+ position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,rgba(255,222,158,.86) 0%,rgba(255,232,182,.56) 36%,rgba(255,232,182,.08) 62%,rgba(0,0,0,0) 100%)
+}
+.homeLayout{
+ position:relative;z-index:2;width:100%;height:100%;
+ display:flex;align-items:center;padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) clamp(22px,5vw,64px)
+}
+.homeLeft{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:410px}
+.homeLogoWrap{text-align:center}
+.homeTitle{
+ font:400 clamp(54px,7.5vw,84px)/.82 Jersey,Nunito,sans-serif;
+ color:#ffda4f;margin:0;letter-spacing:2px;
+ -webkit-text-stroke:7px #3a1f16;paint-order:stroke fill;
+ text-shadow:0 7px 0 #8a3f1a,0 12px 24px rgba(46,27,20,.28)
+}
+.homeRibbon{
+ display:inline-block;margin-top:8px;padding:5px 18px;
+ background:#fff4d2;border:3px solid #3a1f16;border-radius:6px;
+ font:900 clamp(12px,1.5vw,15px)/1.1 Nunito,sans-serif;color:#4e2c1f;
+ box-shadow:0 3px 0 #3a1f16
+}
+.homeRow{display:flex;align-items:flex-start;gap:14px}
+.homeMascotBtn{
+ display:flex;flex-direction:column;align-items:center;gap:4px;
+ padding:0;background:transparent;border:0;cursor:pointer;
+ margin-top:10px;transition:transform .1s
+}
+.homeMascotBtn:hover{transform:translateY(-2px)}
+#homeMascot{
+ width:88px;height:66px;image-rendering:pixelated;
+ background:#2f4a6d;border:3px solid #3a1f16;border-radius:10px;
+ box-shadow:0 4px 0 #3a1f16,0 8px 16px rgba(46,27,20,.25)
+}
+#homeMascotLbl{
+ padding:2px 8px;border-radius:999px;background:#fff4d2;
+ border:2px solid #3a1f16;font:900 10px/1.2 Nunito,sans-serif;color:#4e2c1f;
+ box-shadow:0 2px 0 #3a1f16
+}
+.homeMenuCard{
+ width:min(238px,58vw);padding:12px;border-radius:14px;
+ background:#fff2ce;border:4px solid #3a1f16;
+ box-shadow:0 6px 0 #7b4a2b,0 12px 26px rgba(46,27,20,.32);
+ display:flex;flex-direction:column;gap:8px
+}
+.hmBtn{
+ width:100%;min-height:42px;padding:6px 12px;border-radius:8px;
+ border:3px solid #3a1f16;color:#fffdf6;cursor:pointer;
+ font:900 15px/1 Nunito,sans-serif;letter-spacing:.6px;
+ text-shadow:0 2px 0 rgba(46,27,20,.45);
+ transition:transform .07s,filter .1s
+}
+.hmBtn:hover{filter:brightness(1.06)}
+.hmBtn:active{transform:translateY(2px)}
+.hmGreen{background:linear-gradient(#78d166,#4ba847);box-shadow:0 4px 0 #2e6d2c;display:flex;align-items:center;justify-content:center;gap:8px}
+.playTri{display:inline-block;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid #fffdf6;filter:drop-shadow(0 2px 0 rgba(46,27,20,.45))}
+.hmBrown{background:linear-gradient(#c6864f,#9a5c32);box-shadow:0 4px 0 #62371c}
+.hmBlue{background:linear-gradient(#5bb5de,#3783b5);box-shadow:0 4px 0 #215175}
+.hmGold{background:linear-gradient(#f4c445,#d99220);box-shadow:0 4px 0 #8a5610}
+.homeLangBtn{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:5;margin:0}
+.homeVer{
+ position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));
+ z-index:4;font:900 11px/1 Nunito,sans-serif;color:#4a2b1f;
+ background:rgba(255,244,210,.82);padding:3px 9px;border-radius:999px;border:2px solid #3a1f16
+}
+@media(max-width:680px){
+ .homeBgShade{background:linear-gradient(180deg,rgba(255,222,158,.72) 0%,rgba(255,232,182,.55) 100%)}
+ .homeLayout{justify-content:center;padding:12px}
+ .homeLeft{max-width:340px;gap:8px}
+ .homeTitle{font-size:48px;-webkit-text-stroke:5px #3a1f16}
+ #homeMascot{width:70px;height:52px}
+ .hmBtn{min-height:36px;font-size:13px}
+}
 @media(orientation:landscape) and (max-height:420px){
- .homeCard{width:min(460px,92vw);padding:14px 20px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;text-align:left}
- #homeMascot{width:128px;height:96px;grid-row:1/5;margin:0}
- .homeTitle{font-size:46px;margin:2px 0 0}
- .homeSub{margin:0 0 6px}
- .homeActions{grid-template-columns:1.2fr 1fr}
- .homeVer{grid-column:2;text-align:right;margin:0}
+ .homeTitle{font-size:46px;-webkit-text-stroke:5px #3a1f16}
+ .homeLeft{gap:6px}
+ .homeRibbon{margin-top:4px;padding:3px 12px;font-size:11px}
+ .homeMenuCard{padding:8px;gap:6px;width:205px}
+ .hmBtn{min-height:33px;font-size:12px}
+ #homeMascot{width:68px;height:51px}
 }
 .langMini{
  margin-left:auto;padding:3px 9px;border:2px solid var(--edge);border-radius:999px;
@@ -800,17 +863,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div id="toast" aria-live="polite" hidden></div>
 </div>
 <div id="homeScreen" hidden aria-label="Happy Pixel home screen">
- <div class="homeCard">
-  <button type="button" id="homeLang" class="langMini homeLangBtn" data-do="lang">EN · ID?</button>
-  <canvas id="homeMascot" width="64" height="48" aria-hidden="true"></canvas>
-  <h1 class="homeTitle">HAPPY PIXEL</h1>
-  <p id="homeSub" class="homeSub">Your Cozy City Builder</p>
-  <div class="homeActions">
-   <button type="button" id="homePlay" class="btn primary homePlayBtn" data-do="homePlay">Play</button>
-   <button type="button" id="homeHelp" class="btn homeHelpBtn" data-do="homeHelp">How to play</button>
+ <img class="homeBgArt" src="assets/home-bg.jpg" alt="" aria-hidden="true">
+ <div class="homeBgShade" aria-hidden="true"></div>
+ <button type="button" id="homeLang" class="langMini homeLangBtn" data-do="lang">EN · ID?</button>
+ <div class="homeLayout">
+  <div class="homeLeft">
+   <div class="homeLogoWrap">
+    <h1 class="homeTitle">HAPPY<br>PIXEL</h1>
+    <div id="homeSub" class="homeRibbon">A Cozy City-Building Adventure</div>
+   </div>
+   <div class="homeRow">
+    <button type="button" class="homeMascotBtn" data-do="homeAvatar" title="Mayor profile">
+     <canvas id="homeMascot" width="64" height="48" aria-hidden="true"></canvas>
+     <span id="homeMascotLbl">CUSTOMIZE</span>
+    </button>
+    <div class="homeMenuCard">
+     <button type="button" id="homePlay" class="hmBtn hmGreen" data-do="homePlay">▶ START GAME</button>
+     <button type="button" id="homeLoad" class="hmBtn hmBrown" data-do="homeLoad">LOAD CITY</button>
+     <button type="button" id="homeOpts" class="hmBtn hmBlue" data-do="homeOpts">OPTIONS</button>
+     <button type="button" id="homeHelp" class="hmBtn hmGold" data-do="homeHelp">HOW TO PLAY</button>
+    </div>
+   </div>
   </div>
-  <small id="homeVer" class="homeVer">v1</small>
  </div>
+ <small id="homeVer" class="homeVer">v1 · WEB &amp; WINDOWS</small>
 </div>
 <div id="shade" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <input type="file" id="import" accept=".json" hidden>
@@ -4890,6 +4966,9 @@ function handle(action){
    toast('Perubahan diurungkan');break
   }
   case 'homePlay':startFromHome();break;
+  case 'homeLoad':startFromHome('load');break;
+  case 'homeOpts':startFromHome('opts');break;
+  case 'homeAvatar':startFromHome('avatar');break;
   case 'homeHelp':sfx('tap');show(tr('How to play','Cara main'),'quest','<p>'+tr('Click/tap to place roads & buildings, drag to pan, pinch/scroll to zoom. Build homes, utilities, shops, and landmarks to keep your citizens happy!','Ketuk/klik untuk membangun jalan & bangunan, geser untuk menjelajah peta, cubit/scroll untuk zoom. Bangun rumah, listrik, air, toko, dan landmark agar warga bahagia!')+'</p>'+actions(btn('close',tr('Got it','Mengerti'),'primary')));break;
   case 'lang':toggleLang();break;
   case 'settings':sfx('tap');settings();break;
@@ -5448,52 +5527,51 @@ function drawGuideTarget(){
 </script>
 <script>
 'use strict';
-// Cozy Home Screen with the signature bouncing pixel house mascot (floats over the live animated city).
+// Cozy reference-inspired Home Screen keeping our signature bouncing pixel house mascot!
 let homeOpen=false,homeRaf=0,homeStart=0;
 
 function renderHomeScreen(){
  const el=$('homeScreen');
  if(!el)return;
  const hasSave=!!(state?.named||Object.keys(state?.cells||{}).length>0);
- const playLabel=hasSave?tr('Continue','Lanjutkan'):tr('Play','Main');
- const citySub=hasSave&&state?.name&&state.name!==GAME_TITLE?
-  esc(state.name)+' · '+tr('Day ','Hari ')+state.day:
-  tr('Your Cozy City Builder','Kota Cozy Impianmu');
- const cv=el.querySelector('#homeMascot');
- if($('homeSub'))$('homeSub').textContent=citySub;
- if($('homePlay'))$('homePlay').textContent=playLabel;
- if($('homeHelp'))$('homeHelp').textContent=tr('How to play','Cara main');
+ if($('homeSub'))$('homeSub').textContent=hasSave&&state?.name&&state.name!==GAME_TITLE?
+  state.name+' · '+tr('Day ','Hari ')+state.day:
+  tr('A Cozy City-Building Adventure','Petualangan Kota Cozy');
+ if($('homePlay'))$('homePlay').innerHTML='<i class="playTri" aria-hidden="true"></i>'+(hasSave?tr('CONTINUE','LANJUTKAN'):tr('START GAME','MULAI MAIN'));
+ if($('homeLoad'))$('homeLoad').textContent=tr('LOAD CITY','MUAT KOTA');
+ if($('homeOpts'))$('homeOpts').textContent=tr('OPTIONS','PENGATURAN');
+ if($('homeHelp'))$('homeHelp').textContent=tr('HOW TO PLAY','CARA MAIN');
+ if($('homeMascotLbl'))$('homeMascotLbl').textContent=tr('CUSTOMIZE','PROFIL');
  if($('homeLang'))$('homeLang').textContent=isEN()?'EN · ID?':'ID · EN?';
- if($('homeVer'))$('homeVer').textContent=typeof APP_VERSION==='string'?APP_VERSION:'v1';
- if(!cv)return;
- if(!homeRaf){
-  homeStart=performance.now();
-  const c=cv.getContext('2d');
-  const rect=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
-  const heart=(x,y)=>{
-   rect('#ff7b93',x,y,2,2);rect('#ff7b93',x+3,y,2,2);
-   rect('#ff7b93',x,y+1,5,2);rect('#ff7b93',x+1,y+3,3,1);rect('#ff7b93',x+2,y+4,1,1);
-  };
-  const loop=now=>{
-   if(!homeOpen){homeRaf=0;return}
-   const t=now-homeStart;
-   const hop=Math.round(Math.abs(Math.sin(t/260))*5);
-   const y=18-hop;
-   c.clearRect(0,0,64,48);
-   rect('rgba(36,57,90,.42)',22+hop/2,43,20-hop,2);
-   for(let i=0;i<8;i++)rect('#c8534f',30-i*2,y+i,4+i*4,1);
-   rect('#fdf0d5',19,y+8,26,17);
-   const blink=t%2200<120;
-   rect('#4a2c2a',25,y+13,3,blink?1:3);
-   rect('#4a2c2a',36,y+13,3,blink?1:3);
-   rect('#ff9fae',22,y+17,3,2);rect('#ff9fae',39,y+17,3,2);
-   rect('#4a2c2a',29,y+18,1,1);rect('#4a2c2a',30,y+19,4,1);rect('#4a2c2a',34,y+18,1,1);
-   heart(7,33-(t/68)%28);
-   heart(52,33-(t/68+14)%28);
-   homeRaf=requestAnimationFrame(loop);
-  };
+ if($('homeVer'))$('homeVer').textContent=(typeof APP_VERSION==='string'?APP_VERSION:'v1')+' · WEB & WINDOWS';
+ const cv=el.querySelector('#homeMascot');
+ if(!cv||homeRaf)return;
+ homeStart=performance.now();
+ const c=cv.getContext('2d');
+ const rect=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+ const heart=(x,y)=>{
+  rect('#ff7b93',x,y,2,2);rect('#ff7b93',x+3,y,2,2);
+  rect('#ff7b93',x,y+1,5,2);rect('#ff7b93',x+1,y+3,3,1);rect('#ff7b93',x+2,y+4,1,1);
+ };
+ const loop=now=>{
+  if(!homeOpen){homeRaf=0;return}
+  const t=now-homeStart;
+  const hop=Math.round(Math.abs(Math.sin(t/260))*5);
+  const y=18-hop;
+  c.clearRect(0,0,64,48);
+  rect('rgba(36,57,90,.36)',22+hop/2,43,20-hop,2);
+  for(let i=0;i<8;i++)rect('#c8534f',30-i*2,y+i,4+i*4,1);
+  rect('#fdf0d5',19,y+8,26,17);
+  const blink=t%2200<120;
+  rect('#4a2c2a',25,y+13,3,blink?1:3);
+  rect('#4a2c2a',36,y+13,3,blink?1:3);
+  rect('#ff9fae',22,y+17,3,2);rect('#ff9fae',39,y+17,3,2);
+  rect('#4a2c2a',29,y+18,1,1);rect('#4a2c2a',30,y+19,4,1);rect('#4a2c2a',34,y+18,1,1);
+  heart(7,33-(t/68)%28);
+  heart(52,33-(t/68+14)%28);
   homeRaf=requestAnimationFrame(loop);
- }
+ };
+ homeRaf=requestAnimationFrame(loop);
 }
 function openHomeScreen(){
  const el=$('homeScreen');
@@ -5504,7 +5582,7 @@ function openHomeScreen(){
  $('hud').classList.add('onHome');
  renderHomeScreen();
 }
-function startFromHome(){
+function startFromHome(afterAction=null){
  const el=$('homeScreen');
  if(!homeOpen)return;
  homeOpen=false;
@@ -5514,6 +5592,9 @@ function startFromHome(){
   setTimeout(()=>{el.hidden=true;el.classList.remove('leaving')},240);
  }
  $('hud').classList.remove('onHome');
+ if(afterAction==='load'){$('import')?.click();return}
+ if(afterAction==='opts'){settings();return}
+ if(afterAction==='avatar'){state.named?personal():openGuide();return}
  if(state.offlineReward&&!storageBlocked)openOfflineReward();
  else if(state.tutorial==='active')resumeGuide();
  else if(typeof checkLiveEvents==='function')checkLiveEvents(true);
