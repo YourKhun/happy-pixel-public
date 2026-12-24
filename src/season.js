@@ -59,7 +59,7 @@ function updateEventBadge(){
  if(!showBtn)return;
  const act=unclaimedNatal?'natal':unclaimedNewYear?'newyear':freeHall?'placeHall':pendingYr?'placeXmasTree':'newyear';
  const pic=unclaimedNatal?'gift':unclaimedNewYear?'firework':freeHall?'hall':pendingYr?'gift':'firework';
- const label=unclaimedNatal?'Hadiah Natal!':unclaimedNewYear?'Tahun Baru '+ev.year+'!':freeHall?'Kantor Wali Kota · Gratis':pendingYr?'Pasang Pohon Natal '+pendingYr:'Kembang Api 🎆';
+ const label=unclaimedNatal?tr('Christmas Gift!','Hadiah Natal!'):unclaimedNewYear?tr('New Year '+ev.year+'!','Tahun Baru '+ev.year+'!'):freeHall?tr('City Hall · Free','Kantor Wali Kota · Gratis'):pendingYr?tr('Place Tree '+pendingYr,'Pasang Pohon Natal '+pendingYr):tr('Fireworks 🎆','Kembang Api 🎆');
  const dot=unclaimedNatal||unclaimedNewYear||freeHall;
  const sig=act+':'+label;
  if(el.dataset.label===sig)return;

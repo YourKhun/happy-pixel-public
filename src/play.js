@@ -268,6 +268,7 @@ function handle(action){
    }
    toast('Perubahan diurungkan');break
   }
+  case 'lang':toggleLang();break;
   case 'settings':sfx('tap');settings();break;
   case 'personal':sfx('tap');personal();break;
   case 'profileSave':personalize();break;
@@ -499,6 +500,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  source='<!doctype html>\n'+clean.outerHTML;
  document.body.inert=true;
  const migrated=await loadState();
+ if(typeof initLang==='function')initLang();
  if(typeof initSeasonPrefs==='function')initSeasonPrefs();
  initPWA();initHUD();if(typeof initScheduledLetters==='function')initScheduledLetters();fit();installAutosave();requestAnimationFrame(frame);
  document.body.inert=false;

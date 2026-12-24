@@ -144,6 +144,9 @@ function normalizeLetters(list){
   const tanggal=typeof item.tanggal==='string'?item.tanggal.trim().slice(0,60):'';
   const mulai=typeof item.mulai==='string'&&parseUnlockMs(item.mulai)>0?item.mulai.trim():'';
   const entry={id,judul,tanggal,isi:rawIsi};
+  if(typeof item.judulId==='string'&&item.judulId.trim())entry.judulId=item.judulId.trim().slice(0,80);
+  if(typeof item.tanggalId==='string'&&item.tanggalId.trim())entry.tanggalId=item.tanggalId.trim().slice(0,60);
+  if(typeof item.isiId==='string'&&item.isiId.trim())entry.isiId=item.isiId.trim().slice(0,4000);
   if(mulai)entry.mulai=mulai;
   out.push(entry);
  }
@@ -157,10 +160,17 @@ function initLetters(){
  letters=online&&cached.length?cached:bundled;
  if(!letters.length)letters=[{id:'surat-1',judul:'Untuk kamu',tanggal:'',isi:state?.note||greeting}];
 }
+function localizeLetter(l){
+ if(!l)return l;
+ if(typeof isEN==='function'&&!isEN()&&l.isiId){
+  return {...l,judul:l.judulId||l.judul,tanggal:l.tanggalId||l.tanggal,isi:l.isiId};
+ }
+ return l;
+}
 function allLetters(){
  if(!letters.length)initLetters();
- const open=letters.filter(isLetterUnlocked);
- return open.length?open:[letters[0]];
+ const open=letters.filter(isLetterUnlocked).map(localizeLetter);
+ return open.length?open:[localizeLetter(letters[0])];
 }
 function initScheduledLetters(){
  announcedLetterIds=new Set(allLetters().map(l=>l.id));

@@ -30,6 +30,12 @@
 .presidentText h2{font:38px/.98 Jersey;margin:10px 0 7px}
 .presidentText p{font-weight:700;font-size:16px;margin:0;line-height:1.48}
 .presidentText b{font-weight:1000}
+.langMini{
+ margin-left:auto;padding:3px 9px;border:2px solid var(--edge);border-radius:999px;
+ background:#fff5db;color:#5a372a;font:900 11px/1 Nunito,sans-serif;cursor:pointer;
+ box-shadow:0 2px #c69d72;white-space:nowrap
+}
+.langMini:active{transform:translateY(1px)}
 .avatarPick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;margin-bottom:8px}
 .avatarOpt{
  display:flex;align-items:center;justify-content:center;gap:8px;

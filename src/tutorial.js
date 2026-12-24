@@ -104,7 +104,7 @@ function updateGuideBadge(){
  const goal=state.tutorial==='active'?(state.named?guideGoal():{tool:'road',count:1,progress:0,intro:true}):null;
  el.hidden=!goal;
  if(!goal)return;
- const label=goal.intro?'Kenalan dulu':(goal.tool==='home'?'Rumah':types[goal.tool][0])+(goal.count>1?' '+goal.progress+'/'+goal.count:'');
+ const label=goal.intro?tr('Say hi first','Kenalan dulu'):(goal.tool==='home'?tr('House','Rumah'):tName(goal.tool))+(goal.count>1?' '+goal.progress+'/'+goal.count:'');
  if(el.dataset.label===label)return;
  el.dataset.label=label;
  el.setAttribute('aria-label','Panduan Presiden · '+label);
@@ -171,7 +171,7 @@ function submitIntro(){
  const name=$('introCity')?.value.trim()||'';
  const err=$('introErr');
  if(!mayor||!name){
-  if(err)err.textContent=!mayor?'Isi nama wali kota dulu, ya!':'Isi nama kotamu dulu, ya!';
+  if(err)err.textContent=!mayor?tr('Please enter your mayor name first!','Isi nama wali kota dulu, ya!'):tr('Please enter your city name first!','Isi nama kotamu dulu, ya!');
   (!mayor?$('introMayor'):$('introCity'))?.focus();
   return
  }
@@ -191,13 +191,13 @@ function openGuide(){
   $('shade').hidden=false;
   const dots=guideSteps.map(()=>'<i></i>').join('');
   $('dialog').innerHTML='<div class="presidentContent"><div class="presidentImage">'+art('president',120)+'</div>'+
-   '<div class="presidentText"><div class="presidentTop"><span class="speaker">Presiden Bima</span><div class="progressDots">'+dots+'</div><small>Mulai</small></div>'+
-   '<h2 id="dialogTitle">Halo, Wali Kota!</h2><p>Pilih karakter wali kota, lalu isi namamu dan nama kotamu!</p>'+
+   '<div class="presidentText"><div class="presidentTop"><span class="speaker">'+tr('President Bima','Presiden Bima')+'</span><div class="progressDots">'+dots+'</div>'+langToggleBtn()+'</div>'+
+   '<h2 id="dialogTitle">'+tr('Hello, Mayor!','Halo, Wali Kota!')+'</h2><p>'+tr('Pick your mayor avatar, then enter your name and city name!','Pilih karakter wali kota, lalu isi namamu dan nama kotamu!')+'</p>'+
    avatarPickerHtml(state.avatar||'female','introAvatar')+
-   '<div class="introForm"><label>Nama wali kota<input id="introMayor" maxlength="24" autocomplete="off" placeholder="Masukkan namamu…" value="'+esc(state.mayor)+'"></label>'+
-   '<label>Nama kota<input id="introCity" maxlength="22" autocomplete="off" placeholder="Contoh: Kota Bahagia…" value="'+esc(state.name===GAME_TITLE?'':state.name)+'"></label>'+
+   '<div class="introForm"><label>'+tr('Mayor name','Nama wali kota')+'<input id="introMayor" maxlength="24" autocomplete="off" placeholder="'+tr('Your name…','Masukkan namamu…')+'" value="'+esc(state.mayor)+'"></label>'+
+   '<label>'+tr('City name','Nama kota')+'<input id="introCity" maxlength="22" autocomplete="off" placeholder="'+tr('e.g. Sunny Bay…','Contoh: Kota Bahagia…')+'" value="'+esc(state.name===GAME_TITLE?'':state.name)+'"></label>'+
    '<small id="introErr" class="minus" aria-live="polite"></small></div></div></div>'+
-   '<div class="presidentActions">'+btn('guideIntro','Mulai membangun','primary')+'</div>';
+   '<div class="presidentActions">'+btn('guideIntro',tr('Start building','Mulai membangun'),'primary')+'</div>';
   for(const id of ['introMayor','introCity'])$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitIntro()}});
   return;
  }
