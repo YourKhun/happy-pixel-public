@@ -13,6 +13,11 @@
 | ![Intro memilih karakter wali kota Cewe atau Cowo](pratinjau/intro-avatar.png) | ![Dialog Profil kota untuk mengganti avatar Cewe atau Cowo](pratinjau/profile-avatar.png) |
 | Saat mulai bermain, pilih karakter **Cewe** atau **Cowo**, isi nama wali kota, dan beri nama kotamu. | Karakter, nama wali kota, dan nama kota bisa diganti kapan saja lewat menu **Profil kota**. |
 
+| Jangkauan Aliran Listrik (`PLTB`) | Jangkauan Aliran Air (`Menara air`) |
+| :---: | :---: |
+| ![Radius jangkauan listrik PLTB kuning dengan aliran di jalan](pratinjau/utility-range-power.png) | ![Radius jangkauan air bersih biru dengan aliran di jalan](pratinjau/utility-range-water.png) |
+| Lihat radius **listrik** & **aliran pulsa** di jalan saat memasang, memindah, atau mengetuk **PLTB**. | Lihat radius **air bersih** & status keterjangkauan bangunan saat memasang atau mengetuk **Menara air**. |
+
 ---
 
 ## Cara Pasang di HP (Jadi Aplikasi)
@@ -41,5 +46,6 @@
 
 ## Catatan Pengembang
 
-- Build ulang setelah mengubah `src/`: jalankan `node build.cjs`.
-- Pengujian otomatis edisi publik: `tests/public-edition.cjs`.
+- Build ulang setelah mengubah `src/`: jalankan `node build.cjs` (tetap di versi `v1`).
+- Build paket **itch.io** (HTML5 Web ZIP & Windows `.exe` ZIP): jalankan `node build-itch.cjs` → hasil di `dist-itch/`.
+- Pengujian otomatis: `tests/public-edition.cjs` & `tests/utility-range.cjs`.

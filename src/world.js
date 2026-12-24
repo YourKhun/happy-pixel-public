@@ -132,12 +132,47 @@ function render(pilot=false){
   const X=c.cx,Y=c.cy,sw=c.w,L=(['office','flat'].includes(c.t)?23:13)*sw;
   poly([[X-32*sw,Y],[X,Y+15*sw],[X+30*sw+L,Y+2*sw],[X+L+30*sw,Y-L*.55],[X+6*sw,Y-17*sw-L*.5]],'#27366436')
  }
- const drawTileBox=(tx,ty,fill,edge,strokeCol)=>{
-  const [x,y]=project(tx,ty);
-  const dm=[[x,y-23],[x+46,y],[x,y+23],[x-46,y]];
-  poly(dm,fill,edge);
-  if(strokeCol)path([...dm,dm[0]],strokeCol,2);
- };
+  const drawTileBox=(tx,ty,fill,edge,strokeCol)=>{
+   const [x,y]=project(tx,ty);
+   const dm=[[x,y-23],[x+46,y],[x,y+23],[x-46,y]];
+   poly(dm,fill,edge);
+   if(strokeCol)path([...dm,dm[0]],strokeCol,2);
+  };
+  const drawRangeOverlay=(ox,oy,w,t,l=1)=>{
+   const meta=utilityRangeMeta[t];
+   if(!meta)return;
+   const r=utilityRange(t,l,city.level);
+   if(!r)return;
+   const cx=ox+(w-1)/2,cy=oy+(w-1)/2;
+   const isFlow=t==='power'||t==='water'||t==='hall';
+   const flowStep=Math.floor(time*6);
+   for(const c of tiles){
+    if(!inside(c.x,c.y))continue;
+    const dist=Math.hypot(c.x-cx,c.y-cy);
+    if(dist>r+.25)continue;
+    const edge=dist>r-.72;
+    const [tx,ty]=project(c.x,c.y);
+    const dm=[[tx,ty-23],[tx+46,ty],[tx,ty+23],[tx-46,ty]];
+    poly(dm,meta.color+(edge?'44':'20'),edge?meta.edge+'bb':meta.color+'30');
+    if(isFlow&&c.t==='road'&&((Math.round(dist*2)-flowStep)%4+4)%4===0){
+     oval(tx,ty,4,3,meta.edge);oval(tx,ty,3,2,meta.color);dot(tx,ty-1,'#ffffff');
+    }
+   }
+  };
+  // Draw utility/service coverage radius when placing, moving, or inspecting
+  if(pending?.t==='move'&&pending.from&&pending.points[0]&&utilityRangeMeta[pending.from.t]){
+   drawRangeOverlay(pending.points[0][0],pending.points[0][1],cellSize(pending.from),pending.from.t,pending.from.l);
+  }else if(pending&&pending.t!=='road'&&pending.t!=='clear'&&pending.t!=='move'&&pending.points[0]&&utilityRangeMeta[pending.t]){
+   drawRangeOverlay(pending.points[0][0],pending.points[0][1],newSize(pending.t),pending.t,1);
+  }else if(mode==='move'&&moving&&utilityRangeMeta[moving.t]){
+   const pv=cursor||[moving.x,moving.y];
+   drawRangeOverlay(pv[0],pv[1],cellSize(moving),moving.t,moving.l);
+  }else if(mode&&mode!=='road'&&mode!=='clear'&&mode!=='move'&&utilityRangeMeta[mode]){
+   const pv=cursor||(badPreview&&badPreview.t===mode&&Date.now()<badPreview.until?badPreview.pt:null);
+   if(pv)drawRangeOverlay(pv[0],pv[1],newSize(mode),mode,1);
+  }else if(!mode&&!pending&&selected&&utilityRangeMeta[selected.t]){
+   drawRangeOverlay(selected.x,selected.y,cellSize(selected),selected.t,selected.l);
+  }
  const marked=new Set((pending?.points||stroke).map(([i,j])=>key(i,j)));
  if(cursor&&mode==='road')marked.add(key(...cursor));
  for(const c of tiles){

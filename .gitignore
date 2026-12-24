@@ -4,3 +4,5 @@ work/
 *.log
 .DS_Store
 Thumbs.db
+
+dist-itch/

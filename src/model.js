@@ -77,6 +77,43 @@ function moveCell(s,fromKey,nx,ny){
  s.money-=cost;
  return {fromKey,toKey,oldX:b.x,oldY:b.y,cost,moved};
 }
+const utilityRangeMeta={
+ power:{base:6,step:1,color:'#ffd84d',edge:'#c99214',label:'Listrik'},
+ water:{base:6,step:1,color:'#4dd9ff',edge:'#1678a8',label:'Air bersih'},
+ clinic:{base:7,step:1,color:'#ff7a8a',edge:'#b8324a',label:'Kesehatan'},
+ school:{base:7,step:1,color:'#88a8ff',edge:'#3954b5',label:'Pendidikan'},
+ park:{base:4,step:1,color:'#66e67a',edge:'#288743',label:'Ruang hijau'},
+ fountain:{base:5,step:1,color:'#5ee6c8',edge:'#1e8a78',label:'Ruang hijau'},
+ love:{base:6,step:0,color:'#ff85b3',edge:'#b53b6e',label:'Ruang hijau'},
+ bundaran_hi:{base:8,step:0,color:'#ffe066',edge:'#b88614',label:'Bonus landmark'},
+ hall:{base:5,step:0,color:'#78f0d8',edge:'#1f8a7a',label:'Pemerintahan'}
+};
+function utilityRange(t,l=1,cityLevel=1){
+ const meta=utilityRangeMeta[t];
+ if(!meta)return 0;
+ if(t==='hall')return meta.base+hallTier(cityLevel);
+ return meta.base+Math.max(0,(l||1)-1)*meta.step;
+}
+function inRangeOf(src,tx,ty,tw=1,cityLevel=1){
+ const r=utilityRange(src.t,src.l,cityLevel);
+ if(!r)return false;
+ const sw=cellSize(src);
+ const sx=src.x+(sw-1)/2,sy=src.y+(sw-1)/2;
+ const dx=tx+(tw-1)/2,dy=ty+(tw-1)/2;
+ return Math.hypot(dx-sx,dy-sy)<=r+.25;
+}
+function coverageStats(s,m,src){
+ const r=utilityRange(src.t,src.l,m.level);
+ if(!r)return {covered:0,total:0,range:0};
+ let covered=0,total=0;
+ const needsUtil=t=>['home','flat','shop','cafe','office','clinic','school'].includes(t);
+ for(const b of Object.values(s.cells)){
+  if(b===src||!needsUtil(b.t))continue;
+  total++;
+  if(inRangeOf(src,b.x,b.y,cellSize(b),m.level))covered++;
+ }
+ return {covered,total,range:r};
+}
 const tileSizes = {
  road:1,bridge:1,move:1,clear:1,
  home:1,shop:1,cafe:1,power:1,water:1,park:1,fountain:1,love:1,xmas_tree:1,
@@ -277,8 +314,21 @@ function calculate(s){
  const earn=pphRev+bizRev+pbbRev;
  const spend=sum.cost+(s.bus?95:0)+(s.festival?140:0);
  const netIncome=earn-spend;
+ const powerSources=buildings.filter(b=>b.t==='power'||b.t==='hall');
+ const waterSources=buildings.filter(b=>b.t==='water'||b.t==='hall');
+ const powerCovered=new Set(),waterCovered=new Set();
+ let outOfPower=0,outOfWater=0;
+ const needsUtil=t=>['home','flat','shop','cafe','office','clinic','school'].includes(t);
+ for(const b of buildings){
+  if(!needsUtil(b.t))continue;
+  const w=cellSize(b),bk=key(b.x,b.y);
+  const pOk=powerSources.some(src=>inRangeOf(src,b.x,b.y,w,level));
+  const wOk=waterSources.some(src=>inRangeOf(src,b.x,b.y,w,level));
+  if(pOk)powerCovered.add(bk);else if(powerSources.length)outOfPower++;
+  if(wOk)waterCovered.add(bk);else if(waterSources.length)outOfWater++;
+ }
  const offlineDaily=Math.max(0,earn+tapPerHour*4-spend);
- return {...sum,count,occ,net,linked,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level};
+ return {...sum,count,occ,net,linked,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level,powerCovered,waterCovered,outOfPower,outOfWater};
 }
 const missions=[
  ['Bangun 2 rumah','Pilih Hunian lalu letakkan dua rumah di lahan kosong dekat jalan.',2,500,s=>s.built.home||0,'home'],

@@ -178,6 +178,8 @@ function manage(){
  if(m.isolated)warnings.push(m.isolated+' bangunan terputus dari jaringan utama. Sambungkan jalannya.');
  if(m.use>m.power)warnings.push('Tambahkan PLTB.');
  if(m.use>m.water)warnings.push('Bangun menara air.');
+ if(m.outOfPower>0)warnings.push(m.outOfPower+' bangunan di luar jangkauan listrik PLTB.');
+ if(m.outOfWater>0)warnings.push(m.outOfWater+' bangunan di luar jangkauan menara air.');
  if(m.jobs<s.pop*.65)warnings.push('Buka bisnis untuk menambah pekerjaan.');
  if(m.health<s.pop)warnings.push('Klinik mulai penuh.');
  if(m.edu<s.pop)warnings.push('Tambahkan sekolah.');
@@ -234,6 +236,7 @@ function inspect(b){
    '<small>TINGKAT BALAI '+tier+' / 4 · UKURAN '+w+'×'+w+'</small>'+
    '<p>'+types.hall[2]+(nextLv?' Tampilan berikutnya terbuka otomatis di <b>Level '+nextLv+'</b>.':' Tampilan puncak Istana Balai Kota Emas sudah aktif!')+'</p>'+
    row('Listrik & air bawaan',fmt(pwr)+' / '+fmt(pwr))+
+   row('Jangkauan utilitas',utilityRange('hall',1,city.level)+' petak')+
    row('Staf pemerintahan',fmt(jobs)+' lowongan')+
    row('Akses jalan',ready?'Terhubung':'Terputus',ready?'plus':'minus')+
    actions(btn('manage','Kelola kota','primary'),btn('startMove','Pindah'),btn('close','Tutup')));
@@ -257,7 +260,14 @@ function inspect(b){
  const text=Object.entries(effects).map(([k,n])=>row(label[k],fmt(n*b.l))).join('');
  let ready=street?city.net.has(key(b.x,b.y)):city.linked(b.x,b.y,w);
  const sub=street?'':(unique?'LANDMARK UNIK':'TINGKAT '+b.l+' / 3')+(w>1?' · UKURAN '+w+'×'+w:'');
- show(name,street?'road':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+
+ const rng=utilityRangeMeta[b.t]?coverageStats(state,city,b):null;
+ const needsUtil=['home','flat','shop','cafe','office','clinic','school'].includes(b.t);
+ const bk=key(b.x,b.y);
+ const pIn=needsUtil&&city.powerCovered?.has(bk),wIn=needsUtil&&city.waterCovered?.has(bk);
+ const extraRows=(rng?row('Jangkauan '+utilityRangeMeta[b.t].label,rng.range+' petak','plus')+(rng.total?row('Bangunan terjangkau',rng.covered+' / '+rng.total,rng.covered===rng.total?'plus':''):''):'')+
+  (needsUtil&&(city.count.power||city.count.hall)?row('Aliran listrik',pIn?'Terjangkau':'Di luar jangkauan',pIn?'plus':'minus'):'')+
+  (needsUtil&&(city.count.water||city.count.hall)?row('Aliran air',wIn?'Terjangkau':'Di luar jangkauan',wIn?'plus':'minus'):'');
+ show(name,street?'road':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+extraRows+
  (b.t==='bundaran_hi'?row('Bonus landmark','+8% bisnis (PPN &amp; PPh Badan)','plus'):'')+
  row('Akses jalan',ready?'Terhubung':'Terputus',ready?'plus':'minus')+
  (b.t==='love'?'<p>Taman favorit warga untuk bersantai dan berfoto bersama. ♡</p>':'')+
