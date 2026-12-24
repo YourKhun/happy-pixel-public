@@ -45,6 +45,19 @@
  <div id="float" hidden></div>
  <div id="toast" aria-live="polite" hidden></div>
 </div>
+<div id="homeScreen" hidden aria-label="Happy Pixel home screen">
+ <div class="homeCard">
+  <button type="button" id="homeLang" class="langMini homeLangBtn" data-do="lang">EN · ID?</button>
+  <canvas id="homeMascot" width="64" height="48" aria-hidden="true"></canvas>
+  <h1 class="homeTitle">HAPPY PIXEL</h1>
+  <p id="homeSub" class="homeSub">Your Cozy City Builder</p>
+  <div class="homeActions">
+   <button type="button" id="homePlay" class="btn primary homePlayBtn" data-do="homePlay">Play</button>
+   <button type="button" id="homeHelp" class="btn homeHelpBtn" data-do="homeHelp">How to play</button>
+  </div>
+  <small id="homeVer" class="homeVer">v1</small>
+ </div>
+</div>
 <div id="shade" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <input type="file" id="import" accept=".json" hidden>
 <script id="gift" type="application/json">{}</script>
@@ -64,6 +77,7 @@
 <script src="src/storage.js"></script>
 <script src="src/play.js"></script>
 <script src="src/tutorial.js"></script>
+<script src="src/home.js"></script>
 <script src="src/touch.js"></script>
 </body>
 </html>

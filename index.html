@@ -399,6 +399,35 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
 .presidentText h2{font:38px/.98 Jersey;margin:10px 0 7px}
 .presidentText p{font-weight:700;font-size:16px;margin:0;line-height:1.48}
 .presidentText b{font-weight:1000}
+#hud.onHome{opacity:0;pointer-events:none;transition:opacity .22s}
+#homeScreen{
+ position:fixed;inset:0;z-index:45;display:grid;place-items:center;
+ background:radial-gradient(circle at 50% 42%,rgba(47,74,109,.55),rgba(24,38,62,.82));
+ backdrop-filter:blur(3px);padding:16px;transition:opacity .24s
+}
+#homeScreen.leaving{opacity:0;pointer-events:none}
+.homeCard{
+ position:relative;width:min(380px,92vw);padding:26px 26px 18px;
+ text-align:center;border-radius:18px;background:#fff5dc;border:4px solid #382535;
+ box-shadow:0 8px 0 #2e1b14,0 18px 40px rgba(15,24,42,.45);
+ display:flex;flex-direction:column;align-items:center;gap:6px
+}
+.homeLangBtn{position:absolute;top:12px;right:12px;margin:0}
+#homeMascot{width:152px;height:114px;image-rendering:pixelated;margin-top:4px;background:#2f4a6d;border:3px solid #382535;border-radius:12px;box-shadow:0 4px #c69d72}
+.homeTitle{font:400 58px/.88 Jersey,Nunito,sans-serif;color:#ffe66d;margin:8px 0 0;letter-spacing:1.5px;-webkit-text-stroke:5px #2e1b14;paint-order:stroke fill;text-shadow:0 4px #5b3120}
+.homeSub{margin:0 0 10px;font:800 14px/1.2 Nunito,sans-serif;color:#6e4334}
+.homeActions{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+.homePlayBtn{font-size:19px!important;min-height:48px!important;width:100%}
+.homeHelpBtn{min-height:40px!important;width:100%}
+.homeVer{font:800 11px/1 Nunito,sans-serif;color:#9b765b;margin-top:4px}
+@media(orientation:landscape) and (max-height:420px){
+ .homeCard{width:min(460px,92vw);padding:14px 20px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;text-align:left}
+ #homeMascot{width:128px;height:96px;grid-row:1/5;margin:0}
+ .homeTitle{font-size:46px;margin:2px 0 0}
+ .homeSub{margin:0 0 6px}
+ .homeActions{grid-template-columns:1.2fr 1fr}
+ .homeVer{grid-column:2;text-align:right;margin:0}
+}
 .langMini{
  margin-left:auto;padding:3px 9px;border:2px solid var(--edge);border-radius:999px;
  background:#fff5db;color:#5a372a;font:900 11px/1 Nunito,sans-serif;cursor:pointer;
@@ -690,16 +719,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 <script>
-// Loading screen Happy Pixel. Pasang tepat setelah <body>: <script src="loading.js"><\/script>
+// Loading screen Happy Pixel Public (EN default, ID supported). Keeps the bouncing pixel house mascot!
 (() => {
+  let lang = 'en';
+  try {
+    const saved = localStorage.getItem('happy-pixel-public.lang');
+    lang = (saved === 'id' || saved === 'en') ? saved : 'en';
+  } catch {}
   const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#2f4a6d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:bold 18px monospace;color:#fdf0d5;transition:opacity .5s;text-align:center';
+  box.id = 'hpLoading';
+  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#2f4a6d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:bold 18px monospace;color:#fdf0d5;transition:opacity .45s;text-align:center';
   box.innerHTML = '<canvas width="64" height="48" style="width:min(320px,70vw);image-rendering:pixelated"></canvas><div style="font-size:28px">Happy Pixel</div><div></div>';
   document.body.appendChild(box);
 
   const c = box.querySelector('canvas').getContext('2d');
   const text = box.lastChild;
-  const tips = ['Menyiram bunga…', 'Membangunkan warga…', 'Mengantar surat cinta…', 'Menyalakan lampu kota…'];
+  const tips = lang === 'id'
+    ? ['Menyiram bunga…', 'Membangunkan warga…', 'Menyiapkan toko roti…', 'Menyalakan lampu kota…']
+    : ['Watering the flowers…', 'Waking up the citizens…', 'Warming up the bakery…', 'Turning on city lights…'];
   const rect = (color, x, y, w, h) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
   const heart = (x, y) => {
     rect('#ff7b93', x, y, 2, 2); rect('#ff7b93', x + 3, y, 2, 2);
@@ -714,9 +751,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const hop = Math.round(Math.abs(Math.sin(t / 220)) * 6);
     const y = 18 - hop;
     c.clearRect(0, 0, 64, 48);
-    rect('#24395a', 22 + hop / 2, 43, 20 - hop, 2);            // bayangan
-    for (let i = 0; i < 8; i++) rect('#c8534f', 30 - i * 2, y + i, 4 + i * 4, 1); // atap
-    rect('#fdf0d5', 19, y + 8, 26, 17);                        // badan rumah
+    rect('#24395a', 22 + hop / 2, 43, 20 - hop, 2);
+    for (let i = 0; i < 8; i++) rect('#c8534f', 30 - i * 2, y + i, 4 + i * 4, 1);
+    rect('#fdf0d5', 19, y + 8, 26, 17);
     const blink = t % 1800 < 120;
     rect('#4a2c2a', 25, y + 13, 3, blink ? 1 : 3);
     rect('#4a2c2a', 36, y + 13, 3, blink ? 1 : 3);
@@ -726,9 +763,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     heart(52, 34 - (t / 60 + 15) % 30);
     text.textContent = tips[Math.floor(t / 900) % tips.length];
 
-    if (loaded && t > 2500) {
+    if (loaded && t > 1800) {
       box.style.opacity = 0;
-      setTimeout(() => box.remove(), 500);
+      setTimeout(() => box.remove(), 450);
     } else requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
@@ -761,6 +798,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  </div>
  <div id="float" hidden></div>
  <div id="toast" aria-live="polite" hidden></div>
+</div>
+<div id="homeScreen" hidden aria-label="Happy Pixel home screen">
+ <div class="homeCard">
+  <button type="button" id="homeLang" class="langMini homeLangBtn" data-do="lang">EN · ID?</button>
+  <canvas id="homeMascot" width="64" height="48" aria-hidden="true"></canvas>
+  <h1 class="homeTitle">HAPPY PIXEL</h1>
+  <p id="homeSub" class="homeSub">Your Cozy City Builder</p>
+  <div class="homeActions">
+   <button type="button" id="homePlay" class="btn primary homePlayBtn" data-do="homePlay">Play</button>
+   <button type="button" id="homeHelp" class="btn homeHelpBtn" data-do="homeHelp">How to play</button>
+  </div>
+  <small id="homeVer" class="homeVer">v1</small>
+ </div>
 </div>
 <div id="shade" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <input type="file" id="import" accept=".json" hidden>
@@ -1293,6 +1343,7 @@ function toggleLang(){
  setLang(lang==='en'?'id':'en');
  if(typeof sfx==='function')sfx('tap');
  if(typeof panel!=='undefined'){
+  if(typeof homeOpen!=='undefined'&&homeOpen&&typeof renderHomeScreen==='function')renderHomeScreen();
   if(panel==='gear'&&typeof settings==='function')settings();
   else if(panel==='president'&&typeof openGuide==='function')openGuide();
   else if(panel==='manage'&&typeof manage==='function')manage();
@@ -4838,6 +4889,8 @@ function handle(action){
    }
    toast('Perubahan diurungkan');break
   }
+  case 'homePlay':startFromHome();break;
+  case 'homeHelp':sfx('tap');show(tr('How to play','Cara main'),'quest','<p>'+tr('Click/tap to place roads & buildings, drag to pan, pinch/scroll to zoom. Build homes, utilities, shops, and landmarks to keep your citizens happy!','Ketuk/klik untuk membangun jalan & bangunan, geser untuk menjelajah peta, cubit/scroll untuk zoom. Bangun rumah, listrik, air, toko, dan landmark agar warga bahagia!')+'</p>'+actions(btn('close',tr('Got it','Mengerti'),'primary')));break;
   case 'lang':toggleLang();break;
   case 'settings':sfx('tap');settings();break;
   case 'personal':sfx('tap');personal();break;
@@ -5071,7 +5124,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   const done=()=>{
    if(splash)splash.style.pointerEvents='none';
    if(!$('toast').hidden){clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('toast').hidden=true,2600)}
-   if(typeof checkLiveEvents==='function')checkLiveEvents(true);
+   if(!homeOpen&&typeof checkLiveEvents==='function')checkLiveEvents(true);
   };
   const mo=new MutationObserver(()=>{if(!splash.isConnected||splash.style.opacity==='0'){mo.disconnect();done()}});
   mo.observe(splash,{attributes:true,attributeFilter:['style']});
@@ -5088,9 +5141,10 @@ document.addEventListener('DOMContentLoaded',async()=>{
  document.body.inert=false;
  if(state.tutorial==='active'&&!storageBlocked&&state.named&&!guideGoal()){state.tutorial='done';updateGuideBadge();save()}
  if(migrated)show('Progres lama ditemukan','manage','<p>Kota dari hari '+state.day+' sudah dimuat. Salinan aslinya tetap tersedia di Pengaturan.</p>'+actions(btn('close','Lanjutkan','primary')));
+ else if(typeof openHomeScreen==='function')openHomeScreen();
  else if(state.offlineReward&&!storageBlocked)openOfflineReward();
  else resumeGuide();
- if(!splash&&typeof checkLiveEvents==='function')checkLiveEvents(true);
+ if(!splash&&!homeOpen&&typeof checkLiveEvents==='function')checkLiveEvents(true);
  if(gift.broken)toast('Link hadiah tidak lengkap. Minta link utuh dari pengirim.');
 });
 
@@ -5390,6 +5444,80 @@ function drawGuideTarget(){
  poly([[x-6,top-3],[x+6,top-3],[x,top+3]],'#fff17e','#7c432b');
 }
 
+
+</script>
+<script>
+'use strict';
+// Cozy Home Screen with the signature bouncing pixel house mascot (floats over the live animated city).
+let homeOpen=false,homeRaf=0,homeStart=0;
+
+function renderHomeScreen(){
+ const el=$('homeScreen');
+ if(!el)return;
+ const hasSave=!!(state?.named||Object.keys(state?.cells||{}).length>0);
+ const playLabel=hasSave?tr('Continue','Lanjutkan'):tr('Play','Main');
+ const citySub=hasSave&&state?.name&&state.name!==GAME_TITLE?
+  esc(state.name)+' · '+tr('Day ','Hari ')+state.day:
+  tr('Your Cozy City Builder','Kota Cozy Impianmu');
+ const cv=el.querySelector('#homeMascot');
+ if($('homeSub'))$('homeSub').textContent=citySub;
+ if($('homePlay'))$('homePlay').textContent=playLabel;
+ if($('homeHelp'))$('homeHelp').textContent=tr('How to play','Cara main');
+ if($('homeLang'))$('homeLang').textContent=isEN()?'EN · ID?':'ID · EN?';
+ if($('homeVer'))$('homeVer').textContent=typeof APP_VERSION==='string'?APP_VERSION:'v1';
+ if(!cv)return;
+ if(!homeRaf){
+  homeStart=performance.now();
+  const c=cv.getContext('2d');
+  const rect=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+  const heart=(x,y)=>{
+   rect('#ff7b93',x,y,2,2);rect('#ff7b93',x+3,y,2,2);
+   rect('#ff7b93',x,y+1,5,2);rect('#ff7b93',x+1,y+3,3,1);rect('#ff7b93',x+2,y+4,1,1);
+  };
+  const loop=now=>{
+   if(!homeOpen){homeRaf=0;return}
+   const t=now-homeStart;
+   const hop=Math.round(Math.abs(Math.sin(t/260))*5);
+   const y=18-hop;
+   c.clearRect(0,0,64,48);
+   rect('rgba(36,57,90,.42)',22+hop/2,43,20-hop,2);
+   for(let i=0;i<8;i++)rect('#c8534f',30-i*2,y+i,4+i*4,1);
+   rect('#fdf0d5',19,y+8,26,17);
+   const blink=t%2200<120;
+   rect('#4a2c2a',25,y+13,3,blink?1:3);
+   rect('#4a2c2a',36,y+13,3,blink?1:3);
+   rect('#ff9fae',22,y+17,3,2);rect('#ff9fae',39,y+17,3,2);
+   rect('#4a2c2a',29,y+18,1,1);rect('#4a2c2a',30,y+19,4,1);rect('#4a2c2a',34,y+18,1,1);
+   heart(7,33-(t/68)%28);
+   heart(52,33-(t/68+14)%28);
+   homeRaf=requestAnimationFrame(loop);
+  };
+  homeRaf=requestAnimationFrame(loop);
+ }
+}
+function openHomeScreen(){
+ const el=$('homeScreen');
+ if(!el)return;
+ homeOpen=true;
+ el.hidden=false;
+ el.classList.remove('leaving');
+ $('hud').classList.add('onHome');
+ renderHomeScreen();
+}
+function startFromHome(){
+ const el=$('homeScreen');
+ if(!homeOpen)return;
+ homeOpen=false;
+ if(typeof sfx==='function')sfx('open');
+ if(el){
+  el.classList.add('leaving');
+  setTimeout(()=>{el.hidden=true;el.classList.remove('leaving')},240);
+ }
+ $('hud').classList.remove('onHome');
+ if(state.offlineReward&&!storageBlocked)openOfflineReward();
+ else if(state.tutorial==='active')resumeGuide();
+ else if(typeof checkLiveEvents==='function')checkLiveEvents(true);
+}
 
 </script>
 <script>

@@ -72,6 +72,7 @@ function toggleLang(){
  setLang(lang==='en'?'id':'en');
  if(typeof sfx==='function')sfx('tap');
  if(typeof panel!=='undefined'){
+  if(typeof homeOpen!=='undefined'&&homeOpen&&typeof renderHomeScreen==='function')renderHomeScreen();
   if(panel==='gear'&&typeof settings==='function')settings();
   else if(panel==='president'&&typeof openGuide==='function')openGuide();
   else if(panel==='manage'&&typeof manage==='function')manage();

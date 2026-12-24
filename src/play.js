@@ -268,6 +268,8 @@ function handle(action){
    }
    toast('Perubahan diurungkan');break
   }
+  case 'homePlay':startFromHome();break;
+  case 'homeHelp':sfx('tap');show(tr('How to play','Cara main'),'quest','<p>'+tr('Click/tap to place roads & buildings, drag to pan, pinch/scroll to zoom. Build homes, utilities, shops, and landmarks to keep your citizens happy!','Ketuk/klik untuk membangun jalan & bangunan, geser untuk menjelajah peta, cubit/scroll untuk zoom. Bangun rumah, listrik, air, toko, dan landmark agar warga bahagia!')+'</p>'+actions(btn('close',tr('Got it','Mengerti'),'primary')));break;
   case 'lang':toggleLang();break;
   case 'settings':sfx('tap');settings();break;
   case 'personal':sfx('tap');personal();break;
@@ -501,7 +503,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   const done=()=>{
    if(splash)splash.style.pointerEvents='none';
    if(!$('toast').hidden){clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('toast').hidden=true,2600)}
-   if(typeof checkLiveEvents==='function')checkLiveEvents(true);
+   if(!homeOpen&&typeof checkLiveEvents==='function')checkLiveEvents(true);
   };
   const mo=new MutationObserver(()=>{if(!splash.isConnected||splash.style.opacity==='0'){mo.disconnect();done()}});
   mo.observe(splash,{attributes:true,attributeFilter:['style']});
@@ -518,9 +520,10 @@ document.addEventListener('DOMContentLoaded',async()=>{
  document.body.inert=false;
  if(state.tutorial==='active'&&!storageBlocked&&state.named&&!guideGoal()){state.tutorial='done';updateGuideBadge();save()}
  if(migrated)show('Progres lama ditemukan','manage','<p>Kota dari hari '+state.day+' sudah dimuat. Salinan aslinya tetap tersedia di Pengaturan.</p>'+actions(btn('close','Lanjutkan','primary')));
+ else if(typeof openHomeScreen==='function')openHomeScreen();
  else if(state.offlineReward&&!storageBlocked)openOfflineReward();
  else resumeGuide();
- if(!splash&&typeof checkLiveEvents==='function')checkLiveEvents(true);
+ if(!splash&&!homeOpen&&typeof checkLiveEvents==='function')checkLiveEvents(true);
  if(gift.broken)toast('Link hadiah tidak lengkap. Minta link utuh dari pengirim.');
 });
 

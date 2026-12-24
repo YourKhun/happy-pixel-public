@@ -30,6 +30,35 @@
 .presidentText h2{font:38px/.98 Jersey;margin:10px 0 7px}
 .presidentText p{font-weight:700;font-size:16px;margin:0;line-height:1.48}
 .presidentText b{font-weight:1000}
+#hud.onHome{opacity:0;pointer-events:none;transition:opacity .22s}
+#homeScreen{
+ position:fixed;inset:0;z-index:45;display:grid;place-items:center;
+ background:radial-gradient(circle at 50% 42%,rgba(47,74,109,.55),rgba(24,38,62,.82));
+ backdrop-filter:blur(3px);padding:16px;transition:opacity .24s
+}
+#homeScreen.leaving{opacity:0;pointer-events:none}
+.homeCard{
+ position:relative;width:min(380px,92vw);padding:26px 26px 18px;
+ text-align:center;border-radius:18px;background:#fff5dc;border:4px solid #382535;
+ box-shadow:0 8px 0 #2e1b14,0 18px 40px rgba(15,24,42,.45);
+ display:flex;flex-direction:column;align-items:center;gap:6px
+}
+.homeLangBtn{position:absolute;top:12px;right:12px;margin:0}
+#homeMascot{width:152px;height:114px;image-rendering:pixelated;margin-top:4px;background:#2f4a6d;border:3px solid #382535;border-radius:12px;box-shadow:0 4px #c69d72}
+.homeTitle{font:400 58px/.88 Jersey,Nunito,sans-serif;color:#ffe66d;margin:8px 0 0;letter-spacing:1.5px;-webkit-text-stroke:5px #2e1b14;paint-order:stroke fill;text-shadow:0 4px #5b3120}
+.homeSub{margin:0 0 10px;font:800 14px/1.2 Nunito,sans-serif;color:#6e4334}
+.homeActions{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+.homePlayBtn{font-size:19px!important;min-height:48px!important;width:100%}
+.homeHelpBtn{min-height:40px!important;width:100%}
+.homeVer{font:800 11px/1 Nunito,sans-serif;color:#9b765b;margin-top:4px}
+@media(orientation:landscape) and (max-height:420px){
+ .homeCard{width:min(460px,92vw);padding:14px 20px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;text-align:left}
+ #homeMascot{width:128px;height:96px;grid-row:1/5;margin:0}
+ .homeTitle{font-size:46px;margin:2px 0 0}
+ .homeSub{margin:0 0 6px}
+ .homeActions{grid-template-columns:1.2fr 1fr}
+ .homeVer{grid-column:2;text-align:right;margin:0}
+}
 .langMini{
  margin-left:auto;padding:3px 9px;border:2px solid var(--edge);border-radius:999px;
  background:#fff5db;color:#5a372a;font:900 11px/1 Nunito,sans-serif;cursor:pointer;

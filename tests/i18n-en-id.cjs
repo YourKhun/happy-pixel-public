@@ -21,6 +21,14 @@ async function run(){
   await p.goto(pathToFileURL('index.html').href);
   await waitReady(p);
 
+  // Home screen appears first in English with bouncing mascot!
+  await p.waitForSelector('#homeScreen:not([hidden])',{timeout:4000});
+  assert.equal(await p.locator('#homePlay').textContent(),'Play');
+  await p.waitForTimeout(180);
+  await p.screenshot({path:'work/public-homescreen.png'});
+  await tap('homePlay');
+  await p.waitForTimeout(280);
+
   // 1. Default language must be English!
   const initInfo=await p.evaluate(()=>({
    lang,htmlLang:document.documentElement.lang,
@@ -76,6 +84,9 @@ async function run(){
   await p.reload();
   await waitReady(p);
   assert.equal(await p.evaluate(()=>lang),'id');
+  assert.equal(await p.locator('#homePlay').textContent(),'Lanjutkan');
+  await tap('homePlay');
+  await p.waitForTimeout(260);
 
   // Switch back to EN & verify default letter
   await tap('settings');
