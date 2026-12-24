@@ -1,0 +1,137 @@
+/* Keep the map interactive while the proposed work remains uncommitted. */
+#view{ -webkit-touch-callout:none; -webkit-user-select:none }
+#hud.reviewing :is(#quick,#mapControl,#landscape,#dockArea){display:none}
+#shade.review{
+ background:transparent;pointer-events:none;place-items:end center;
+ padding:8px 10px max(env(safe-area-inset-bottom),12px);
+}
+#shade.review #dialog{
+ pointer-events:auto;width:max-content;max-width:100%;padding:12px 16px 16px;
+ display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 24px;
+}
+.reviewInfo,.reviewPrice{display:flex;align-items:center;gap:10px}
+.reviewInfo h2{font:28px/1 Jersey}
+.reviewPrice{gap:4px;margin-top:3px;font-size:14px}
+.reviewPrice span{border-left:2px solid #e3be89;margin-left:5px;padding-left:9px;color:#7b523d}
+.review .actions{flex-wrap:nowrap;margin:0}
+.review .btn{height:46px;min-width:91px;font-size:15px}
+.keepsakeCheck{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;color:#8e2c32;background:#ffe4e1;border:2px solid #dc8f8c;border-radius:8px;padding:6px 10px;cursor:pointer}
+.keepsakeCheck input{width:18px;height:18px;margin:0;flex:none}
+.review .warning{grid-column:1/-1;font-size:13px;color:#ac3434;text-align:center}
+.review .btn:focus:not(:focus-visible){outline:none}
+@media(max-width:555px){
+ #shade.review #dialog{grid-template-columns:1fr;gap:9px;min-width:min(340px,95vw)}
+ .review .btn{flex:1}
+ .reviewInfo h2{font-size:26px}
+}
+#landscape{display:none}
+.expandIcon{position:relative;width:19px;height:15px;border:3px solid var(--ink);border-radius:2px}
+.expandIcon:before,.expandIcon:after{position:absolute;content:'';background:var(--paper)}
+.expandIcon:before{inset:2px -4px}
+.expandIcon:after{inset:-4px 2px}
+.full .expandIcon{transform:scale(.76)}
+@media(any-pointer:coarse),(max-width:610px){
+ #landscape{display:flex;right:var(--pad);top:80px;gap:7px;padding:0 10px 4px;height:43px;font-size:12px}
+ .actions button,.btn{min-height:42px}
+ .heading button{width:39px;height:39px}
+ .body{overscroll-behavior:contain}
+}
+@media(max-width:375px){
+ #landscape{width:46px;top:71px}
+ #orientationLabel{display:none}
+}
+@media(min-width:611px) and (orientation:portrait){
+ #landscape{top:104px}
+}
+@media(orientation:landscape) and (min-height:601px){
+ #landscape{top:calc(76px + var(--pad));width:54px;height:51px}
+ #orientationLabel{display:none}
+}
+@media(orientation:landscape) and (max-height:600px){
+ :root{--pad:9px}
+ #hud{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ #profile{transform:scale(.66);transform-origin:top left}
+ #stats{top:var(--pad);left:50%;transform:translateX(-50%);gap:5px}
+ #stats .stat{height:46px;padding:0 10px 4px 7px;gap:4px;font-size:23px}
+ #stats .stat img{width:25px;height:25px}
+ #clockBox{transform:none;gap:6px}
+ #clock{height:50px;padding:5px 6px 9px 8px;gap:3px}
+ #clock button{width:39px;height:38px}
+ #clock button:after{height:23px;top:7px}
+ #day{min-width:42px;font-size:12px}
+ #day strong{font-size:20px}
+ #weather{display:none}
+ #settings{height:50px;width:48px}
+ #settings img{height:30px;width:30px}
+ #quick{transform:translateY(-50%);gap:7px;top:51%}
+ #quick button{height:54px;width:58px;font-size:11.5px}
+ #quick img{width:29px;height:29px;margin:0}
+ .badge{width:20px;height:20px;line-height:15px;border-width:2px;font-size:19px}
+ #mapControl{transform:none;bottom:var(--pad);gap:7px}
+ #mapControl button{width:46px;height:44px;font-size:28px}
+ #mapControl button img{width:28px;height:28px}
+ #landscape{top:68px;right:var(--pad);width:46px;height:44px}
+ #orientationLabel{display:none}
+ #dock{width:auto;height:73px;padding:6px 8px 10px;gap:2px}
+ #dock button{width:clamp(54px,9vw,80px);min-width:0;font-size:12px}
+ #dock img{width:35px;height:35px}
+ #build{max-width:calc(100vw - 152px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:9px 12px 12px}
+ #build .choices{display:flex;gap:10px}
+ #build .choices .actions{display:flex;flex-wrap:wrap;max-width:177px;gap:5px}
+ #build .choices .actions button{flex:1;min-width:78px;width:auto;min-height:40px;padding:0 5px;font-size:12px}
+ #build .choices .actions button:only-child{min-width:94px}
+ #build .item{width:clamp(64px,10vw,85px);height:73px;font-size:12px}
+ #build .item>img:first-child{width:35px;height:35px}
+ #build .choices .items{gap:2px}
+ #build .cost{font-size:13px}
+ #tip{margin:5px auto 0;font-size:12.5px}
+ #toast{top:67px;padding:6px 12px;font-size:13px}
+ #dialog{max-height:calc(100dvh - 22px)}
+ #dialog .body{max-height:calc(100dvh - 110px)}
+ #shade{padding:8px}
+ #shade:not(.review) #dialog{padding-block:10px 13px}
+ .heading{padding-bottom:7px}
+ .heading h2{font-size:29px}
+ #shade.review #dialog{padding:10px 14px 14px}
+}
+@media(orientation:landscape) and (max-height:600px) and (max-width:720px){
+ #profile{transform:scale(.58)}
+ #stats{gap:2px}
+ #stats .stat{padding:0 7px 4px 5px;font-size:21px;gap:2px}
+ #stats .stat img{width:21px;height:21px}
+ #clockBox{gap:4px}
+ #clock{padding-inline:6px}
+ #clock button{width:34px}
+ #settings{width:43px}
+ #build .choices .actions{max-width:94px}
+ #build .choices .actions button{min-height:34px}
+ #build .item{width:clamp(56px,10.5vw,72px);font-size:11px}
+ #build .item>img:first-child{width:31px;height:31px}
+}
+@media(orientation:landscape) and (max-height:600px) and (max-width:620px){
+ #profile{transform:scale(.54)}
+ #stats .stat{font-size:19px}
+ #stats .stat img{width:19px;height:19px}
+ #clock button{width:31px}
+ #day{min-width:35px}
+ #clockBox{gap:2px}
+ #build .choices{gap:5px}
+ #build .item{width:55px;font-size:10px}
+ #build{max-width:94vw;min-width:0}
+ #hud.construct #quick,#hud.construct #mapControl{display:none}
+ #dock button{width:clamp(48px,8.6vw,54px);font-size:10.5px}
+ #dock img{width:30px;height:30px}
+}
+@media(orientation:landscape) and (max-height:306px){
+ #landscape{top:63px}
+ #mapControl{gap:4px}
+ #mapControl button{height:39px}
+ #quick{top:57%;gap:4px}
+ #quick button{height:47px}
+ #quick img{width:23px;height:23px}
+ #hud.construct #quick,#hud.construct #mapControl,#hud.construct #landscape{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #dialog{animation:none}
+}
+

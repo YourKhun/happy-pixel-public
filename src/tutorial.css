@@ -1,0 +1,123 @@
+/* President's speech panel and the compact in-game task reminder. */
+#shade.presidentDialog{
+ background:rgba(35,37,54,.34);
+ padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+#shade.presidentDialog #dialog{
+ width:min(572px,100%);max-width:100%;max-height:calc(100dvh - 28px);
+ padding:24px 24px 22px;
+ overflow:auto;scrollbar-width:thin
+}
+.presidentContent{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:21px}
+.presidentImage{
+ padding:3px;border:3px solid var(--edge);border-radius:10px;
+ background:#ffda77;box-shadow:0 3px #ba734d;overflow:hidden
+}
+.presidentImage img{border-radius:4px}
+.presidentText{overflow-wrap:anywhere}
+.presidentTop,.progressDots,.presidentActions,.speaker{display:flex;align-items:center}
+.presidentTop{gap:9px;font-weight:1000}
+.speaker{color:#934130;gap:8px;font-size:15px}
+.speaker:before{
+ content:"";width:18px;height:12px;flex:none;border:2px solid #803e36;
+ background:linear-gradient(#ee4547 50%,#fffdf0 50%);border-radius:2px
+}
+.presidentTop small{color:#784d3c;font-size:13px;white-space:nowrap}
+.progressDots{margin-left:auto;gap:4px}
+.progressDots i{width:14px;height:10px;border-radius:3px;background:#e6cfac;box-shadow:inset 0 2px #c2986f}
+.progressDots i.passed{background:#7cca74;box-shadow:inset 0 -2px #358661}
+.progressDots i.current{background:#ff7781;box-shadow:inset 0 -2px #c44754}
+.presidentText h2{font:38px/.98 Jersey;margin:10px 0 7px}
+.presidentText p{font-weight:700;font-size:16px;margin:0;line-height:1.48}
+.presidentText b{font-weight:1000}
+.avatarPick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;margin-bottom:8px}
+.avatarOpt{
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ padding:6px 10px;border:3px solid var(--edge);border-radius:10px;
+ background:#fff5db;color:#5a372a;font-weight:900;font-size:14px;
+ cursor:pointer;box-shadow:0 3px #c69d72;transition:transform .08s,background .12s
+}
+.avatarOpt img{border:2px solid var(--edge);border-radius:6px;background:#84d9da}
+.avatarOpt.active{background:#c8f4b2;border-color:#2b6e49;box-shadow:0 3px #4b9c67;transform:translateY(-1px)}
+.avatarOpt:active{transform:translateY(1px)}
+.introForm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.introForm label{display:grid;gap:3px;font-size:13px;font-weight:900;color:#6e4334}
+.introForm input{font-size:14px;padding:6px 9px}
+#introErr{grid-column:1/-1;min-height:0;font-size:12px}
+@media(max-width:540px){.introForm{grid-template-columns:1fr}}
+.presidentActions{
+ border-top:2px dashed #e5be8e;margin-top:19px;padding-top:14px;
+ justify-content:flex-end;gap:10px
+}
+.presidentActions button{font-size:15px;min-height:46px;padding:5px 17px;line-height:1.15}
+#presidentGuide,#eventBtn{
+ left:50%;transform:translateX(-50%);top:calc(var(--pad) + 72px);
+ height:52px;width:max-content;padding:5px 11px 9px;gap:9px;white-space:nowrap;
+ font-size:15px
+}
+#eventBtn{--bg:#ffe6ec}
+#eventBtn .evDot{background:#f34955;color:#fff;border:2px solid var(--ink);border-radius:50%;width:21px;height:21px;font:20px/17px Jersey;display:grid;place-items:center}
+#presidentGuide img{border:2px solid var(--ink);border-radius:5px}
+#presidentGuide b{border:2px solid var(--ink);background:#ffca56;border-radius:50%;width:21px;height:21px;font:21px/17px Jersey}
+#hud.reviewing :is(#presidentGuide,#eventBtn),body:has(.presidentDialog) :is(#presidentGuide,#eventBtn){display:none}
+#hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #toast{top:calc(var(--pad) + 136px)}
+@media(max-width:923px) and (min-height:601px){
+ #presidentGuide,#eventBtn{top:153px}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #toast{top:213px}
+}
+@media(max-width:610px){
+ #presidentGuide,#eventBtn{top:132px;height:47px;font-size:14px;gap:7px}
+ #presidentGuide img,#eventBtn img{width:29px;height:29px}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #toast{top:188px}
+}
+@media(max-width:540px){
+ #shade.presidentDialog #dialog{width:min(386px,100%);padding:20px}
+ .presidentContent{display:block}
+ .presidentImage{margin:0 auto 16px;width:max-content}
+ .presidentImage img{height:98px;width:98px}
+ .presidentText h2{font-size:34px}
+ .presidentTop{gap:6px}
+ .speaker{font-size:14px;gap:6px}
+ .progressDots{gap:3px}.progressDots i{width:10px}
+ .presidentActions{margin-top:15px;padding-top:12px;gap:5px}
+ .presidentActions button{font-size:14px;padding-inline:10px}
+}
+@media(max-width:365px){
+ .presidentImage img{height:76px;width:76px}
+ .presidentTop{gap:4px}
+ .progressDots i{width:7px;height:8px}
+ .presidentActions button{font-size:13px}
+ .presidentActions img{width:23px;height:23px}
+ .presidentText p{font-size:15px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #shade.presidentDialog #dialog{width:min(542px,100%);padding:17px 20px}
+ .presidentImage img{width:96px;height:96px}
+ .presidentContent{gap:16px}
+ .presidentText h2{font-size:33px;margin:7px 0 5px}
+ .presidentText p{line-height:1.38;font-size:15px}
+ .presidentActions{margin-top:13px;padding-top:10px}
+ .presidentActions button{min-height:43px}
+ #presidentGuide,#eventBtn{height:43px;top:62px;font-size:13px;gap:6px;padding:4px 9px 8px}
+ #presidentGuide img,#eventBtn img{width:26px;height:26px}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #toast{top:64px}
+ #hud:has(#toast:not([hidden])) :is(#presidentGuide,#eventBtn){visibility:hidden}
+}
+@media(orientation:landscape) and (max-height:420px){
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #build #tip{display:none}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #build .choices .actions{max-width:173px}
+ #hud:has(:is(#presidentGuide,#eventBtn):not([hidden])) #build .choices .actions button{min-width:72px;min-height:36px}
+}
+@media(orientation:landscape) and (max-height:340px){
+ #shade.presidentDialog #dialog{padding:13px 16px 15px}
+ .presidentContent{gap:10px}
+ .presidentImage img{width:80px;height:80px}
+ .presidentText p{font-size:14px}
+ .presidentActions{margin-top:9px;padding-top:8px}
+ .introForm{margin-top:6px;gap:6px}
+ .introForm input{padding:4px 8px;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:340px) and (max-width:620px){
+ #presidentGuide,#eventBtn{top:60px;left:76px;transform:none}
+}
+

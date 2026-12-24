@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Happy Pixel · Public",
+  "short_name": "Happy Pixel",
+  "description": "Game simulasi kota pixel-art cozy. Pilih karakter wali kota, bangun jalan, hunian, dan wujudkan kota impianmu!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#2f4a6d",
+  "theme_color": "#2f4a6d",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

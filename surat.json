@@ -1,0 +1,22 @@
+[
+  {
+    "id": "surat-1",
+    "judul": "Selamat Datang!",
+    "tanggal": "Hari pertama",
+    "isi": "Halo, Wali Kota!\n\nSelamat datang di Happy Pixel. Mulai dari lahan kosong di tepi sungai, rancang jalan, bangun hunian, atur pajak, dan wujudkan kota cozy impianmu.\n\nProgresmu tersimpan otomatis di browser ini. Selamat bermain!"
+  },
+  {
+    "id": "surat-natal-2026",
+    "mulai": "2026-12-25",
+    "judul": "Selamat Natal 2026",
+    "tanggal": "25 Desember 2026",
+    "isi": "Selamat Natal untukmu yang merayakan!\n\nJangan lupa klaim hadiah +500 koin dan Pohon Natal 2026 berplakat tahun sebagai kenangan permanen di kotamu."
+  },
+  {
+    "id": "surat-tahun-baru-2027",
+    "mulai": "2027-01-01",
+    "judul": "Selamat Tahun Baru 2027",
+    "tanggal": "1 Januari 2027",
+    "isi": "Selamat Tahun Baru 2027!\n\nSemoga tahun baru ini membawa kebahagiaan, kesehatan, dan banyak hal baik. Nikmati pertunjukan kembang api di langit kotamu dan klaim hadiah +500 koin!"
+  }
+]
