@@ -144,13 +144,14 @@ function render(pilot=false){
    const r=utilityRange(t,l,city.level);
    if(!r)return;
    const cx=ox+(w-1)/2,cy=oy+(w-1)/2;
-   const isFlow=t==='power'||t==='water'||t==='hall';
+   const isFlow=supplyType(t);
+   const onlineSource=city.linked(ox,oy,w)||(t==='hall'&&city.v1);
    const flowStep=Math.floor(time*6);
    for(const c of tiles){
     if(!inside(c.x,c.y))continue;
     const dist=Math.hypot(c.x-cx,c.y-cy);
-    if(dist>r+.25)continue;
-    const edge=dist>r-.72;
+    if(isFlow?(!onlineSource||!city.net.has(key(c.x,c.y))&&!city.linked(c.x,c.y)):dist>r+.25)continue;
+    const edge=isFlow?!isRoad(c.t):dist>r-.72;
     const [tx,ty]=project(c.x,c.y);
     const dm=[[tx,ty-23],[tx+46,ty],[tx,ty+23],[tx-46,ty]];
     poly(dm,meta.color+(edge?'44':'20'),edge?meta.edge+'bb':meta.color+'30');
@@ -280,9 +281,10 @@ function render(pilot=false){
   if(t==='power')wind(cx,cy-42,time*1.1+i);
   if(!empty)hits.push(ob.cell);
   const roofY=cy+pic.start-pic.ay;
-  if(building&&!(t==='hall'&&city.v1)&&!city.linked(i,j,bw))bubbles.push({x:cx,y:roofY-10,type:'warn',id:key(i,j)});
+  if(building&&!(t==='hall'&&city.v1)&&(!city.linked(i,j,bw)||city.inactive.has(key(i,j))))bubbles.push({x:cx,y:roofY-10,type:'warn',id:key(i,j)});
   else if(!pilot&&!mode&&!pending&&building&&state.cells[key(i,j)]===building&&tapRates[t]&&building.bank>=1){
-   bubbles.push({x:cx,y:roofY-15+Math.round(Math.sin(time*2.6+i+j)*2),type:'collect',id:key(i,j),bank:building.bank});
+   const dy=pic.start-pic.ay-15+Math.round(Math.sin(time*2.6+i+j)*2);
+   bubbles.push({x:cx,y:cy+dy,dy,offset:(bw-1)/2,owner:building,type:'collect',id:key(i,j),bank:building.bank});
   }else if(!pilot&&!mode&&!pending&&building&&i===0&&j===0&&t==='hall'&&city.v1&&!state.read){
    bubbles.push({x:cx,y:roofY-17+Math.round(Math.sin(time*2+i)*2),type:'heart',id:key(i,j)});
   }

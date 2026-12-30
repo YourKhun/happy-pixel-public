@@ -1,4 +1,4 @@
-# Happy Pixel · Public (`v1`)
+# Happy Pixel · Public (`v1.1.0`)
 
 > Game simulasi kota pixel-art *cozy* untuk dimainkan di HP (Android & iPhone) maupun desktop. Pilih karakter **Wali Kota (Cewe / Cowo)**, bangun jalan & kota impianmu, bisa dimainkan offline, dan tersimpan otomatis di browser!
 
@@ -7,6 +7,10 @@
 ---
 
 ## Pratinjau
+
+![Kota Cempaka dengan tombol Ambil Semua dan bangunan Gelombang 1](pratinjau/v11-city.png)
+
+Ambil Semua memanen koin di seluruh kota. Pengaturan menampilkan riwayat simpan terakhir, ekspor dan impor. Pembaruan bisa ditunda sampai kamu siap. Ada 11 bangunan baru dan 24 pilihan Gelombang 1, termasuk warung, TK, pemadam kebakaran, dan perpustakaan.
 
 | Pilih Karakter Wali Kota (Cewe / Cowo) | Ubah Profil Kapan Saja |
 | :---: | :---: |
@@ -46,6 +50,6 @@
 
 ## Catatan Pengembang
 
-- Build ulang setelah mengubah `src/`: jalankan `node build.cjs` (tetap di versi `v1`).
+- Build ulang setelah mengubah `src/`: jalankan `node build.cjs`.
 - Build paket **itch.io** (HTML5 Web ZIP & Windows `.exe` ZIP): jalankan `node build-itch.cjs` → hasil di `dist-itch/`.
 - Pengujian otomatis: `tests/public-edition.cjs` & `tests/utility-range.cjs`.

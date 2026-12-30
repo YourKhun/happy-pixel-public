@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const source=fs.readFileSync('src/model.js','utf8');
+const source=fs.readFileSync('src/buildings.js','utf8')+'\n'+fs.readFileSync('src/model.js','utf8');
 const {fresh,calculate,advance,reason,objective,setCell,price,key,missions}=vm.runInNewContext(source+';({fresh,calculate,advance,reason,objective,setCell,price,key,missions})');
 // New games must never inherit the pre-built city of older saves.
 const empty=fresh();

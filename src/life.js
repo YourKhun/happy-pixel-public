@@ -125,13 +125,12 @@ function drawFireworks(dt){
   g.restore();
  }
 }
-function spawnCoinFx(x,y,amount,bank=1){
+function spawnCoinFx(x,y,amount,bank=1,n=Math.min(6,2+bank)){
  const el=$('stat0')?.parentElement||$('stat0');
  const r=el?el.getBoundingClientRect():{left:innerWidth*.4,top:24,width:40,height:30};
  const tx=(r.left+20)*screen.width/innerWidth,ty=(r.top+r.height/2)*screen.height/innerHeight;
- const n=Math.min(6,2+bank);
  for(let i=0;i<n;i++){
-  if(coinFx.length>=48)coinFx.shift();
+  if(coinFx.length>=30)coinFx.shift();
   const a=-Math.PI*.85+Math.random()*Math.PI*.7,spd=24+Math.random()*26;
   coinFx.push({x,y,sx:x+Math.cos(a)*spd,sy:y+Math.sin(a)*spd-10,tx,ty,t:0,d:.72+Math.random()*.18});
  }

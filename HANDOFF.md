@@ -1,5 +1,13 @@
 # Handoff — Happy Pixel Public
 
+## Public v1.1.0 · 30 Desember 2026
+
+- Status: **kandidat lokal teruji & ter-commit secara lokal; belum di-push ke GitHub, belum diunggah ke itch.io, belum dipublikasikan** (menunggu persetujuan Rafi).
+- Fitur utama v1.1.0 (lihat rincian lengkap di [PROGRESS.md](PROGRESS.md)): katalog 106 entri (`src/buildings.js`: 24 bangunan aktif Gelombang 1 + 82 terkunci Gelombang 2–5), 11 sprite baru (`src/neighborhood.js`) + lot `cafe` 2×2 (footprint lama tetap utuh), tutorial pompa air & warung, tombol panen `Collect all / Ambil Semua` (`src/harvest.js`), jaringan listrik & air mengikuti jalan tersambung, format save **v3** dengan checksum + salinan `previous` + backward read **v1/v2** (`src/storage.js`), notifikasi pembaruan & catatan rilis (`src/updates.js`, `version.json`), serta lokalisasi EN/ID terverifikasi.
+- Paket HTML5 itch.io terbaru: **`dist-itch/happy-pixel-public-v1.1.0-web.zip`** (`172.722` byte; SHA-256 `7e7421987a673e6a855aa70c27b236ce8a9c311a943c37d61e04ef2359eb975e`; 9 berkas termasuk `index.html` & `version.json` di root). **Jangan** mengunggah `happy-pixel-public-web.zip` atau `happy-pixel-public-web-savefix.zip` — keduanya build v1.0.0 lama.
+- Uji lokal lulus di Brave desktop + Playwright profil sementara (`tests/release.cjs`, `tests/save-reopen.cjs`, `tests/i18n-en-id.cjs`, `tests/en-full-audit.cjs`, `tests/utility-range.cjs`, `tests/stage6-move-and-coins.cjs`, serta verifikasi migrasi v1/v2 → v3 & smoke test ZIP).
+- Batasan yang masih terbuka: **perangkat HP fisik (Android Chrome / iPhone Safari) belum diuji**, **iframe itch.io nyata & GitHub Pages live belum diuji** untuk v1.1.0, dan **paket Windows v1.1.0 belum dibangun/diuji**. Instruksi lama di bawah yang menyebut `savefix` merekam kondisi v1.0.0 sebagai referensi historis.
+
 ## Batas proyek
 
 Kerjakan hanya `D:\Game AI\Happy Pixel Public`, repo `YourKhun/happy-pixel-public`, branch `main`. **Jangan tertukar** dengan folder induk `D:\Game AI`, edisi original v6.6, maupun Coffin. [PROGRESS.md](PROGRESS.md) memisahkan apa yang sudah tayang, berubah lokal, dan belum diuji.
@@ -11,16 +19,16 @@ Titik masuk pemain: [halaman itch.io](https://yourkhun.itch.io/happy-pixel) (gam
 | Lokasi | Peran / yang harus dijaga |
 | --- | --- |
 | `src/template.html`, `src/style.css`, `src/phone.css`, `src/tutorial.css` | Kerangka dan layout desktop/HP; urutan script biasa di template berpengaruh pada global game. |
-| `src/model.js`, `src/game.js`, `src/play.js`, `src/home.js` | Model dan katalog, HUD/pengaturan, input/loop game, serta layar utama Start/Continue. Jangan membuka kota kosong dan menyimpannya otomatis saat read gagal. |
-| `src/storage.js` | Baca, validasi, migrasi, salinan pemulihan, status simpan, autosave. DB `HappyPixelPublic`, schema `1`, store `saves`, slot `original`, save format `2`. Pertahankan backward read v1, key `happy-pixel-public.pending.original` dan `happy-pixel-public.legacy.original`. Jangan rename/reset untuk “memperbaiki” data. |
-| `src/pwa.js`, `src/sw.js` | Offline earnings, surat, PWA/cache dan pembaruan. Jangan beralih versi dengan memaksa reload saat save gagal/tertunda. Cache aset bukan database progres. |
+| `src/buildings.js`, `src/model.js`, `src/game.js`, `src/harvest.js`, `src/play.js`, `src/home.js` | Katalog 106 entri (24 aktif + 82 terkunci), model/jaringan utilitas, panen `Collect all`, HUD/pengaturan, input/loop game, serta layar utama Start/Continue. Jangan membuka kota kosong dan menyimpannya otomatis saat read gagal. |
+| `src/storage.js` | Baca, validasi, checksum FNV-1a, migrasi v1/v2 → v3, salinan pemulihan & `previous`, status simpan, autosave. DB `HappyPixelPublic`, schema `1`, store `saves`, slot `original`, save format `3`. Pertahankan backward read v1 & v2, key `happy-pixel-public.pending.original` (+ `.previous`) dan `happy-pixel-public.legacy.original`. Jangan rename/reset untuk “memperbaiki” data. |
+| `src/pwa.js`, `src/updates.js`, `src/sw.js`, `version.json` | Offline earnings, surat, pemeriksaan versi berkala + banner reload aman + modal release notes EN/ID, serta PWA/cache. Jangan beralih versi dengan memaksa reload saat save gagal/tertunda. Cache aset bukan database progres. |
 | `surat.json` | Daftar entri JSON publik, dipaketkan oleh build dan dapat dimuat ulang oleh game. Skema yang ada mencakup `id`, `judul`, `judulId`, `tanggal`, `tanggalId`, `isi`, `isiId`. Jaga ID, validasi, dan pemetaan EN/ID. **Jangan salin teks surat asli, surat personal, token atau kunci apa pun ke handoff/chat.** |
 | `loading.js` di root | Bootstrap layar pemuatan publik, preferensi bahasa, animasi maskot pixel, progres dan interaksi. Dimuat oleh template lalu disisipkan saat build; elemen `hpLoading` dipakai saat startup. Jangan mengganti dengan aset/versi personal. |
 | `src/i18n.js`, `src/tutorial.js`, `src/season.js` | Lokalisasi, tutorial, event dan hadiah. Pertahankan kesetaraan EN/ID, aturan klaim dan tahun suvenir. |
-| `src/world.js`, `src/pixel.js`, `src/architecture.js`, `src/life.js`, `src/props.js`, `src/touch.js`, `src/audio.js` | Rendering kota, objek, kehidupan, kontrol sentuh dan audio yang sudah ada. Tidak ada perubahan konten dalam patch save. |
+| `src/world.js`, `src/pixel.js`, `src/architecture.js`, `src/neighborhood.js`, `src/life.js`, `src/props.js`, `src/touch.js`, `src/audio.js` | Rendering kota, 11 bangunan baru Gelombang 1 + lot 2×2, objek, kehidupan, kontrol sentuh dan audio. |
 | `assets/`, `icons/` | Aset publik/font dengan lisensi dan ikon PWA. |
 | `build.cjs`; `index.html`, `Happy Pixel.html`, `sw.js` di root | Sumber build dan keluaran statisnya. Edit sumber di `src/` atau `loading.js`, lalu build; jangan edit keluaran saja. |
-| `tests/`, `tests/save-reopen.cjs` | Uji fitur dan regresi simpan. Tes baru bekerja hanya dengan server loopback dan profil sementara khusus; jangan pakai direktori profil pemain. |
+| `tests/`, `tests/release.cjs`, `tests/save-reopen.cjs` | Uji rilis v1.1.0, fitur, EN/ID, dan regresi simpan. Tes bekerja hanya dengan server loopback dan profil sementara khusus; jangan pakai direktori profil pemain. |
 | `dist-itch/` | ZIP/staging lokal (diabaikan Git). Kandidat savefix berbeda nama dari ZIP tayang. `build-itch.cjs` membersihkan folder ini sebelum membangun paket web dan Windows: amankan kandidat/arsip yang hendak dipertahankan dahulu. |
 | `itch-kit/`, `pratinjau/`, `work/` | Materi toko, pratinjau, dan QA. Jangan ikut men-stage perubahan trailer/thumbnail yang bukan ruang lingkup. |
 
@@ -45,6 +53,7 @@ Buka `http://127.0.0.1:4173/` di profil uji dan pertahankan port/host yang sama 
 ```powershell
 $env:NODE_PATH = Join-Path $HOME '.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules'
 $env:BROWSER_BIN = 'C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe'
+node tests/release.cjs
 node tests/save-reopen.cjs
 ```
 
@@ -54,7 +63,7 @@ Cek nama kota, jalan, saldo, Continue, profil uji dibuka ulang, timestamp uji be
 
 1. Bangun dan uji seperti di atas. Pastikan perubahan sumber dan keluaran HTML sesuai, staged diff bersih dari aset privat/pekerjaan lain. Arsipkan kandidat sebelumnya di luar `dist-itch/` sebelum menjalankan packager. Jangan ganti nama DB/slot demi rilis.
 2. **GitHub Pages:** sumber deployment diverifikasi read-only melalui Pages API: `branch main, path /`, tipe *legacy*. Setelah Rafi menyetujui publikasi ke Pages, dorong **commit yang sudah ditinjau** ke `origin/main`. Tunggu status deployment selesai; cek alamat Pages, build yang dimuat, dan uji Continue di profil uji. Jangan push sebagai bagian dari handoff ini.
-3. **itch.io HTML5:** untuk kandidat yang sudah disiapkan, gunakan **`dist-itch/happy-pixel-public-web-savefix.zip`**, bukan ZIP web lama. Jika harus membangun ulang seluruh paket, pakai `node build-itch.cjs` di Windows setelah menyimpan arsip penting; periksa zip yang baru. Dalam dashboard edit **Happy Pixel**, gunakan jenis `HTML`, unggah ZIP web dengan `index.html` di root; pilih **This file will be played in the browser**, pertahankan opsi mobile/fullscreen sesuai `itch-kit/ITCH_DASHBOARD.md`. Jangan hapus file tayang lama sebelum peralihan aman atau merilis tanpa izin. Verifikasi versi unggahan dan lakukan playtest dari halaman itch yang benar. Mengunggah ke itch adalah langkah **terpisah** dari push ke GitHub.
+3. **itch.io HTML5:** untuk kandidat **v1.1.0** yang sudah disiapkan, gunakan **`dist-itch/happy-pixel-public-v1.1.0-web.zip`** (bukan `happy-pixel-public-web.zip` maupun `happy-pixel-public-web-savefix.zip`). Jika harus membangun ulang seluruh paket, pakai `node build-itch.cjs` di Windows setelah menyimpan arsip penting; periksa zip yang baru. Dalam dashboard edit **Happy Pixel**, gunakan jenis `HTML`, unggah ZIP web dengan `index.html` & `version.json` di root; pilih **This file will be played in the browser**, pertahankan opsi mobile/fullscreen sesuai `itch-kit/ITCH_DASHBOARD.md`. Jangan hapus file tayang lama sebelum peralihan aman atau merilis tanpa izin. Verifikasi versi unggahan dan lakukan playtest dari halaman itch yang benar. Mengunggah ke itch adalah langkah **terpisah** dari push ke GitHub.
 4. **Windows:** bukan bagian dari upload patch web. Jika diminta kelak, packager membuat `dist-itch/happy-pixel-public-windows.zip` (Windows EXE + `www/`); uji quit/reopen dua kali di profil **khusus uji**, termasuk perubahan port launcher. Baru tawarkan unggahan Windows jika pass dan disetujui.
 5. **Sebelum mengklaim selesai ke pemain:** gunakan akses uji terbatas bila tersedia; uji iPhone/Chrome HP dan Brave laptop pada konteks itch nyata. Buat kota uji, catat nama/saldo, pastikan tersimpan, tutup browser penuh, buka kembali di browser/tautan yang sama tanpa clear data; bedakan Continue dari Import JSON. Jangan klaim live pass dari hasil localhost.
 

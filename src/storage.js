@@ -12,7 +12,7 @@ function validate(s){
  const validStrList=(a,max)=>a===undefined||(Array.isArray(a)&&a.length<=max&&a.every(v=>typeof v==='string'&&v.length<=80));
  const validPeak=p=>p===undefined||(record(p)&&Object.values(p).every(n=>ok(n,1e9)));
  const validTreeClaims=p=>p===undefined||(record(p)&&Object.entries(p).every(([yr,v])=>/^\d{4}$/.test(yr)&&+yr>=2020&&+yr<=2100&&typeof v==='boolean'));
- if(!record(s)||![1,SAVE_VERSION].includes(s.version)||!record(s.cells)||!record(s.built)||!record(s.collected)||
+ if(!record(s)||![1,2,SAVE_VERSION].includes(s.version)||!record(s.cells)||!record(s.built)||!record(s.collected)||
     !['name','mayor','note'].every(n=>typeof s[n]==='string'&&s[n].length<=800)||
     !['xp','day','money','pop','upgrades','grants','minute','quest','tax'].every(n=>ok(s[n],1e12))||
     !['bus','festival','read'].every(n=>typeof s[n]==='boolean')||
@@ -82,14 +82,14 @@ function openSaves(){
   req.onerror=()=>reject(req.error);
   req.onsuccess=()=>{
    const connection=req.result;
-   connection.onversionchange=()=>{connection.close();storageBlocked=true;saveError()};
+   connection.onversionchange=()=>{connection.close();canWriteIDB=false;db=null;saveError()};
    resolve(connection)
   };
  })
 }
-function readSlot(){
+function readSlot(which=slot){
  return new Promise((resolve,reject)=>{
-  const req=db.transaction(STORE,'readonly').objectStore(STORE).get(slot);
+  const req=db.transaction(STORE,'readonly').objectStore(STORE).get(which);
   req.onsuccess=()=>resolve(req.result);
   req.onerror=()=>reject(req.error)
  })
@@ -110,43 +110,118 @@ function storageHelp(){
  const note=storageBlocked?tr('A previous save could not be read. No new city has been written. Retry in the same browser and page.','Simpanan lama tidak terbaca. Kota baru tidak ditulis. Coba lagi di browser dan halaman yang sama.'):tr('This embedded game saves in this browser, not your itch account. Private or restricted windows may not keep your city.','Game tersemat ini menyimpan di browser, bukan akun itch. Jendela privat atau terbatas mungkin tidak menyimpan kotamu.');
  return '<p>'+note+'</p>'+(embeddedGame()?'<p><a href="https://yourkhun.github.io/happy-pixel-public/" target="_blank" rel="noopener noreferrer">'+tr('Open standalone version','Buka versi mandiri')+'</a>. '+tr('Separate storage: export your city before switching.','Penyimpanan terpisah: unduh progres sebelum berpindah.')+'</p>':'');
 }
-function refreshStatus(){if($('saveStatus'))$('saveStatus').textContent=saveStatus()}
+const previousSlot=slot+'.previous',previousKey=recoveryKey+'.previous';
+let lastAttempt=0,recoveredSave=false,attemptNumber=0,damagedPrimary=null;
+function checksumOf(data){
+ // FNV-1a over the serialized snapshot, for accidental corruption.
+ let hash=2166136261;
+ for(let i=0;i<data.length;i++)hash=Math.imul(hash^data.charCodeAt(i),16777619);
+ return (hash>>>0).toString(16).padStart(8,'0');
+}
+function encodeCity(city){
+ const data=validate(city);
+ data.claimed={ids:data.claimed,christmasTree:data.christmasTree};
+ delete data.christmasTree;
+ const checksum=checksumOf(JSON.stringify(data));
+ return JSON.stringify({...data,checksum});
+}
+function decodeCity(raw){
+ if(raw?.version!==SAVE_VERSION)return validate(raw);
+ const {checksum,...data}=raw;
+ if(checksum!==checksumOf(JSON.stringify(data)))throw Error('Checksum');
+ return validate({...data,claimed:data.claimed.ids,christmasTree:data.claimed.christmasTree});
+}
+function refreshStatus(){
+ if($('saveStatus'))$('saveStatus').textContent=saveStatus();
+ if($('saveLog'))$('saveLog').textContent=saveLog();
+ const button=$('saveIndicator');
+ if(!button)return;
+ const failed=storageBlocked||!storageOK;
+ button.hidden=!failed&&!lastSaved&&!savePending;
+ button.disabled=!failed;
+ button.classList.toggle('failed',failed);
+ button.textContent=failed?tr('Save failed ↻','Gagal menyimpan ↻'):savePending?tr('Saving…','Menyimpan…'):tr('✓ Saved','✓ Tersimpan');
+ button.title=failed?tr('Retry save','Coba lagi'):saveStatus();
+}
+function saveLog(){
+ const time=lastAttempt?new Date(lastAttempt).toLocaleTimeString([], {hour12:false}):'—';
+ return tr('Last attempt · ','Terakhir · ')+time+(recoveredSave?tr(' · Backup restored',' · Cadangan dipulihkan'):'');
+}
 function saveError(){
- if(storageOK)toast(typeof tr==='function'?tr('Auto-save interrupted. Export your save in Settings.','Simpan otomatis terganggu. Unduh progres di Pengaturan.'):'Auto-save interrupted.');
- storageOK=false;refreshStatus()
+ if(storageOK)toast(tr('Save failed. Tap to retry.','Gagal menyimpan. Ketuk untuk mencoba lagi.'));
+ storageOK=false;refreshStatus();
 }
 function localValue(key){
  try{return localStorage.getItem(key)}catch{return null}
 }
-function save(){
- // Opening a new map is not a save. Never record the empty map shown on a read failure.
- if(!loaded||storageBlocked||!hasCity(state))return;
- const now=typeof trustedNow==='function'?trustedNow():Date.now();
- const stamp=Math.max(now,state.maxTime||0,state.lastPlayedAt||0);
+function mirrorSnapshot(snapshot){
+ if(!canWriteMirror)return false;
+ try{
+  const current=localStorage.getItem(recoveryKey);
+  if(current){
+   decodeCity(JSON.parse(current));
+   try{localStorage.setItem(previousKey,current)}catch{}
+  }
+  localStorage.setItem(recoveryKey,snapshot);
+  return localStorage.getItem(recoveryKey)===snapshot;
+ }catch{return false}
+}
+function commitSnapshot(snapshot){
+ return new Promise(resolve=>{
+  if(!db||!canWriteIDB){resolve(false);return}
+  let tx;
+  try{
+   tx=db.transaction(STORE,'readwrite');
+   const store=tx.objectStore(STORE);
+   tx.onabort=()=>resolve(false);
+   tx.oncomplete=()=>{damagedPrimary=null;resolve(true)};
+   const prior=store.get(slot);
+   prior.onsuccess=()=>{
+    try{
+     if(prior.result!==undefined){
+      if(damagedPrimary&&JSON.stringify(prior.result)===damagedPrimary){
+       // Retain the unreadable bytes before restoring a verified backup.
+       store.add(prior.result,slot+'.damaged.'+Date.now());
+      }else{
+       decodeCity(prior.result);
+       store.put(prior.result,previousSlot);
+      }
+     }
+     store.put(JSON.parse(snapshot),slot);
+     const check=store.get(slot);
+     check.onsuccess=()=>{
+      if(JSON.stringify(check.result)!==snapshot)tx.abort();
+     };
+    }catch{tx.abort()}
+   };
+  }catch{if(tx)tx.abort();resolve(false)}
+ });
+}
+async function save(){
+ if(!loaded||storageBlocked)return false;
+ if(!hasCity(state))return true;
+ lastAttempt=Date.now();
+ const attempt=++attemptNumber;
+ const now=typeof trustedNow==='function'?trustedNow():lastAttempt;
+ const stamp=Math.max(now,state.maxTime||0,(state.lastPlayedAt||0)+1,lastSaved+1);
  state.maxTime=stamp;state.lastPlayedAt=stamp;
  let snapshot;
- try{validate(state);snapshot=JSON.stringify(state)}catch{saveError();return}
- let mirrored=false;
- if(canWriteMirror)try{
-  localStorage.setItem(recoveryKey,snapshot);
-  mirrored=localStorage.getItem(recoveryKey)===snapshot;
- }catch{}
- // The last-known-good mirror must survive even a successful IndexedDB commit.
- if(!db||!canWriteIDB){
-  if(mirrored){storageOK=true;savedInMirror=true;lastSaved=stamp;refreshStatus()}else saveError();
-  return
- }
+ try{snapshot=encodeCity(state)}catch{saveError();return false}
+ const mirrored=mirrorSnapshot(snapshot);
  savePending++;refreshStatus();
- const failed=()=>{
-  savePending--;
-  if(mirrored){storageOK=true;savedInMirror=true;lastSaved=stamp;refreshStatus()}else saveError()
- };
- try{
-  const tx=db.transaction(STORE,'readwrite');
-  tx.onabort=failed;
-  tx.oncomplete=()=>{savePending--;lastSaved=stamp;storageOK=true;savedInMirror=false;refreshStatus()};
-  tx.objectStore(STORE).put(state,slot);
- }catch{failed()}
+ const primary=await commitSnapshot(snapshot);
+ savePending--;
+ const ok=primary||mirrored;
+ if(attempt===attemptNumber){
+  if(ok){lastSaved=stamp;storageOK=true;savedInMirror=!primary}
+  else saveError();
+ }
+ refreshStatus();
+ return ok;
+}
+function retrySave(){
+ if(storageBlocked){location.reload();return}
+ save();
 }
 async function loadState(){
  if(typeof initAudioPrefs==='function')initAudioPrefs();else sound=localValue('happy-pixel-public.sound')!=='off';
@@ -154,38 +229,47 @@ async function loadState(){
  const candidates=[];
  function consider(raw,json,source){
   if(raw===undefined||(json&&raw===null))return null;
-  const city=validate(json?JSON.parse(raw):raw);
-  candidates.push({city,source});return city
+  const city=decodeCity(json?JSON.parse(raw):raw);
+  candidates.push({city,source});return city;
  }
  try{legacyCity=consider(localStorage.getItem(legacyKey),true,'legacy')}catch{issue=true}
  try{consider(localStorage.getItem(recoveryKey),true,'mirror');canWriteMirror=true}catch{issue=true}
  try{
   db=await openSaves();
-  consider(await readSlot(),false,'primary');
-  canWriteIDB=true;
+  const raw=await readSlot();
+  try{
+   consider(raw,false,'primary');
+   canWriteIDB=true;
+  }catch{
+   issue=true;
+   if(raw?.version===SAVE_VERSION)damagedPrimary=JSON.stringify(raw);
+  }
  }catch{issue=true}
- // An older real city beats an unnamed blank autosave. Otherwise prefer the newest
- // valid mirror/primary, with primary winning ties. Keep legacy strictly as a fallback.
+ if(!candidates.some(c=>c.source!=='legacy'&&hasCity(c.city))){
+  try{consider(localStorage.getItem(previousKey),true,'previous')}catch{issue=true}
+  if(db)try{consider(await readSlot(previousSlot),false,'previous')}catch{issue=true}
+ }
  const live=candidates.filter(c=>c.source!=='legacy');
  const pool=live.some(c=>hasCity(c.city))?live:candidates;
  const best=pool.sort((a,b)=>Number(hasCity(b.city))-Number(hasCity(a.city))||
   (b.city.lastPlayedAt||0)-(a.city.lastPlayedAt||0)||
   Number(b.source==='primary')-Number(a.source==='primary'))[0];
  const usable=best&&hasCity(best.city);
+ if(usable&&damagedPrimary)canWriteIDB=true;
  if(issue&&!usable){
-  // Inaccessible/unknown-version slots are NOT proven empty. Preserve all bytes
-  // and require a fresh read instead of opening a writable new game.
   storageBlocked=true;storageOK=false;
   toast(tr('Could not read saved city. Auto-save paused.','Simpanan kota tidak terbaca. Simpan otomatis dijeda.'));
  }
  state=best?best.city:fresh(custom());
+ recoveredSave=!!usable&&['previous','mirror'].includes(best.source);
+ if(recoveredSave)toast(tr('City restored from backup','Kota dipulihkan dari cadangan'));
  if(typeof probeServerTime==='function')await probeServerTime(1200);
  city=calculate(state);loaded=true;
  if(usable&&state.lastPlayedAt&&typeof applyOfflineEarnings==='function')applyOfflineEarnings(state.lastPlayedAt);
- if(usable&&!storageBlocked)save();
- return !!best&&best.source==='legacy'
+ if(usable&&!storageBlocked)await save();
+ refreshStatus();
+ return !!best&&best.source==='legacy';
 }
-
 function installAutosave(){
  let hiddenAt=0;
  setInterval(()=>{if(!document.hidden)save()},30000);

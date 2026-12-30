@@ -309,14 +309,7 @@ function initPWA(){
  }
  if(!('serviceWorker' in navigator))return;
  if(!(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))return;
- const hadController=!!navigator.serviceWorker.controller;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(!hadController||reloadingForUpdate)return;
-  reloadingForUpdate=true;
-  // Keep the running city and in-flight saves. Updated assets are ready on next launch.
-  save();
-  toast(tr('Update ready for your next launch.','Pembaruan siap saat game dibuka lagi.'));
- });
+ navigator.serviceWorker.addEventListener('controllerchange',checkVersion);
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   swReg=reg;
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});

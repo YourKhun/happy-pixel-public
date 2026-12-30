@@ -149,7 +149,10 @@ function objectTile(t,l,x,y,w=1,tier=1,year=2026){
  switch(t){
   case 'home':house(l,x,y);if(rand(5))tree(26,-1,pick([0,1,2,3]),7);break;
   case 'hall':if(w>=2)hall2x2(tier);else hall(l);break;
-  case 'shop':case 'cafe':storeBuilding(t,l);break;
+  case 'shop':storeBuilding(t,l);break;
+  case 'cafe':if(w===1)storeBuilding(t,l);else shopLot(t,l);break;
+  case 'family':case 'stall':case 'mart':case 'market':case 'pump':case 'solar':
+  case 'police':case 'bus_stop':case 'fire':case 'library':case 'kinder':neighborhood(t,l,x,y);break;
   case 'office':case 'clinic':case 'school':case 'flat':if(w>=2)block2x2(t,l);else block(t,l);break;
   case 'bundaran_hi':bundaranHI();break;
   case 'park':case 'love':case 'fountain':case 'xmas_tree':plaza(t,year);break;

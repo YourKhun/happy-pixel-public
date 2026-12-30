@@ -55,9 +55,9 @@ screen.addEventListener('pointerdown',e=>{
  if(!mode&&!panel&&e.button===0){
   const cpos=canvasPoint(pos);
   if(findCollectBubble(...cpos,20)){
-   gesture={kind:'collect',streak:0,collected:0};
+   gesture={kind:'collect',streak:0};
    const got=collectBubbleAt(...cpos,20,0);
-   if(got){gesture.streak=1;gesture.collected+=got}
+   if(got)gesture.streak=1
    return
   }
  }
@@ -84,7 +84,7 @@ function movePointer(pos){
  if(m.kind==='pinch'){pinchDirty=true;return}
  if(m.kind==='collect'){
   const got=collectBubbleAt(...canvasPoint(pos),24,m.streak);
-  if(got){m.streak++;m.collected+=got}
+  if(got)m.streak++
   return
  }
  if(m.kind==='pendingDrag'&&pending){
@@ -148,7 +148,6 @@ function endPointer(e){
  const last=gesture;
  gesture=null;
  if(last?.kind==='collect'){
-  if(last.collected>0)changed();
   return
  }
  if(last?.kind==='pendingDrag'){

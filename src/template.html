@@ -25,6 +25,7 @@
   <span class="level"><b id="lvl"></b><span class="bar"><i id="xp"></i></span><span id="xpHeart"></span></span></span>
  </button>
  <div id="stats"></div>
+  <button id="saveIndicator" data-do="retrySave" aria-live="polite" hidden></button>
  <div id="clockBox">
   <div id="clock" class="panel"><div id="weather"></div><span id="day"></span>
   <button data-do="pause" id="pause" title="Pause or resume (Space)"></button>
@@ -71,16 +72,25 @@
  </div>
  <small id="homeVer" class="homeVer">v1 · WEB &amp; WINDOWS</small>
 </div>
+<aside class="panel" id="updateBanner" role="status" hidden>
+ <strong id="updateText"></strong>
+ <button class="btn primary" id="updateNow"></button><button class="btn" id="updateLater"></button>
+</aside>
+<dialog class="panel" id="releaseNotes" aria-labelledby="releaseTitle">
+ <h2 id="releaseTitle"></h2><ul id="releaseList"></ul><button class="btn primary wide" id="releaseDone"></button>
+</dialog>
 <div id="shade" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
 <input type="file" id="import" accept=".json" hidden>
 <script id="gift" type="application/json">{}</script>
 <script id="letters" type="application/json">[]</script>
+<script src="src/buildings.js"></script>
 <script src="src/model.js"></script>
 <script src="src/i18n.js"></script>
 <script src="src/season.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/pixel.js"></script>
 <script src="src/architecture.js"></script>
+<script src="src/neighborhood.js"></script>
 <script src="src/props.js"></script>
 <script src="src/world.js"></script>
 <script src="src/life.js"></script>
@@ -88,6 +98,8 @@
 <script src="src/game.js"></script>
 <script src="src/pwa.js"></script>
 <script src="src/storage.js"></script>
+<script src="src/updates.js"></script>
+<script src="src/harvest.js"></script>
 <script src="src/play.js"></script>
 <script src="src/tutorial.js"></script>
 <script src="src/home.js"></script>

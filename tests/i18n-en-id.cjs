@@ -77,6 +77,7 @@ async function run(){
 
   // Welcome letter switches cleanly between ID and EN
   await tap('mail');
+  await p.evaluate(()=>openMail('surat-1'));
   assert.match(await p.locator('.letter').textContent(),/Selamat datang di Happy Pixel/);
   await tap('close');
 
@@ -93,6 +94,7 @@ async function run(){
   await tap('lang');
   await tap('close');
   await tap('mail');
+  await p.evaluate(()=>openMail('surat-1'));
   assert.match(await p.locator('.letter').textContent(),/Welcome to Happy Pixel/);
   await tap('close');
 

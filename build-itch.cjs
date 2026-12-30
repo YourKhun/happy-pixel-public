@@ -18,7 +18,7 @@ fs.mkdirSync(winWww, { recursive: true });
 // Ensure latest web build exists
 execFileSync(process.execPath, ['build.cjs'], { stdio: 'inherit' });
 
-const webFiles = ['index.html', 'manifest.webmanifest', 'surat.json', 'sw.js'];
+const webFiles = ['index.html', 'version.json', 'manifest.webmanifest', 'surat.json', 'sw.js'];
 for (const f of webFiles) {
   fs.copyFileSync(path.join(root, f), path.join(webStage, f));
   fs.copyFileSync(path.join(root, f), path.join(winWww, f));

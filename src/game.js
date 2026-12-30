@@ -37,7 +37,11 @@ function toast(str){
  $('toast').textContent=str;$('toast').hidden=false;clearTimeout(noticeTimer);
  if(!loadingOpen())noticeTimer=setTimeout(()=>$('toast').hidden=true,2600)
 }
-function changed(){city=calculate(state);hud();save()}
+function changed(){
+ city=calculate(state);
+ bubbles=bubbles.filter(p=>p.type!=='collect'||p.owner===state.cells[p.id]&&readyToCollect(p.owner));
+ hud();save();
+}
 function initHUD(){
  const favicon=document.createElement('link');
  favicon.rel='icon';favicon.href=icon('heart');document.head.appendChild(favicon);
@@ -45,6 +49,7 @@ function initHUD(){
  $('xpHeart').innerHTML=art('heart',24);
  $('settings').innerHTML=art('gear',37);$('center').innerHTML=art('center',32);
  $('stats').innerHTML=['coins','people','happy'].map((t,i)=>'<button class="panel stat" title="'+[tr('Finances','Keuangan'),tr('Population','Penduduk'),tr('Happiness','Kepuasan warga')][i]+'" data-do="'+(i===2?'happiness':'manage')+'">'+(i===2?'<span id="happyIcon">'+art(happyFace())+'</span>':art(t))+'<span id="stat'+i+'"></span></button>').join('');
+ $('stats').firstElementChild.insertAdjacentHTML('afterend','<button class="panel" id="collectAll" data-do="collectAll" disabled><span>'+tr('Collect all','Ambil Semua')+'</span><b id="readyCount" hidden></b></button>');
  $('quick').innerHTML=[['quest',tr('Quests','Misi')],['mail',tr('Mail','Surat')],['manage',tr('Manage','Kelola')]].map(([id,name])=>'<button class="panel" data-do="'+id+'">'+art(id)+name+'<span class="badge" id="dot'+id+'" hidden></span></button>').join('');
  $('dock').innerHTML=Object.entries(groups).map(([name,a],i)=>'<button data-do="group-'+name+'" data-group="'+name+'" title="'+tGroup(name)+' ('+(i+1)+')">'+art(['road','home','shop','clinic','park','move','clear'][i])+tGroup(name)+'</button>').join('');
  hud()
@@ -58,6 +63,7 @@ function hud(){
  if($('face')&&$('face').dataset.av!==av){$('face').dataset.av=av;$('face').innerHTML=art(av,58)}
  $('lvl').textContent='Lv. '+m.level;$('xp').style.width=s.xp%100+'%';
  $('profile').title=tr('Mayor ','Wali Kota ')+(s.mayor||tr('New','Baru'))+' · '+s.xp%100+'/100 XP · '+tr('Edit profile','Ubah profil');
+ refreshHarvest();
  $('stat0').textContent=fmt(s.money);$('stat1').textContent=fmt(s.pop);$('stat2').textContent=s.pop?m.happy+'%':'–';
  const face=happyFace(s,m);
  if($('happyIcon')&&$('happyIcon').dataset.face!==face){$('happyIcon').dataset.face=face;$('happyIcon').innerHTML=art(face)}
@@ -77,7 +83,7 @@ function hud(){
  $('dotmail').className=unread>1?'badge':'badge new';
  $('dotmail').textContent=unread>1?String(unread):'';
  $('dotmail').hidden=unread===0;
- $('dotmanage').hidden=!m.isolated&&m.use<=Math.min(m.power,m.water)&&m.netIncome>=0;$('dotmanage').textContent='!';
+ $('dotmanage').hidden=!m.inactive.size&&!m.isolated&&m.use<=Math.min(m.power,m.water)&&m.netIncome>=0;$('dotmanage').textContent='!';
  updateGuideBadge();
  if(typeof updateEventBadge==='function')updateEventBadge();
  if(typeof updateMoveUndoUI==='function')updateMoveUndoUI();
@@ -133,12 +139,12 @@ function choose(t){
  const list=visibleTools(arr);
  const card=n=>{
   const sz=newSize(n),teaser=lockedTeasers[n];
-  const hiLock=n==='bundaran_hi'&&city.level<3;
+  const levelLock=levelLocked(n,city.level);
   const hiOwned=n==='bundaran_hi'&&activeCount(state,'bundaran_hi')>=1;
   const loveLock=n==='love'&&state.quest<9;
-  const locked=!!(teaser||hiLock||loveLock);
+  const locked=!!(teaser||levelLock||loveLock);
   const sub=teaser?'<small>Lv. '+teaser.lvl+' · '+tr('Soon','Segera')+'</small>':
-   hiLock?'<small>Lv. 3</small>':
+   levelLock?'<small>Lv. '+buildingById[n].level+'</small>':
    hiOwned?'<small>'+tr('Placed','Terpasang')+'</small>':
    loveLock?'<small>'+tr('Quest 10','Misi 10')+'</small>':
    n==='hall'?'<small class="plus">'+tr('Free','Gratis')+'</small>':
@@ -182,8 +188,9 @@ function manage(){
  if(m.isolated)warnings.push(m.isolated+tr(' building(s) disconnected from roads.',' bangunan terputus dari jaringan utama. Sambungkan jalannya.'));
  if(m.use>m.power)warnings.push(tr('Add a Wind Turbine.','Tambahkan PLTB.'));
  if(m.use>m.water)warnings.push(tr('Build a Water Tower.','Bangun menara air.'));
- if(m.outOfPower>0)warnings.push(m.outOfPower+tr(' building(s) outside Wind Turbine range.',' bangunan di luar jangkauan listrik PLTB.'));
- if(m.outOfWater>0)warnings.push(m.outOfWater+tr(' building(s) outside Water Tower range.',' bangunan di luar jangkauan menara air.'));
+ if(m.inactive.size)warnings.push(tr('Residents need power cables and water pipes. Connect the road to both sources.','Warga mengeluhkan layanan terputus. Sambungkan jalan ke sumber listrik dan air.'));
+ if(m.outOfPower>0)warnings.push(m.outOfPower+tr(' building(s) without a power connection.',' bangunan tanpa sambungan kabel.'));
+ if(m.outOfWater>0)warnings.push(m.outOfWater+tr(' building(s) without a water connection.',' bangunan tanpa sambungan pipa.'));
  if(m.jobs<s.pop*.65)warnings.push(tr('Open shops to add jobs.','Buka bisnis untuk menambah pekerjaan.'));
  if(m.health<s.pop)warnings.push(tr('Clinics are getting full.','Klinik mulai penuh.'));
  if(m.edu<s.pop)warnings.push(tr('Add a School.','Tambahkan sekolah.'));
@@ -238,7 +245,7 @@ function inspect(b){
    '<small>'+tr('HALL TIER ','TINGKAT BALAI ')+tier+' / 4 · '+tr('SIZE ','UKURAN ')+w+'×'+w+'</small>'+
    '<p>'+tDesc('hall')+(nextLv?tr(' Next look unlocks automatically at <b>Level '+nextLv+'</b>.',' Tampilan berikutnya terbuka otomatis di <b>Level '+nextLv+'</b>.'):tr(' Peak Golden City Hall unlocked!',' Tampilan puncak Istana Balai Kota Emas sudah aktif!'))+'</p>'+
    row(tr('Built-in power & water','Listrik & air bawaan'),fmt(pwr)+' / '+fmt(pwr))+
-   row(tr('Utility range','Jangkauan utilitas'),utilityRange('hall',1,city.level)+tr(' tiles',' petak'))+
+   row(tr('Utility range','Jangkauan utilitas'),1+tr(' tile',' petak'))+
    row(tr('Civic staff','Staf pemerintahan'),fmt(jobs)+tr(' jobs',' lowongan'))+
    row(tr('Road access','Akses jalan'),ready?tr('Connected','Terhubung'):tr('Disconnected','Terputus'),ready?'plus':'minus')+
    actions(btn('manage',tr('Manage city','Kelola kota'),'primary'),btn('startMove',tr('Move','Pindah')),btn('close',tr('Close','Tutup'))));
@@ -265,22 +272,24 @@ function inspect(b){
  let ready=street?city.net.has(key(b.x,b.y)):city.linked(b.x,b.y,w);
  const sub=street?'':(unique?tr('UNIQUE LANDMARK','LANDMARK UNIK'):tr('LEVEL ','TINGKAT ')+b.l+' / 3')+(w>1?' · '+tr('SIZE ','UKURAN ')+w+'×'+w:'');
  const rng=utilityRangeMeta[b.t]?coverageStats(state,city,b):null;
- const needsUtil=['home','flat','shop','cafe','office','clinic','school'].includes(b.t);
+ const needsUtil=needsService(b.t);
  const bk=key(b.x,b.y);
  const pIn=needsUtil&&city.powerCovered?.has(bk),wIn=needsUtil&&city.waterCovered?.has(bk);
- const extraRows=(rng?row(tUtilLabel(b.t)+tr(' range',' · Jangkauan'),rng.range+tr(' tiles',' petak'),'plus')+(rng.total?row(tr('Buildings covered','Bangunan terjangkau'),rng.covered+' / '+rng.total,rng.covered===rng.total?'plus':''):''):'')+
-  (needsUtil&&(city.count.power||city.count.hall)?row(tr('Power flow','Aliran listrik'),pIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),pIn?'plus':'minus'):'')+
-  (needsUtil&&(city.count.water||city.count.hall)?row(tr('Water flow','Aliran air'),wIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),wIn?'plus':'minus'):'');
+ const networkRow=supplyType(b.t)?row(tr('Road network','Jaringan jalan'),tr('1 tile from cables and pipes','1 petak dari kabel dan pipa')):'';
+ const extraRows=networkRow+(rng?row(tUtilLabel(b.t)+tr(' range',' · Jangkauan'),rng.range+(rng.range===1?tr(' tile',' petak'):tr(' tiles',' petak')),'plus')+(rng.total?row(tr('Buildings covered','Bangunan terjangkau'),rng.covered+' / '+rng.total,rng.covered===rng.total?'plus':''):''):'')+
+  (needsUtil?row(tr('Power flow','Aliran listrik'),pIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),pIn?'plus':'minus'):'')+
+  (needsUtil?row(tr('Water flow','Aliran air'),wIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),wIn?'plus':'minus'):'');
  show(name,street?'road':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+extraRows+
  (b.t==='bundaran_hi'?row(tr('Landmark bonus','Bonus landmark'),tr('+8% business tax revenue','+8% bisnis (PPN &amp; PPh Badan)'),'plus'):'')+
  row(tr('Road access','Akses jalan'),ready?tr('Connected','Terhubung'):tr('Disconnected','Terputus'),ready?'plus':'minus')+
  (b.t==='love'?'<p>'+tr('A favorite spot for citizens to relax and take photos. ♡','Taman favorit warga untuk bersantai dan berfoto bersama. ♡')+'</p>':'')+
- actions(!street&&!unique&&b.l<3?btn('upgrade',tr('Upgrade ','Tingkatkan ')+coins(upgradeFee(b)),'primary'):'',canMoveBuilding(city,b)?btn('startMove',tr('Move','Pindah')):'',b.t!=='bridge'?btn('remove',tr('Remove','Bongkar'),'danger'):btn('close',tr('Close','Tutup'))))
+ actions(!street&&!unique&&b.l<buildingById[b.t].max?btn('upgrade',tr('Upgrade ','Tingkatkan ')+coins(upgradeFee(b)),'primary'):'',canMoveBuilding(city,b)?btn('startMove',tr('Move','Pindah')):'',b.t!=='bridge'?btn('remove',tr('Remove','Bongkar'),'danger'):btn('close',tr('Close','Tutup'))))
 }
 const upgradeFee=b=>Math.floor(types[b.t][1]*(b.l===1?.75:1.25));
 function settings(){
- const ver=typeof APP_VERSION==='string'?APP_VERSION:'v1';
+ const ver='v'+GAME_VERSION;
  show(tr('Settings','Pengaturan'),'gear','<small>Happy Pixel '+ver+' · '+tr('Day ','Hari ')+state.day+' · <span id="saveStatus">'+saveStatus()+'</span></small>'+
+  '<small id="saveLog">'+saveLog()+'</small>'+
  storageHelp()+
  (typeof installPrompt!=='undefined'&&installPrompt?btn('installPWA',tr('Install app','Pasang di layar utama'),'wide primary'):'')+
  (typeof isChristmas==='function'&&isChristmas()?btn('natal',art('gift',24)+tr('Christmas Event','Event Natal'),'wide primary'):'')+

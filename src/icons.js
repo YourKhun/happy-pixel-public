@@ -1,6 +1,15 @@
 'use strict';
 const icons={};
 function iconCanvas(id){
+ if(lockedTeasers[id]&&!['factory_s','monas','istana_presiden','pltn'].includes(id))id='lock';
+ if(['family','stall','mart','market','pump','solar','police','bus_stop','fire','library','kinder'].includes(id)){
+  const width=newSize(id);
+  const pic=spriteOf(...spriteBox(width),()=>neighborhood(id,1,0,0));
+  const size=width===2?158:84;
+  const icon=surface(size,size),context=icon.getContext('2d');
+  context.drawImage(pic.cv,size/2-pic.ax,Math.round((size-pic.start-pic.ay-22*width)/2));
+  return icon;
+ }
  if(id==='president')return presidentPortrait();
  const brown='#492f38',white='#fff6d9',shadow='#ae6243',red='#ff5b57',sky='#62cbed',gold='#ffcd34';
  function framed(x,y,w,h,c,e=brown){rect(x,y,w,h,e);rect(x+1,y+1,w-2,h-2,c)}

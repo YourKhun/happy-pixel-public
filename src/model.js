@@ -1,30 +1,4 @@
 'use strict';
-const types = {
- road: ['Jalan',50,'Hubungkan lahan dengan jaringan jalan utama.',{cost:1}],
- home: ['Rumah',350,'Rumah mungil dengan kebun untuk 18 warga.',{beds:18,use:2,cost:3}],
- flat: ['Apartemen',1200,'Hunian bertingkat untuk 70 warga.',{beds:70,use:8,cost:18}],
- shop: ['Toko roti',480,'Buka 15 lowongan dan jual roti hangat.',{jobs:15,use:2,tax:54}],
- cafe: ['Kafe',680,'Buka 22 lowongan dan tempat nongkrong cozy.',{jobs:22,use:3,tax:76}],
- office: ['Perkantoran',1500,'Beri pekerjaan untuk 65 warga.',{jobs:65,use:8,tax:144}],
- power: ['PLTB',920,'Kincir angin memberi 35 unit listrik.',{power:35,jobs:4,cost:16}],
- water: ['Menara air',850,'Sediakan 35 unit air bersih.',{water:35,jobs:4,cost:14}],
- clinic: ['Klinik',1100,'Layani kesehatan 250 warga.',{health:250,jobs:15,use:4,cost:22}],
- school: ['Sekolah',1250,'Pendidikan untuk kawasan berisi 250 warga.',{edu:250,jobs:20,use:4,cost:28}],
- park: ['Taman',250,'Teduhkan jalan dengan pohon sakura.',{green:70,cost:4}],
- fountain: ['Air mancur',450,'Ruang bermain dengan kolam bertingkat.',{green:110,use:1,cost:10}],
- love: ['Taman cinta',800,'Taman berbentuk hati untuk memperindah kota.',{green:170,cost:14}],
- xmas_tree: ['Pohon Natal',0,'Hadiah kenangan Natal tahunan (tidak bisa dibeli). Gratis dipindah, 0 biaya & 0 koin.',{green:140,cost:0}],
- bundaran_hi: ['Bundaran HI',4500,'Landmark ikonik 3×3. Bonus +8% pemasukan bisnis & +120 ruang hijau.',{green:120,cost:20}],
- hall: ['Kantor Wali Kota',0,'Pusat pemerintahan kota (gratis). Tampilannya naik mengikuti level kota.',{power:10,water:10,jobs:8}],
- factory_s: ['Pabrik',1800,'Industri berpenghasilan besar (segera hadir setelah Natal).',{}],
- pltn: ['PLTN',35000,'Pembangkit listrik kapasitas raksasa (terbuka Level 8, segera hadir).',{}],
- monas: ['Monas',75000,'Landmark nasional 3×3 (terbuka Level 8, segera hadir).',{}],
- istana_presiden: ['Istana Presiden',180000,'Landmark puncak 4×4 (terbuka Level 10, segera hadir).',{}],
- bridge: ['Jembatan',0,'Penghubung dua sisi sungai.',{}],
- move:['Pindah',0,'Pindahkan bangunan ke lokasi baru tanpa mereset level atau koin.',{}],
- clear:['Bongkar',0,'Kembalikan 50% dari biaya konstruksi.',{}]
-};
-const decorTypes=new Set(['park','fountain','love','xmas_tree']);
 function moveCost(b){
  if(!b||decorTypes.has(b.t))return 0;
  const base=types[b.t]?.[1]||0;
@@ -79,6 +53,8 @@ function moveCell(s,fromKey,nx,ny){
  return {fromKey,toKey,oldX:b.x,oldY:b.y,cost,moved};
 }
 const utilityRangeMeta={
+ pump:{base:1,step:0,color:'#4dd9ff',edge:'#1678a8',label:'Air bersih'},
+ solar:{base:1,step:0,color:'#ffd84d',edge:'#c99214',label:'Listrik'},
  power:{base:6,step:1,color:'#ffd84d',edge:'#c99214',label:'Listrik'},
  water:{base:6,step:1,color:'#4dd9ff',edge:'#1678a8',label:'Air bersih'},
  clinic:{base:7,step:1,color:'#ff7a8a',edge:'#b8324a',label:'Kesehatan'},
@@ -92,7 +68,7 @@ const utilityRangeMeta={
 function utilityRange(t,l=1,cityLevel=1){
  const meta=utilityRangeMeta[t];
  if(!meta)return 0;
- if(t==='hall')return meta.base+hallTier(cityLevel);
+ if(supplyType(t))return 1;
  return meta.base+Math.max(0,(l||1)-1)*meta.step;
 }
 function inRangeOf(src,tx,ty,tw=1,cityLevel=1){
@@ -107,43 +83,21 @@ function coverageStats(s,m,src){
  const r=utilityRange(src.t,src.l,m.level);
  if(!r)return {covered:0,total:0,range:0};
  let covered=0,total=0;
- const needsUtil=t=>['home','flat','shop','cafe','office','clinic','school'].includes(t);
  for(const b of Object.values(s.cells)){
-  if(b===src||!needsUtil(b.t))continue;
+  if(b===src||!needsService(b.t))continue;
   total++;
-  if(inRangeOf(src,b.x,b.y,cellSize(b),m.level))covered++;
+  if(supplyType(src.t)){
+   if((src.t==='hall'&&m.v1||m.linked(src.x,src.y,cellSize(src)))&&m.linked(b.x,b.y,cellSize(b)))covered++;
+  }else if(inRangeOf(src,b.x,b.y,cellSize(b),m.level))covered++;
  }
  return {covered,total,range:r};
 }
-const tileSizes = {
- road:1,bridge:1,move:1,clear:1,
- home:1,shop:1,cafe:1,power:1,water:1,park:1,fountain:1,love:1,xmas_tree:1,
- hall:2,flat:2,office:2,clinic:2,school:2,factory_s:2,
- bundaran_hi:3,pltn:3,monas:3,
- istana_presiden:4
-};
-const lockedTeasers = {
- factory_s:{lvl:3,note:'Segera hadir setelah Natal'},
- pltn:{lvl:8,note:'Level 8 · Segera hadir'},
- monas:{lvl:8,note:'Level 8 · Segera hadir'},
- istana_presiden:{lvl:10,note:'Level 10 · Segera hadir'}
-};
 const cellSize=b=>(b&&Number.isSafeInteger(b.w)&&b.w>=1&&b.w<=4)?b.w:1;
 const newSize=t=>tileSizes[t]||1;
 const hallTier=lvl=>lvl>=10?4:lvl>=6?3:lvl>=3?2:1;
 // Tap coins per 1 in-game hour (max 3h stored), indexed by building level 1..3.
 // Replaces part of automatic midnight tax (never double-counted).
-const tapRates = {
- home:[0,1,2,3], flat:[0,3,5,8], shop:[0,3,5,8], cafe:[0,4,7,11], office:[0,8,14,22]
-};
 const MAX_COIN_HOURS = 3;
-const groups = {
- Jalan:['road'], Hunian:['home','flat'], Bisnis:['shop','cafe','office','factory_s'],
- Layanan:['hall','power','water','clinic','school','pltn'],
- Taman:['park','fountain','love','bundaran_hi','monas','istana_presiden'],
- Pindah:['move'],
- Bongkar:['clear']
-};
 const key=(x,y)=>x+','+y;
 const isRoad=t=>t==='road'||t==='bridge';
 const river=(x,y)=>y===-4||y===-5;
@@ -177,13 +131,14 @@ const fmt=n=>Math.round(n).toLocaleString(typeof isEN==='function'&&isEN()?'en-U
 const cash=n=>(n>=0?'+':'−')+fmt(Math.abs(n));
 const greeting='Hello, Mayor!\n\nWelcome to Happy Pixel. Start from an empty plot by the river, design roads, build homes, and grow your cozy dream city.\n\nHave fun building! ♡';
 const GAME_TITLE='Happy Pixel';
-const SAVE_VERSION=2;
+const SAVE_VERSION=3;
 // [escalation rate per extra active unit beyond starter grace, grace count, max multiplier]
 const priceCurve={
  road:[0,0,1],
  park:[.03,1,2],fountain:[.05,1,2.5],love:[.1,1,3],
  home:[.1,3,3.5],flat:[.12,1,3.5],
  shop:[.1,1,3.5],cafe:[.1,1,3.5],office:[.12,1,3.5],
+ family:[.1,1,3.5],stall:[.1,1,3.5],market:[.1,1,3.5],mart:[.1,1,3.5],
  power:[.1,1,3.5],water:[.1,1,3.5],clinic:[.1,1,3.5],school:[.1,1,3.5]
 };
 function activeCount(s,t){
@@ -240,6 +195,7 @@ function happinessFactors(s,m){
  const pbbDelta=Math.round(-1.5*(pbb-2));
  const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
  const list=[
+  {label:typeof isEN==='function'&&isEN()?'Local services':'Layanan lingkungan',delta:m.serviceMood,max:6,hint:m.inactive.size?(typeof isEN==='function'&&isEN()?'Connect cables and pipes via roads.':'Hubungkan kabel dan pipa lewat jalan.'):(typeof isEN==='function'&&isEN()?'Police, fire and transit help residents.':'Polisi, pemadam dan halte membantu warga.')},
   {label:_t('Power & water','Listrik & air'),delta:util,max:14,hint:m.use>m.power&&m.use>m.water?_t('Add a Wind Turbine and Water Tower.','Tambah PLTB dan Menara air.'):m.use>m.power?_t('Add a Wind Turbine for power.','Tambah PLTB untuk listrik.'):m.use>m.water?_t('Build a Water Tower.','Bangun Menara air.'):_t('Utilities supplied.','Pasokan terpenuhi.')},
   {label:_t('Jobs','Lapangan kerja'),delta:work,max:14,hint:work<14?_t('Open a Bakery, Cafe, or Office.','Buka Toko roti, Kafe, atau Perkantoran.'):_t('Plenty of jobs available.','Warga mudah bekerja.')},
   {label:_t('Parks & green space','Taman & ruang hijau'),delta:green,max:13,hint:green<13?_t('Add a Park or Fountain.','Tambah Taman atau Air mancur.'):_t('Shady and peaceful.','Lingkungan teduh & asri.')},
@@ -283,12 +239,28 @@ function calculate(s){
   return false;
  };
  const level=1+Math.floor(s.xp/100);
+ // Roads in net form a single connected component. A service reaches a lot
+ // when any tile of its footprint shares an edge with that component.
+ const connected=b=>(v1&&b.t==='hall')||linked(b.x,b.y,cellSize(b));
+ const liveSources=buildings.filter(b=>supplyType(b.t)&&connected(b));
+ const hasPower=liveSources.some(b=>types[b.t][3].power);
+ const hasWater=liveSources.some(b=>types[b.t][3].water);
+ const powerCovered=new Set(),waterCovered=new Set(),inactive=new Set();
+ let outOfPower=0,outOfWater=0;
+ for(const b of buildings){
+  if(!needsService(b.t))continue;
+  const id=key(b.x,b.y),wired=connected(b);
+  if(wired&&hasPower)powerCovered.add(id);else outOfPower++;
+  if(wired&&hasWater)waterCovered.add(id);else outOfWater++;
+  if(!wired||!hasPower||!hasWater)inactive.add(id);
+ }
  let isolated=0,taxableUnits=0;
  const activeProducers=[];
  for(const b of buildings){
   const w=cellSize(b);
   if(!isRoad(b.t)&&!(b.t==='hall'&&v1)&&!linked(b.x,b.y,w)){isolated++;continue}
   count[b.t]=(count[b.t]||0)+1;
+  if(inactive.has(key(b.x,b.y)))continue;
   if(tapRates[b.t]){activeProducers.push(b);taxableUnits+=b.l}
   if(b.t==='hall'){
    if(v1){sum.power+=30;sum.water+=30;sum.jobs+=12}
@@ -304,7 +276,9 @@ function calculate(s){
  const support=Math.min(1,power/Math.max(1,use),water/Math.max(1,use));
  const p=Math.max(1,s.pop),work=Math.min(1,jobs/(p*.65)),{pph,biz,pbb}=taxRates(s);
  const taxMood=Math.round(-3*(pph-9)-1.2*(biz-11)-1.5*(pbb-2));
- const happy=clamp(Math.round(33+14*work+13*Math.min(1,green/p)+10*Math.min(1,health/p)+10*Math.min(1,edu/p)+14*support-32*(1-support)+taxMood+(s.bus?4:0)+(s.festival?6:0)),5,100);
+ const serviceBonus=['police','fire','bus_stop'].filter(t=>buildings.some(b=>b.t===t&&!inactive.has(key(b.x,b.y)))).length*2;
+ const serviceMood=serviceBonus-Math.min(25,inactive.size*4);
+ const happy=clamp(Math.round(33+serviceMood+14*work+13*Math.min(1,green/p)+10*Math.min(1,health/p)+10*Math.min(1,edu/p)+14*support-32*(1-support)+taxMood+(s.bus?4:0)+(s.festival?6:0)),5,100);
  const target=Math.floor(Math.min(beds,60+jobs*1.75)*support*Math.min(1,happy/84));
  let tapPerHour=0;
  for(const b of activeProducers)tapPerHour+=tapUnit(b,support);
@@ -317,26 +291,13 @@ function calculate(s){
  const earn=pphRev+bizRev+pbbRev;
  const spend=sum.cost+(s.bus?95:0)+(s.festival?140:0);
  const netIncome=earn-spend;
- const powerSources=buildings.filter(b=>b.t==='power'||b.t==='hall');
- const waterSources=buildings.filter(b=>b.t==='water'||b.t==='hall');
- const powerCovered=new Set(),waterCovered=new Set();
- let outOfPower=0,outOfWater=0;
- const needsUtil=t=>['home','flat','shop','cafe','office','clinic','school'].includes(t);
- for(const b of buildings){
-  if(!needsUtil(b.t))continue;
-  const w=cellSize(b),bk=key(b.x,b.y);
-  const pOk=powerSources.some(src=>inRangeOf(src,b.x,b.y,w,level));
-  const wOk=waterSources.some(src=>inRangeOf(src,b.x,b.y,w,level));
-  if(pOk)powerCovered.add(bk);else if(powerSources.length)outOfPower++;
-  if(wOk)waterCovered.add(bk);else if(waterSources.length)outOfWater++;
- }
  const offlineDaily=Math.max(0,earn+tapPerHour*4-spend);
- return {...sum,count,occ,net,linked,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level,powerCovered,waterCovered,outOfPower,outOfWater};
+ return {...sum,count,occ,net,linked,inactive,serviceMood,hasPower,hasWater,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level,powerCovered,waterCovered,outOfPower,outOfWater};
 }
 const missions=[
  ['Bangun 2 rumah','Pilih Hunian lalu letakkan dua rumah di lahan kosong dekat jalan.',2,500,s=>s.built.home||0,'home'],
  ['Tambah ruang hijau','Bangun satu taman sakura untuk warga.',1,400,s=>s.built.park||0,'park'],
- ['Buka usaha lokal','Bangun kafe untuk menciptakan lapangan kerja.',1,550,s=>s.built.cafe||0,'cafe'],
+ ['Buka usaha lokal','Bangun warung untuk menciptakan lapangan kerja.',1,550,s=>s.built.cafe||s.built.stall||0,'stall'],
  ['Perluas jaringan jalan','Tarik jalan sampai terpasang enam ruas baru.',6,600,s=>s.built.road||0,'road'],
  ['Tingkatkan bangunan','Ketuk bangunan, lalu tingkatkan dua kali. Bisa di dua lokasi.',2,750,s=>s.upgrades],
  ['Energi bersih','Dirikan satu PLTB dan satu menara air.',2,1200,s=>+!!s.built.power + +!!s.built.water,'power'],
@@ -348,7 +309,7 @@ const missions=[
 const missionsEN=[
  ['Build 2 houses','Pick Homes and place two houses beside a road.'],
  ['Add green space','Build one cherry blossom park for citizens.'],
- ['Open a local shop','Build a cafe to create jobs.'],
+ ['Open a local shop','Build a food stall to create jobs.'],
  ['Expand road network','Drag roads to add six new road tiles.'],
  ['Upgrade buildings','Tap a building and upgrade it twice.'],
  ['Clean energy','Build one Wind Turbine and one Water Tower.'],
@@ -381,17 +342,17 @@ function advance(s,mins){
  if(delta)s.pop+=Math.sign(delta)*Math.min(Math.abs(delta),Math.ceil(Math.abs(delta)/18));
  if(hoursCrossed>0){
   for(const b of Object.values(s.cells)){
-   if(tapRates[b.t]&&m.linked(b.x,b.y,cellSize(b)))b.bank=Math.min(MAX_COIN_HOURS,(b.bank||0)+hoursCrossed);
+   if(tapRates[b.t]&&!m.inactive.has(key(b.x,b.y))&&m.linked(b.x,b.y,cellSize(b)))b.bank=Math.min(MAX_COIN_HOURS,(b.bank||0)+hoursCrossed);
   }
  }
 }
 function canPlacePreview(s,m,x,y,t){
- return !!(t&&t!=='road'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&inside(x,y));
+ return !!(t&&t!=='road'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&!levelLocked(t,m.level)&&inside(x,y));
 }
 function footprintPreview(s,m,x,y,t){
  const w=newSize(t),out=[];
  const globalBad=reason(s,m,x,y,t);
- const locked=!!lockedTeasers[t]||(t==='bundaran_hi'&&(m.level<3||activeCount(s,'bundaran_hi')>=1))||(t==='hall'&&activeCount(s,'hall')>=1)||(t==='love'&&s.quest<9);
+ const locked=levelLocked(t,m.level)||!!lockedTeasers[t]||(t==='bundaran_hi'&&(m.level<3||activeCount(s,'bundaran_hi')>=1))||(t==='hall'&&activeCount(s,'hall')>=1)||(t==='love'&&s.quest<9);
  const cellOnlyBad=(cx,cy)=>locked||!inside(cx,cy)||river(cx,cy)||lockedLand(cx,cy,s)||m.occ.has(key(cx,cy));
  const anyCellBad=[];
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
@@ -406,7 +367,10 @@ function footprintPreview(s,m,x,y,t){
 }
 function reason(s,m,x,y,t){
  const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
- if(lockedTeasers[t])return (typeof tName==='function'?tName(t):types[t][0])+_t(' is coming soon!',' segera hadir!');
+ if(lockedTeasers[t])return (typeof tName==='function'?tName(t):types[t][0])+(typeof isEN==='function'&&isEN()?' · Coming soon':' · Segera hadir');
+ if(levelLocked(t,m.level))return (typeof isEN==='function'&&isEN()?'Unlocks at level ':'Terbuka di level ')+buildingById[t].level;
+ if(t==='bridge')return typeof tName==='function'?tName('bridge'):_t('Bridge','Jembatan');
+ if(s.tutorial==='active'&&!activeCount(s,'hall')&&!['hall','road','clear'].includes(t)&&!Object.values(s.cells).some(b=>!isRoad(b.t)))return typeof isEN==='function'&&isEN()?'Build City Hall first':'Bangun Kantor Wali Kota dahulu';
  if(t==='clear'){
   const b=m.occ.get(key(x,y));
   if(!inside(x,y))return _t('Outside city border','Di luar batas kota');
@@ -437,6 +401,7 @@ function reason(s,m,x,y,t){
 }
 function price(b){return Math.floor(cellPaid(b)/2)}
 function setCell(s,x,y,t){
+ if(lockedTeasers[t])return;
  if(!s.peak||typeof s.peak!=='object')s.peak=initPeak(s);
  const k=key(x,y);
  if(t==='clear'){

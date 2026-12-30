@@ -15,8 +15,12 @@ self.addEventListener('install',event=>{
  event.waitUntil(
   caches.open(CACHE)
    .then(cache=>cache.addAll(ASSETS))
-   .then(()=>self.skipWaiting())
+
  );
+});
+
+self.addEventListener('message',event=>{
+ if(event.data==='activate')event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate',event=>{
@@ -31,7 +35,7 @@ self.addEventListener('fetch',event=>{
  const req=event.request;
  if(req.method!=='GET')return;
  const url=new URL(req.url);
- if(url.origin!==self.location.origin)return;
+ if(!url.href.startsWith(self.registration.scope)||url.pathname.endsWith('/version.json'))return;
 
  const isLetter=url.pathname.endsWith('/surat.json');
  const isPage=req.mode==='navigate'||url.pathname.endsWith('/')||url.pathname.endsWith('/index.html');

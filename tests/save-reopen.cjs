@@ -67,7 +67,7 @@ async function getRaw(f){return f.evaluate(()=>new Promise((resolve,reject)=>{
   console.log('PASS browser quit/relaunch, city/road/balance and Continue, durable mirror.');
   // Model a three-day gap by seeding BOTH fixture stores before reading the game (no device-clock changes).
   const age=newProfile();x=await open(age);await createFixture(x.f);
-  const older=await x.f.evaluate(()=>({...state,lastPlayedAt:Date.now()-3*86400000,maxTime:Date.now()-3*86400000}));
+  const older=await x.f.evaluate(()=>({...state,version:2,lastPlayedAt:Date.now()-3*86400000,maxTime:Date.now()-3*86400000}));
   // Stop only this disposable page from autosaving during fixture seeding/shutdown.
   await x.f.evaluate(()=>storageBlocked=true);
   await rewritePrimary(x.f,older);

@@ -2,7 +2,28 @@
 
 Diperbarui 30 Desember 2026. Ini **edisi Public**, bukan Happy Pixel v6.6 atau proyek Coffin. Untuk melanjutkan pekerjaan, mulai dari [HANDOFF.md](HANDOFF.md).
 
-## Status versi
+## v1.1.0 · 30 Desember 2026
+
+Status: **siap lokal (belum di-push ke GitHub, belum diunggah ke itch.io, belum dipublikasikan)**.
+
+- **Katalog & gameplay (`src/buildings.js`, `src/neighborhood.js`, `src/harvest.js`, `src/model.js`):** 106 entri katalog bangunan (24 aktif Gelombang 1 bertahap Lv. 1–5 + 82 teaser terkunci Gelombang 2–5, plus 6 entri dasar/hadiah/alat Gelombang 0). Sebelas bangunan memakai sprite baru + lot `cafe` 2×2 baru, sementara bangunan lama (termasuk `cafe` `1×1` dan `hall` v1 `1×1`) mempertahankan luas petak aslinya. Tutorial 7 langkah memakai pompa air (`pump`) dan warung (`stall`) serta tetap kompatibel dengan `water`/`shop` lama. Tombol panen **Collect all / Ambil Semua** memanen koin seluruh kota (termasuk di luar layar) tanpa bisa di-rewind oleh undo. Kabel listrik dan pipa air mengalir mengikuti jaringan jalan yang tersambung.
+- **Penyimpanan & migrasi (`src/storage.js`):** Format simpanan **v3** (`SAVE_VERSION = 3`) dengan checksum FNV-1a dan verifikasi baca ulang; membaca serta memigrasikan save **v1** dan **v2** tanpa menghapus data lama. `DB_NAME = 'HappyPixelPublic'`, `DB_SCHEMA = 1`, slot `original`, serta key cadangan `happy-pixel-public.pending.original` & `happy-pixel-public.legacy.original` dipertahankan. Salinan terakhir dan sebelumnya (`original.previous` / `.previous`) dijaga; data v3 rusak diarsipkan sebelum pemulihan, dan versi skema tidak dikenal tidak ditimpa. Indikator simpan (`#saveIndicator`) + log terakhir di Pengaturan.
+- **Pembaruan & lokalisasi EN/ID (`src/updates.js`, `src/i18n.js`, `version.json`, `src/sw.js`):** Pemeriksaan `version.json` saat dibuka, saat kembali online, dan tiap 10 menit (tidak di-cache SW). Banner update menawarkan **Reload / Muat ulang** (menyimpan & verifikasi dulu; dibatalkan bila simpan gagal) atau **Later / Nanti**, plus modal catatan rilis EN/ID (`notes_en` / `notes`). Audit EN/ID melengkapi 106 entri katalog, `reason()` untuk teaser/jembatan, bentuk tunggal `1 tile`, serta refresh langsung label `#saveIndicator` & `#updateBanner` saat ganti bahasa.
+- **Paket HTML5 itch.io v1.1.0:** `dist-itch/happy-pixel-public-v1.1.0-web.zip` (`172.722` byte; SHA-256 `7e7421987a673e6a855aa70c27b236ce8a9c311a943c37d61e04ef2359eb975e`; 9 berkas: `index.html`, `version.json`, `manifest.webmanifest`, `surat.json`, `sw.js`, dan `icons/*.png`). Seluruh 9 anggota diverifikasi byte-per-byte dan lolos smoke test ekstraksi di profil uji terpisah. ZIP lama (`happy-pixel-public-web.zip`, `happy-pixel-public-web-savefix.zip`, `happy-pixel-public-windows.zip`) **bukan** build v1.1.0 dan tetap dipertahankan tanpa ditimpa.
+- **Hasil uji lokal (30 Desember 2026, Brave desktop + Playwright profil uji sementara, tanpa data pemain asli):**
+  - `node build.cjs` → lulus (`Happy Pixel v1.1 · 403 KiB (+ sw.js)`).
+  - `node tests/release.cjs` → **PASS** (panen sentuh/off-screen/tap berulang/kamera, checksum v3 + `previous` + migrasi v2 + kuota + retry/pemulihan, catatan rilis + Later + blokir reload saat simpan gagal + reload aman + offline SW, tutorial + bonus, 24 bangunan aktif + 82 terkunci + layanan + footprint lama, pemulihan saat dua salinan terbaru rusak, ekspor/impor Pengaturan).
+  - `node tests/save-reopen.cjs` → **PASS** (tutup/buka ulang browser penuh, fixture usia 3 hari, proteksi skema asing, kegagalan baca tidak menimpa kota kosong, pemulihan primary hilang + mirror rusak tetap dijaga, deteksi iframe terbatas + tautan mandiri tanpa auto-redirect).
+  - `node tests/i18n-en-id.cjs`, `node tests/en-full-audit.cjs`, `node tests/utility-range.cjs`, `node tests/stage6-move-and-coins.cjs` → **PASS**.
+  - Verifikasi profil uji terpisah tambahan → **PASS** (migrasi real **v1 → v3** & **v2 → v3** dengan arsip di slot `previous`, `Continue`, suvenir Natal 2026, audit EN/ID penuh 106 entri + switch live EN↔ID, cek layout desktop `1280×720` & mobile emulasi `390×844`, dan smoke test ekstraksi ZIP v1.1.0).
+- **Batasan uji & pekerjaan tersisa:**
+  - **Perangkat HP fisik (Android Chrome & iPhone Safari) belum diuji** — uji layar sentuh dan viewport kecil baru memakai emulasi Playwright desktop.
+  - **Konteks live GitHub Pages dan iframe itch.io nyata belum diuji** untuk v1.1.0 (menunggu persetujuan push/upload).
+  - **Paket Windows (`happy-pixel-public-windows.zip`) belum dibangun ulang/diuji** untuk v1.1.0.
+  - Dua suite lama warisan edisi original (`tests/campaign.cjs` & `tests/exploit-and-save.cjs`) mereferensikan berkas arsip (`Kota Amora.html` / `arsip/`) yang tidak ada di repo Public sehingga bukan bagian gerbang rilis Public.
+  - Urutan rilis: terbitkan build v1.1.0 terlebih dahulu dan pastikan dapat dimainkan, lalu pastikan `version.json` v1.1.0 terpasang sesuai; GitHub Pages dan unggahan HTML5 itch.io memiliki siklus rilis terpisah.
+
+## Riwayat sebelum v1.1.0
 
 | Lingkungan | Status |
 | --- | --- |
