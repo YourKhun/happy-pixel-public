@@ -251,6 +251,28 @@ function finishWorld(){
     oval(c.X,c.Y-4,20,9,'#64fff938');rect(c.X-1,c.Y-24+k,3,18,'#aaffff9a');
     glow(c.X,c.Y-25+k,26)
    }
+   if(c.t==='future_streetlight'){
+    lights.push([c.X,c.Y-12]);
+    if(c.l>=2)lights.push([c.X-12,c.Y-17]);
+    if(c.l>=3)lights.push([c.X+12,c.Y-17]);
+   }
+   if(c.t==='future_gazebo')lights.push([c.X,c.Y-19]);
+   if(c.t==='future_playground')glow(c.cx,c.cy-12,42);
+   if(c.t==='future_fishing_pier'&&c.l>=2)lights.push([c.cx-12,c.cy-10]);
+   if(c.t==='future_traffic_light'){
+    glow(c.X+20,c.Y-44,18);
+   }
+   if(['future_garden_home','future_boarding_house','future_flats','future_restaurant','future_bookstore','future_boutique','future_salon','future_garage','future_post_office','future_ice_cream_stand','future_florist'].includes(c.t)){
+    g.globalAlpha=.85*dark;
+    glow(c.cx,c.cy-(c.w>=2?18:10),c.w>=2?48:28);
+    if(c.t==='future_flats'){
+     for(let f=0;f<3;f++)for(const [u,v] of [[-26,18],[-12,18],[12,22]]){
+      const [wx,wy]=iso(u,v,10+f*12);
+      rect(c.cx+wx,c.cy+wy,3,3,'#ffbd4e');rect(c.cx+wx,c.cy+wy,2,2,'#fff6b8');
+     }
+    }
+    g.globalAlpha=1;continue;
+   }
    g.globalAlpha=1;
    if(!['home','flat','cafe','shop','office','clinic','school'].includes(c.t))continue;
    if(c.w>=2){
@@ -368,10 +390,10 @@ function finishWorld(){
   g.globalAlpha=pending?(err?.68:.9):(err?.56:.76);
   g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
  }
- if(typeof NORTH_BANK_LOCKED!=='undefined'&&NORTH_BANK_LOCKED&&!city.v1){
+ if(typeof lockedLand==='function'&&lockedLand(0,-8,state)){
   const [lx,ly]=project(0,-8);
   if(lx>-100&&lx<screen.width+100&&ly>-40&&ly<screen.height+40){
-   const bw=158,bh=31,bx=Math.round(lx-bw/2),by=Math.round(ly-bh/2);
+   const bw=164,bh=31,bx=Math.round(lx-bw/2),by=Math.round(ly-bh/2);
    rect(bx-2,by+2,bw+4,bh,'rgba(26,42,68,.24)');
    rect(bx,by,bw,bh,'#492f36');rect(bx+2,by+2,bw-4,bh-4,'#fff4d5');rect(bx+2,by+bh-5,bw-4,3,'#e3b57d');
    rect(bx+bw/2-2,by+bh,4,10,'#492f36');rect(bx+bw/2-1,by+bh,2,9,'#9f6b43');
@@ -382,7 +404,7 @@ function finishWorld(){
    g.font='900 8.5px Nunito,sans-serif';g.fillStyle='#492f36';
    g.fillText(typeof tr==='function'?tr('Across the River · Locked','Seberang Sungai · Terkunci'):'Across the River · Locked',bx+25,by+13);
    g.font='800 7.2px Nunito,sans-serif';g.fillStyle='#7f523d';
-   g.fillText(typeof tr==='function'?tr('Coming in next update','Tunggu update berikutnya'):'Coming in next update',bx+25,by+22.5);
+   g.fillText(typeof tr==='function'?tr('Unlocks at Level 3 (Bridge)','Terbuka di Level 3 (Jembatan)'):'Unlocks at Level 3 (Bridge)',bx+25,by+22.5);
    g.restore();
   }
  }

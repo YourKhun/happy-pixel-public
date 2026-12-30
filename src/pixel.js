@@ -154,21 +154,64 @@ function pavement(){
  }
  for(let i=0;i<26;i++)dot(...iso(rand(44)-22,rand(44)-22),'#dbdbcb')
 }
-function street(mask){
- pavement();
+function street(mask){streetStyled(mask,'road')}
+function streetStyled(mask,style='road'){
  const m=[0,1,2,3].map(i=>!!(mask&(1<<i))),junction=m.filter(Boolean).length>=3;
- for(const [w,c] of [[16,'#75818c'],[15,'#ede8ce'],[14,'#414f68'],[13,'#657286']]){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ if(style==='future_sidewalk'){
+  plane(-24,-24,48,48,0,snowy?'#cce0ec':'#7fbb57');
+  const set=[[15,snowy?'#b5cade':'#a0957f'],[13,snowy?'#e3eef6':'#e6dcc4'],[12,snowy?'#d4e3ee':'#d7c29e']];
+  for(const [w,c] of set){
+   const left=m[2]?-25:-w,top=m[3]?-25:-w;
+   plane(left,-w,(m[0]?25:w)-left,2*w,0,c);
+   plane(-w,top,2*w,(m[1]?25:w)-top,0,c);
+  }
+  for(let i=-24;i<=24;i+=8){
+   if(m[0]||m[2]){line(...iso(i,-11),...iso(i,11),snowy?'#c4d7e6':'#cfc09e')}
+   if(m[1]||m[3]){line(...iso(-11,i),...iso(11,i),snowy?'#c4d7e6':'#cfc09e')}
+  }
+  for(let i=0;i<18;i++)dot(...iso(rand(22)-11,rand(22)-11),pick(['#efe5ce','#bfa882']));
+  for(const [u,v] of [[-12,-12],[12,-12],[-12,12],[12,12]]){
+   if((u<0&&m[2])||(u>0&&m[0])||(v<0&&m[3])||(v>0&&m[1]))continue;
+   const [bx,by]=iso(u,v);rect(bx-1,by-4,3,4,ink);rect(bx,by-3,1,2,'#f2e6c8');
+  }
+  return;
+ }
+ pavement();
+ if(style==='future_highway'){
+  for(const [w,c] of [[21,'#6d7a88'],[20,'#eef0e4'],[19,'#2f394a'],[17,'#3f4c60']]){
+   const left=m[2]?-25:-w,top=m[3]?-25:-w;
+   plane(left,-w,(m[0]?25:w)-left,2*w,0,c);
+   plane(-w,top,2*w,(m[1]?25:w)-top,0,c);
+  }
+  for(let i=0;i<42;i++)dot(...iso(rand(32)-16,rand(32)-16),pick(['#4d5a6d','#364253']));
+  for(let i=0;i<4;i++){
+   if(!m[i])continue;
+   const d=i<2?1:-1,uv=(a,b)=>i%2?iso(b,d*a):iso(d*a,b);
+   for(const w of [-15,15])line(...uv(17,w),...uv(24,w),'#f5f7ec');
+   for(const w of [-8,8])for(const a of [5,15])line(...uv(a,w),...uv(a+5,w),'#e4eef2');
+   for(const w of [-1,1])line(...uv(3,w),...uv(24,w),'#ffcf48');
+   for(const w of [-15,15])if(m[(i+2)%4])line(...uv(0,w),...uv(17,w),'#f5f7ec');
+  }
+  return;
+ }
+ const isAsphalt=style==='future_asphalt_road',isSignal=style==='future_traffic_light';
+ const layers=isAsphalt||isSignal?[[16,'#626d7a'],[15,'#ecebe1'],[14,'#36404f'],[13,'#495567']]:[[16,'#75818c'],[15,'#ede8ce'],[14,'#414f68'],[13,'#657286']];
+ for(const [w,c] of layers){
   const left=m[2]?-25:-w,top=m[3]?-25:-w;
   plane(left,-w,(m[0]?25:w)-left,2*w,0,c);
   plane(-w,top,2*w,(m[1]?25:w)-top,0,c);
  }
- for(let i=0;i<36;i++)dot(...iso(rand(25)-12,rand(25)-12),pick(['#747f8c','#606f81']));
+ for(let i=0;i<36;i++)dot(...iso(rand(25)-12,rand(25)-12),isAsphalt||isSignal?pick(['#556173','#3e4a5c']):pick(['#747f8c','#606f81']));
  for(let i=0;i<4;i++){
   if(!m[i])continue;
   const d=i<2?1:-1,uv=(a,b)=>i%2?iso(b,d*a):iso(d*a,b);
-  for(const w of [-11,11])line(...uv(14,w),...uv(24,w),'#bac1bd');
-  if(junction){
-   for(let k=-10;k<11;k+=4)poly([uv(15,k),uv(20,k),uv(20,k+2),uv(15,k+2)],'#fff7d7');
+  for(const w of [-11,11])line(...uv(14,w),...uv(24,w),isAsphalt||isSignal?'#e4e9ec':'#bac1bd');
+  if(junction||isSignal){
+   for(let k=-10;k<11;k+=4)poly([uv(15,k),uv(21,k),uv(21,k+2),uv(15,k+2)],'#fff9e2');
+  }else if(isAsphalt){
+   for(const a of [3,15]){line(...uv(a,-1),...uv(a+6,-1),'#ffd454');line(...uv(a,1),...uv(a+6,1),'#ffd454')}
+   for(const w of [-11,11])if(m[(i+2)%4])line(...uv(0,w),...uv(14,w),'#e4e9ec');
   }else{
    for(const a of [3,15])line(...uv(a,0),...uv(a+6,0),'#ffedab');
    for(const w of [-11,11])if(m[(i+2)%4])line(...uv(0,w),...uv(14,w),'#bac1bd');
@@ -193,15 +236,15 @@ function archBridge(part){
 }
 function ground(kind,mask){
  const snowy=typeof isSnow==='function'&&isSnow();
- if(kind==='river'||kind==='bridge'){
+ if(kind==='river'||isBridge(kind)){
   plane(-25,-25,50,50,0,snowy?'#2aa1ca':'#2ebada');
   for(let i=0;i<95;i++){
    let [x,y]=iso(rand(44)-22,rand(47)-23);
    rect(x,y,1+rand(6),1,pick(snowy?['#8ce2f0','#49bce0','#35aed4','#bfeff8','#65cbe6']:['#50d6e3','#28acd0','#23afd8','#40c8e0','#41c9e2']));
   }
-  if(kind==='bridge')archBridge(mask);return;
+  if(isBridge(kind))archBridge(mask);return;
  }
- if(kind==='road'){street(mask);return}
+ if(isDragRoad(kind)){streetStyled(mask,kind);return}
  plane(-25,-25,50,50,0,pick(snowy?snowGrass:grass));
  for(let j=0;j<78;j++){
   let [x,y]=iso(rand(45)-22,rand(45)-22);
@@ -211,11 +254,12 @@ function ground(kind,mask){
  if(kind==='empty'&&!snowy){
   for(let i=0;i<rand(5);i++)flower(...iso(rand(39)-20,rand(39)-20));
  }
- if(['office','flat','cafe','shop','hall','clinic','school','fountain','bundaran_hi'].includes(kind))pavement();
+ if(['office','flat','cafe','shop','hall','clinic','school','fountain','bundaran_hi','future_flats','future_restaurant','future_bookstore','future_boutique','future_salon','future_garage','future_parking_lot','future_post_office','future_statue'].includes(kind))pavement();
  if(kind==='home')plane(-3,7,10,17,0,snowy?'#dce8f2':'#e8d4aa',snowy?'#aec4d6':'#b8aa84');
- if(kind==='park'||kind==='love'||kind==='xmas_tree'){
+ if(['future_garden_home','future_boarding_house'].includes(kind))plane(-10,4,20,20,0,snowy?'#dce8f2':'#e5d6b1',snowy?'#aec4d6':'#bda983');
+ if(['park','love','xmas_tree','future_flower_garden','future_gazebo'].includes(kind)){
   plane(-24,-4,48,8,0,snowy?'#e3eff8':'#f8dfac',snowy?'#b5cce0':'#d2b681');
-  plane(-4,-24,8,48,0,snowy?'#e3eff8':'#b5cce0',snowy?'#b5cce0':'#d2b681')
+  plane(-4,-24,8,48,0,snowy?'#e3eff8':'#f8dfac',snowy?'#b5cce0':'#d2b681')
  }
 }
 function bank(far,natural=false){

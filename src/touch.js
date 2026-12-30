@@ -36,7 +36,7 @@ function panFrom(p){
  return {kind:'pan',start:p,cx:camera.x,cy:camera.y}
 }
 function onPendingFootprint(pt){
- if(!pending||!pending.points[0]||pending.t==='road'||pending.t==='clear'||pending.t==='move')return false;
+ if(!pending||!pending.points[0]||isDragRoad(pending.t)||pending.t==='clear'||pending.t==='move')return false;
  const [ax,ay]=pending.points[0],w=newSize(pending.t);
  return pt[0]>=ax-1&&pt[0]<=ax+w&&pt[1]>=ay-1&&pt[1]<=ay+w;
 }
@@ -61,17 +61,17 @@ screen.addEventListener('pointerdown',e=>{
    return
   }
  }
- const road=mode==='road'&&!panel&&!city.occ.has(key(...pt))&&e.button===0;
+ const road=isDragRoad(mode)&&!panel&&!city.occ.has(key(...pt))&&e.button===0;
  const mvHit=mode==='move'&&!panel&&e.button===0?hit(...canvasPoint(pos)):null;
  const moveSrc=mvHit&&canMoveBuilding(city,mvHit)&&(!moving||mvHit===moving)?mvHit:null;
  gesture={...panFrom(pos),kind:pending||e.button!==0?'pan':'tap',pt,road,moveSrc,touch};
  if(road&&touch){
   holdTimer=setTimeout(()=>{
-   if(gesture?.kind!=='tap'||pointers.size!==1||mode!=='road'||panel)return;
+   if(gesture?.kind!=='tap'||pointers.size!==1||!isDragRoad(mode)||panel)return;
    gesture.kind='road';stroke=[pt];cursor=pt;
    if(navigator.vibrate)navigator.vibrate(14)
   },320)
- }else if(touch&&e.button===0&&!panel&&mode&&mode!=='road'&&mode!=='clear'&&mode!=='move'){
+ }else if(touch&&e.button===0&&!panel&&mode&&!isDragRoad(mode)&&mode!=='clear'&&mode!=='move'){
   holdTimer=setTimeout(()=>{
    if(gesture?.kind!=='tap'||pointers.size!==1||!mode||panel)return;
    gesture.kind='buildDrag';cursor=pt;sfx('pick');
@@ -155,7 +155,7 @@ function endPointer(e){
   return
  }
  if(up&&!panel&&last?.kind==='tap')tap(...canvasPoint(last.start));
- if(up&&!panel&&last?.kind==='road'&&mode==='road')buildPrompt(stroke,'road');
+ if(up&&!panel&&last?.kind==='road'&&isDragRoad(mode))buildPrompt(stroke,mode);
  if(up&&!panel&&last?.kind==='buildDrag'&&mode){
   const dest=cursor||cellAt(pos);
   if(inside(...dest))buildPrompt([dest],mode);

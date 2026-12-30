@@ -270,7 +270,7 @@ function sfx(kind,opts={}){
    noisePop(t,.028,.045,1600,'bandpass',sfxGain);
    const size=opts.size||1;
    const type=opts.type||'';
-   if(type==='road'){
+   if(isDragRoad(type)){
     tone(587,t+.015,.085,.042,'triangle',620,sfxGain,.005);
    }else if(size>=2||type==='hall'||type==='bundaran_hi'){
     [523,659,784,1046].forEach((f,i)=>tone(f,t+.02+i*.055,.19,.048,i===3?'sine':'triangle',null,sfxGain,.006));

@@ -1,8 +1,15 @@
 # Handoff — Happy Pixel Public
 
+## Public v1.2.0 · 30 Desember 2026
+
+- Status: **kandidat lokal teruji & ter-commit secara lokal; belum di-push ke GitHub, belum diberi tag `v1.2.0`, belum diunggah ke itch.io** (menunggu persetujuan Rafi).
+- Fitur utama v1.2.0 (lihat rincian di [PROGRESS.md](PROGRESS.md)): aktivasi **27 bangunan Wave 2** (`src/wave2.js`, total **51 aktif** + **16 teaser Wave 3 terlihat** / 55 total terkunci), 5 tipe jalan/jembatan terhubung jaringan (`isRoad` / `isDragRoad` / `isBridge`), **`future_bridge`** di sungai + pembukaan **seberang sungai di Level 3**, serta **Misi 11–15** hingga 1.200 warga. `SAVE_VERSION = 3` dan kompatibilitas save v1/v2/v3 tetap utuh.
+- Paket HTML5 itch.io terbaru: **`dist-itch/happy-pixel-public-v1.2.0-web.zip`** (`185.309` byte; SHA-256 `e412891dec03535dbc6668a0a39a3fd79e6c0cf2a62b9f388ee3d4c226bfa792`; 9 berkas termasuk `index.html` & `version.json` di root). ZIP v1.1.0/v1.0.0 lama tidak ditimpa.
+- Uji lokal lulus (`node build.cjs`, `tests/release.cjs`, `tests/save-reopen.cjs`, `tests/i18n-en-id.cjs`, `tests/en-full-audit.cjs`, `tests/utility-range.cjs`, `tests/stage6-move-and-coins.cjs`, plus audit visual & EN Wave 2 penuh di profil uji sementara). **Perangkat HP fisik** dan **deploy live v1.2.0** masih terbuka.
+
 ## Public v1.1.0 · 30 Desember 2026
 
-- Status: **kandidat lokal teruji & ter-commit secara lokal; belum di-push ke GitHub, belum diunggah ke itch.io, belum dipublikasikan** (menunggu persetujuan Rafi).
+Status: **sudah dirilis ke GitHub Pages (`d745fac`) & itch.io HTML5**.
 - Fitur utama v1.1.0 (lihat rincian lengkap di [PROGRESS.md](PROGRESS.md)): katalog 106 entri (`src/buildings.js`: 24 bangunan aktif Gelombang 1 + 82 terkunci Gelombang 2–5), 11 sprite baru (`src/neighborhood.js`) + lot `cafe` 2×2 (footprint lama tetap utuh), tutorial pompa air & warung, tombol panen `Collect all / Ambil Semua` (`src/harvest.js`), jaringan listrik & air mengikuti jalan tersambung, format save **v3** dengan checksum + salinan `previous` + backward read **v1/v2** (`src/storage.js`), notifikasi pembaruan & catatan rilis (`src/updates.js`, `version.json`), serta lokalisasi EN/ID terverifikasi.
 - Paket HTML5 itch.io terbaru: **`dist-itch/happy-pixel-public-v1.1.0-web.zip`** (`173.542` byte; SHA-256 `898545111a8378d8e8ea7b9f74db9ac1c74b85ad5d8f84642e93e35d6d8c616c`; 9 berkas termasuk `index.html` & `version.json` di root). **Jangan** mengunggah `happy-pixel-public-web.zip` atau `happy-pixel-public-web-savefix.zip` — keduanya build v1.0.0 lama.
 - Uji lokal lulus di Brave desktop + Playwright profil sementara (`tests/release.cjs`, `tests/save-reopen.cjs`, `tests/i18n-en-id.cjs`, `tests/en-full-audit.cjs`, `tests/utility-range.cjs`, `tests/stage6-move-and-coins.cjs`, serta verifikasi migrasi v1/v2 → v3 & smoke test ZIP).

@@ -146,6 +146,7 @@ function bundaranHI(){
  seat(...iso(-22,58));seat(...iso(18,58));
 }
 function objectTile(t,l,x,y,w=1,tier=1,year=2026){
+ if(typeof WAVE2_SPRITES!=='undefined'&&WAVE2_SPRITES.has(t)){wave2Tile(t,l,x,y);return}
  switch(t){
   case 'home':house(l,x,y);if(rand(5))tree(26,-1,pick([0,1,2,3]),7);break;
   case 'hall':if(w>=2)hall2x2(tier);else hall(l);break;

@@ -99,13 +99,14 @@ const hallTier=lvl=>lvl>=10?4:lvl>=6?3:lvl>=3?2:1;
 // Replaces part of automatic midnight tax (never double-counted).
 const MAX_COIN_HOURS = 3;
 const key=(x,y)=>x+','+y;
-const isRoad=t=>t==='road'||t==='bridge';
 const river=(x,y)=>y===-4||y===-5;
 const NORTH_BANK_LOCKED=true;
+const NORTH_UNLOCK_LEVEL=3;
 const isV1Save=s=>s?.cells?.['0,0']?.t==='hall'&&cellSize(s.cells['0,0'])===1;
-const lockedLand=(x,y,s=state)=>NORTH_BANK_LOCKED&&y<=-6&&!isV1Save(s);
-const NORTH_LOCK_MSG='Across the river is still locked · Coming in the next update!';
-const northLockMsg=()=>typeof tr==='function'?tr('Across the river is still locked · Coming in the next update!','Lahan seberang sungai masih terkunci · Tunggu update berikutnya ya ♡'):NORTH_LOCK_MSG;
+const cityLevelOf=s=>1+Math.floor((s?.xp||0)/100);
+const lockedLand=(x,y,s=state)=>NORTH_BANK_LOCKED&&y<=-6&&!isV1Save(s)&&cityLevelOf(s)<NORTH_UNLOCK_LEVEL;
+const NORTH_LOCK_MSG='Across the river is still locked · Reach Level 3 & build a Bridge!';
+const northLockMsg=()=>typeof tr==='function'?tr('Across the river is still locked · Reach Level 3 & build a Bridge!','Lahan seberang sungai masih terkunci · Capai Level 3 & bangun Jembatan!'):NORTH_LOCK_MSG;
 function placedTreeYears(s){
  const years=new Set();
  for(const b of Object.values(s?.cells||{}))if(b.t==='xmas_tree')years.add(Number.isSafeInteger(b.year)?b.year:2026);
@@ -139,7 +140,12 @@ const priceCurve={
  home:[.1,3,3.5],flat:[.12,1,3.5],
  shop:[.1,1,3.5],cafe:[.1,1,3.5],office:[.12,1,3.5],
  family:[.1,1,3.5],stall:[.1,1,3.5],market:[.1,1,3.5],mart:[.1,1,3.5],
- power:[.1,1,3.5],water:[.1,1,3.5],clinic:[.1,1,3.5],school:[.1,1,3.5]
+ power:[.1,1,3.5],water:[.1,1,3.5],clinic:[.1,1,3.5],school:[.1,1,3.5],
+ future_cherry_tree:[.03,1,2],future_bench:[.03,1,2],future_streetlight:[.03,1,2],future_flower_garden:[.03,1,2],
+ future_playground:[.05,1,2.5],future_treehouse:[.05,1,2.5],future_gazebo:[.05,1,2.5],future_fish_pond:[.05,1,2.5],future_fishing_pier:[.05,1,2.5],future_statue:[.05,1,2.5],
+ future_garden_home:[.1,1,3.5],future_boarding_house:[.1,1,3.5],future_flats:[.12,1,3.5],
+ future_ice_cream_stand:[.1,1,3.5],future_florist:[.1,1,3.5],future_restaurant:[.1,1,3.5],future_bookstore:[.1,1,3.5],future_boutique:[.1,1,3.5],future_salon:[.1,1,3.5],future_garage:[.12,1,3.5],
+ future_parking_lot:[.1,1,3.5],future_post_office:[.1,1,3.5]
 };
 function activeCount(s,t){
  let n=0;for(const b of Object.values(s.cells))if(b.t===t)n++;return n;
@@ -276,7 +282,7 @@ function calculate(s){
  const support=Math.min(1,power/Math.max(1,use),water/Math.max(1,use));
  const p=Math.max(1,s.pop),work=Math.min(1,jobs/(p*.65)),{pph,biz,pbb}=taxRates(s);
  const taxMood=Math.round(-3*(pph-9)-1.2*(biz-11)-1.5*(pbb-2));
- const serviceBonus=['police','fire','bus_stop'].filter(t=>buildings.some(b=>b.t===t&&!inactive.has(key(b.x,b.y)))).length*2;
+ const serviceBonus=Math.min(6,['police','fire','bus_stop','future_post_office','future_parking_lot'].filter(t=>buildings.some(b=>b.t===t&&!inactive.has(key(b.x,b.y)))).length*2);
  const serviceMood=serviceBonus-Math.min(25,inactive.size*4);
  const happy=clamp(Math.round(33+serviceMood+14*work+13*Math.min(1,green/p)+10*Math.min(1,health/p)+10*Math.min(1,edu/p)+14*support-32*(1-support)+taxMood+(s.bus?4:0)+(s.festival?6:0)),5,100);
  const target=Math.floor(Math.min(beds,60+jobs*1.75)*support*Math.min(1,happy/84));
@@ -304,7 +310,12 @@ const missions=[
  ['Kota yang peduli','Bangun sekolah dan klinik baru.',2,1500,s=>+!!s.built.school + +!!s.built.clinic,'school'],
  ['Warga bahagia','Atur pajak dan kebijakan agar kebahagiaan mencapai 95%.',95,850,(s,m)=>m.happy],
  ['Rumah untuk semua','Capai 650 warga. Tambah hunian dan bisnis, lalu biarkan waktu berjalan.',650,1600,s=>s.pop,'flat'],
- ['Hadiah untuk warga','Bangun Taman Cinta sebagai ikon kota yang asri.',1,2500,s=>s.built.love||0,'love']
+ ['Hadiah untuk warga','Bangun Taman Cinta sebagai ikon kota yang asri.',1,2500,s=>s.built.love||0,'love'],
+ ['Kota asri','Hiasi kota dengan 2 taman baru (Pohon sakura, Taman bunga, atau Taman bermain).',2,900,s=>(s.built.future_cherry_tree||0)+(s.built.future_flower_garden||0)+(s.built.future_playground||0),'future_cherry_tree'],
+ ['Kawasan hunian baru','Bangun 2 hunian baru (Rumah dengan taman, Kos-kosan, atau Rumah susun).',2,1400,s=>(s.built.future_garden_home||0)+(s.built.future_boarding_house||0)+(s.built.future_flats||0),'future_garden_home'],
+ ['Kuliner dan belanja','Buka 2 usaha baru (Kedai es krim, Toko bunga, Restoran, Toko buku, atau Butik).',2,1800,s=>(s.built.future_ice_cream_stand||0)+(s.built.future_florist||0)+(s.built.future_restaurant||0)+(s.built.future_bookstore||0)+(s.built.future_boutique||0),'future_ice_cream_stand'],
+ ['Layanan kota berkembang','Bangun satu Parkiran dan satu Kantor pos untuk warga.',2,2000,s=>+!!s.built.future_parking_lot + +!!s.built.future_post_office,'future_parking_lot'],
+ ['Kota maju','Capai 1.200 warga. Perluas kota ke seberang sungai dan kembangkan bisnis!',1200,3200,s=>s.pop,'future_flats']
 ];
 const missionsEN=[
  ['Build 2 houses','Pick Homes and place two houses beside a road.'],
@@ -316,7 +327,12 @@ const missionsEN=[
  ['Caring city','Build a School and a Clinic.'],
  ['Happy citizens','Balance taxes & policies to reach 95% happiness.'],
  ['Homes for everyone','Reach 650 residents. Add homes & jobs, then let time run.'],
- ['Gift for citizens','Build the Heart Park as a city landmark.']
+ ['Gift for citizens','Build the Heart Park as a city landmark.'],
+ ['Lush city','Decorate with 2 new parks (Cherry tree, Flower garden, or Playground).'],
+ ['New residential district','Build 2 new homes (Garden home, Boarding house, or Flats).'],
+ ['Dining & shopping','Open 2 new shops (Ice cream stand, Florist, Restaurant, Bookstore, or Boutique).'],
+ ['Growing city services','Build one Parking lot and one Post office for citizens.'],
+ ['Thriving city','Reach 1,200 residents. Expand across the river and grow your city!']
 ];
 function objective(s,m){
  const a=missions[s.quest];
@@ -347,13 +363,13 @@ function advance(s,mins){
  }
 }
 function canPlacePreview(s,m,x,y,t){
- return !!(t&&t!=='road'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&!levelLocked(t,m.level)&&inside(x,y));
+ return !!(t&&!isDragRoad(t)&&t!=='future_bridge'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&!levelLocked(t,m.level)&&inside(x,y));
 }
 function footprintPreview(s,m,x,y,t){
  const w=newSize(t),out=[];
  const globalBad=reason(s,m,x,y,t);
  const locked=levelLocked(t,m.level)||!!lockedTeasers[t]||(t==='bundaran_hi'&&(m.level<3||activeCount(s,'bundaran_hi')>=1))||(t==='hall'&&activeCount(s,'hall')>=1)||(t==='love'&&s.quest<9);
- const cellOnlyBad=(cx,cy)=>locked||!inside(cx,cy)||river(cx,cy)||lockedLand(cx,cy,s)||m.occ.has(key(cx,cy));
+ const cellOnlyBad=(cx,cy)=>locked||!inside(cx,cy)||(t==='future_bridge'?!river(cx,cy):river(cx,cy))||lockedLand(cx,cy,s)||m.occ.has(key(cx,cy));
  const anyCellBad=[];
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
   const cx=x+dx,cy=y+dy,bad=cellOnlyBad(cx,cy);
@@ -374,15 +390,16 @@ function reason(s,m,x,y,t){
  if(t==='clear'){
   const b=m.occ.get(key(x,y));
   if(!inside(x,y))return _t('Outside city border','Di luar batas kota');
-  if(river(x,y))return _t('This river is protected','Sungai ini dilindungi');
+  if(river(x,y)&&b?.t!=='future_bridge')return _t('This river is protected','Sungai ini dilindungi');
   if(lockedLand(x,y,s))return northLockMsg();
-  return !b?_t('Tile is already empty','Lahan sudah kosong'):b.t==='hall'?_t('City Hall is protected','Kantor Wali Kota dilindungi'):b.t==='xmas_tree'?_t('Limited Christmas Tree — tap it and choose Store so it is never lost','Pohon Natal barang limited — ketuk lalu pilih Simpan agar tidak hilang'):'';
+  return !b?_t('Tile is already empty','Lahan sudah kosong'):b.t==='hall'?_t('City Hall is protected','Kantor Wali Kota dilindungi'):b.t==='bridge'?_t('Bridge is protected','Jembatan lama dilindungi'):b.t==='xmas_tree'?_t('Limited Christmas Tree — tap it and choose Store so it is never lost','Pohon Natal barang limited — ketuk lalu pilih Simpan agar tidak hilang'):'';
  }
  const w=newSize(t);
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
   const cx=x+dx,cy=y+dy;
   if(!inside(cx,cy))return _t('Outside city border','Di luar batas kota');
-  if(river(cx,cy))return _t('This river is protected','Sungai ini dilindungi');
+  if(t==='future_bridge'){if(!river(cx,cy))return _t('Place bridges on river tiles','Pasang jembatan di petak sungai')}
+  else if(river(cx,cy))return _t('This river is protected','Sungai ini dilindungi');
   if(lockedLand(cx,cy,s))return northLockMsg();
   if(m.occ.has(key(cx,cy)))return _t('Tile is occupied','Lahan sudah terisi');
  }
@@ -397,7 +414,7 @@ function reason(s,m,x,y,t){
   if(!yr)return _t('Christmas Tree is earned 1× per year from the Holiday event or letter','Pohon Natal hanya didapat 1× per tahun dari event atau surat Natal');
  }
  if(s.money<buildCost(s,t))return _t('Not enough coins','Koin belum cukup');
- return t!=='road'&&!m.linked(x,y,w)?(m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu')):'';
+ return !isDragRoad(t)&&!m.linked(x,y,w)?(m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu')):'';
 }
 function price(b){return Math.floor(cellPaid(b)/2)}
 function setCell(s,x,y,t){
@@ -426,7 +443,7 @@ function setCell(s,x,y,t){
   if(nowCount>(s.peak[t]||0)){
    s.peak[t]=nowCount;
    s.built[t]=(s.built[t]||0)+1;
-   s.xp+=t==='road'?1:10;
+   s.xp+=isDragRoad(t)?1:10;
   }
  }
 }

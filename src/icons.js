@@ -2,6 +2,21 @@
 const icons={};
 function iconCanvas(id){
  if(lockedTeasers[id]&&!['factory_s','monas','istana_presiden','pltn'].includes(id))id='lock';
+ if(typeof WAVE2_SPRITES!=='undefined'&&WAVE2_SPRITES.has(id)&&id!=='future_traffic_light'){
+  const width=newSize(id);
+  const pic=spriteOf(...spriteBox(width),()=>wave2Tile(id,1,0,0));
+  let x0=pic.W,y0=pic.H,x1=0,y1=0;
+  for(let y=0;y<pic.H;y++)for(let x=0;x<pic.W;x++)if(pic.mask[y*pic.W+x]){
+   if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+  }
+  if(x1<x0){x0=0;y0=0;x1=pic.W-1;y1=pic.H-1}
+  const cw=x1-x0+1,ch=y1-y0+1,pad=4,size=96,scale=Math.min((size-pad*2)/cw,(size-pad*2)/ch);
+  const dw=Math.max(1,Math.round(cw*scale)),dh=Math.max(1,Math.round(ch*scale));
+  const icon=surface(size,size),context=icon.getContext('2d');
+  context.imageSmoothingEnabled=false;
+  context.drawImage(pic.cv,x0,y0,cw,ch,Math.round((size-dw)/2),Math.round((size-dh)/2),dw,dh);
+  return icon;
+ }
  if(['family','stall','mart','market','pump','solar','police','bus_stop','fire','library','kinder'].includes(id)){
   const width=newSize(id);
   const pic=spriteOf(...spriteBox(width),()=>neighborhood(id,1,0,0));
@@ -143,6 +158,32 @@ function iconCanvas(id){
    poly([[4,19],[22,9],[28,12],[10,23]],'#5b6475',brown);
    for(let i=0;i<3;i++)line(8+i*6,20-i*3,10+i*6,19-i*3,'#fff3ac');
    rect(6,7,2,9,brown);framed(3,5,10,6,'#4cbb7e');rect(5,7,6,1,'#c9ffb5');dot(9,6,white);dot(9,8,white);break;
+  case 'future_asphalt_road':
+   poly([[1,18],[19,8],[31,14],[31,18],[12,28],[1,22]],'#525c6b',brown);
+   poly([[1,18],[19,7],[31,13],[12,24]],'#ecebe1',brown);
+   poly([[3,19],[21,8],[29,12],[11,23]],'#3a4454',brown);
+   for(let i=0;i<3;i++)line(8+i*6,20-i*3,10+i*6,19-i*3,'#ffd454');break;
+  case 'future_sidewalk':
+   poly([[1,18],[19,8],[31,14],[31,18],[12,28],[1,22]],'#968366',brown);
+   poly([[1,18],[19,7],[31,13],[12,24]],'#e6dcc4',brown);
+   for(let i=0;i<4;i++)line(5+i*5,20-i*2,12+i*5,24-i*2,'#bda680');
+   rect(20,5,6,6,'#5db85e');oval(23,6,4,3,'#8be068');break;
+  case 'future_bridge':
+   rect(1,19,30,9,'#2ebada');for(let i=3;i<29;i+=7)rect(i,23,4,1,'#a6f7fa');
+   poly([[2,19],[16,12],[30,19],[30,22],[2,22]],'#5e697c',brown);
+   for(let i=3;i<29;i+=4){rect(i,10+Math.abs(i-16)/4,2,10,'#c93e32')}
+   path([[2,15],[16,6],[30,15]],'#f26a40',2);break;
+  case 'future_traffic_light':
+   poly([[2,22],[16,15],[30,22],[16,29]],'#495567',brown);
+   for(let i=0;i<3;i++)line(10+i*4,24-i*2,12+i*4,25-i*2,'#fff9e2');
+   rect(10,4,2,20,brown);rect(10,4,12,2,brown);
+   framed(18,5,8,14,'#353d4a');
+   oval(22,8,2,2,'#ff4a4a');oval(22,12,2,2,'#ffd147');oval(22,16,2,2,'#49e07a');break;
+  case 'future_highway':
+   poly([[1,18],[19,8],[31,14],[31,18],[12,28],[1,22]],'#364152',brown);
+   poly([[1,18],[19,7],[31,13],[12,24]],'#2f394a',brown);
+   line(5,20,23,10,'#ffcf48');line(7,21,25,11,'#ffcf48');
+   line(3,17,19,8,'#f5f7ec');line(12,24,28,14,'#f5f7ec');break;
   case 'home':
    framed(5,14,22,14,'#ffc48a');rect(6,15,15,12,'#ffeda9');framed(21,5,4,8,'#c34632');
    poly([[2,15],[12,4],[20,4],[30,15],[29,17],[22,17],[12,9],[4,17]],'#bd3f33',brown);

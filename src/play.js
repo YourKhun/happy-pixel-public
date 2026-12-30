@@ -20,12 +20,12 @@ function updateMoveUndoUI(){
  if(el.textContent!==txt)el.textContent=txt;
 }
 function plan(points,t){
- const valid=points.filter(([x,y])=>t!=='road'||!isRoad(state.cells[key(x,y)]?.t));
+ const valid=points.filter(([x,y])=>!isDragRoad(t)||!isRoad(state.cells[key(x,y)]?.t));
  if(!valid.length){sfx('error');toast(tr('Road already exists','Jalan sudah ada'));return}
  for(const pt of valid){
   const msg=reason(state,city,...pt,t);
   if(msg){
-   if(t!=='clear'&&t!=='road')badPreview={pt,t,until:Date.now()+2200};
+   if(t!=='clear'&&!isDragRoad(t))badPreview={pt,t,until:Date.now()+2200};
    sfx('error');toast(msg);return
   }
  }
@@ -75,7 +75,7 @@ function confirmWork(action){
 function updateReviewDialog(){
  if(!pending)return;
  const job=pending,remove=job.t==='clear',isMove=job.t==='move',isBuild=!remove&&!isMove;
- const isSingleBuild=isBuild&&job.t!=='road'&&job.points[0];
+ const isSingleBuild=isBuild&&!isDragRoad(job.t)&&job.points[0];
  const errMsg=isSingleBuild?reason(state,city,job.points[0][0],job.points[0][1],job.t):'';
  const previewOnly=isSingleBuild&&!!errMsg;
  job.previewOnly=previewOnly;
@@ -136,10 +136,11 @@ function movePrompt(b,[nx,ny]){
  review({points:[[nx,ny]],t:'move',cost,from:b,fromKey},tName(b.t),b.t,notes.join(' '));
 }
 function buildPrompt(points,t){
- if(t==='road'){
+ if(isDragRoad(t)){
   const job=plan(points,t);
   if(!job)return;
-  review(job,job.points.length+tr(job.points.length===1?' road tile':' road tiles',' ruas jalan'),t);
+  const label=t==='road'?job.points.length+tr(job.points.length===1?' road tile':' road tiles',' ruas jalan'):(job.points.length>1?job.points.length+' '+tName(t):tName(t));
+  review(job,label,t);
   return
  }
  const pt=points[0];
@@ -167,7 +168,7 @@ function removePrompt(b){
  review(job,tName(b.t),b.t,cut?cut+tr(' building(s) will lose road access.',' bangunan akan kehilangan akses jalan.'):'')
 }
 function findLot(){
- const isMove=mode==='move'&&moving;
+ const isMove=mode==='move'&&moving,isBridgeTool=mode==='future_bridge';
  const w=isMove?cellSize(moving):mode&&mode!=='clear'&&mode!=='move'?newSize(mode):1;
  let best=Infinity,lot,tilePos;
  for(let i=-15;i<=15;i++)for(let j=-15;j<=15;j++){
@@ -176,14 +177,15 @@ function findLot(){
   let ok=true;
   for(let dx=0;dx<w&&ok;dx++)for(let dy=0;dy<w&&ok;dy++){
    const occ=city.occ.get(key(i+dx,j+dy));
-   if(!inside(i+dx,j+dy)||river(i+dx,j+dy)||lockedLand(i+dx,j+dy,state)||(occ&&(!isMove||occ!==moving)))ok=false;
+   const badWater=isBridgeTool?!river(i+dx,j+dy):river(i+dx,j+dy);
+   if(!inside(i+dx,j+dy)||badWater||lockedLand(i+dx,j+dy,state)||(occ&&(!isMove||occ!==moving)))ok=false;
   }
   if(!ok)continue;
   if(guideTarget&&i===guideTarget[0]&&j===guideTarget[1])continue;
   const [x,y]=coords(i+(w-1)/2,j+(w-1)/2),d=Math.hypot(x-camera.x,y-camera.y);
   if(d<best&&d>15){best=d;lot=[x,y];tilePos=[i,j]}
  }
- if(!lot){toast(tr('Extend roads to open new '+w+'×'+w+' land','Perluas jalan untuk membuka lahan '+w+'×'+w+' baru'));return}
+ if(!lot){toast(isBridgeTool?tr('Build a road to the riverbank first','Sambungkan jalan ke tepi sungai dahulu'):tr('Extend roads to open new '+w+'×'+w+' land','Perluas jalan untuk membuka lahan '+w+'×'+w+' baru'));return}
  if(guideTarget){focusGuideSpot(tilePos);return}
  [camera.x,camera.y]=lot;cursor=null;
 }
@@ -296,7 +298,7 @@ function handle(action){
   case 'claimOffline':claimOfflineReward();break;
   case 'installPWA':installPWA();break;
   case 'quest':sfx('tap');openMission();break;
-  case 'go':sfx('tap');closeDialog();if(q.tool){choose(q.tool);if(innerWidth<611&&mode!=='road')findLot()}else if(state.quest===4){choose(null);toast(tr('Tap a house, shop, or service building to upgrade it.','Ketuk rumah, toko, atau layanan untuk meningkatkannya.'))}else manage();break;
+  case 'go':sfx('tap');closeDialog();if(q.tool){choose(q.tool);if(levelLocked(q.tool,city.level))toast(tr('Unlocks at level ','Terbuka di level ')+buildingById[q.tool].level);else if(innerWidth<611&&!isDragRoad(mode))findLot()}else if(state.quest===4){choose(null);toast(tr('Tap a house, shop, or service building to upgrade it.','Ketuk rumah, toko, atau layanan untuk meningkatkannya.'))}else manage();break;
   case 'claim':{
    const cid='quest-'+state.quest;
    if(q?.ready&&!hasClaimed(cid)){

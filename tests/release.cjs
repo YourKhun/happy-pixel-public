@@ -178,13 +178,26 @@ async function run(){
    }
    for(const b of buildings){
     const id=b.id;
-    if(b.wave>1){
+    if(b.wave>ACTIVE_WAVE){
      if(!reason(state,city,0,1,id)||footprintPreview(state,city,0,1,id).some(p=>p.ok))throw Error('Lock '+id);
      setCell(state,0,1,id);
      if(state.cells['0,1'])throw Error('Placed '+id);
     }
-    if(b.wave!==1)continue;
+    if(b.wave!==1&&b.wave!==2)continue;
     if(b.level>1&&!reason({...state,xp:0},{...city,level:1},0,1,id))throw Error('Level gate '+id);
+    if(id==='future_bridge'){
+     if(!reason(state,city,0,1,id))throw Error('Bridge allowed on land');
+     setCell(state,0,-1,'road');setCell(state,0,-2,'road');setCell(state,0,-3,'road');changed();
+     if(!footprintPreview(state,city,0,-4,id).every(p=>p.ok))throw Error('Bridge invalid on river');
+     handle('tool-'+id);buildPrompt([[0,-4]],id);handle('confirmBuild');choose(null);
+     const cell=state.cells['0,-4'];
+     if(cell?.t!==id||!tile(0,-4).floor)throw Error('Build '+id);
+     if(canMoveBuilding(city,cell))throw Error('Bridge movable');
+     inspect(cell);closeDialog();done.push(id);
+     if(reason(state,city,0,-4,'clear'))throw Error('Bridge not removable');
+     delete state.cells['0,-4'];delete state.cells['0,-3'];delete state.cells['0,-2'];delete state.cells['0,-1'];changed();
+     continue;
+    }
     if(!footprintPreview(state,city,0,1,id).every(p=>p.ok))throw Error('Invalid preview '+id);
     if(footprintPreview(state,city,0,0,id).every(p=>p.ok))throw Error('Occupied '+id);
     handle('tool-'+id);buildPrompt([[0,1]],id);handle('confirmBuild');choose(null);
@@ -192,15 +205,32 @@ async function run(){
     if(cell?.t!==id||cellSize(cell)!==b.size)throw Error('Build '+id);
     for(let l=1;l<=b.max;l++){
      cell.l=l;
-     const pic=tile(0,1).pic;
-     if(!pic||pic.start>=pic.H||!pic.mask.some(Boolean))throw Error('Missing sprite '+id);
-     if(b.tap&&tapUnit(cell)!==b.tap[l-1])throw Error('Tap rates '+id);
-     const fee=b.kind==='D'?0:Math.round(b.price*[0,.1,.15,.2][l]);
-     if(moveCost(cell)!==fee)throw Error('Fee '+id);
+     const info=tile(0,1);
+     if(isDragRoad(id)){
+      if(!info.floor)throw Error('Missing floor '+id);
+      if(id==='future_traffic_light'&&(!info.pic||info.pic.start>=info.pic.H||!info.pic.mask.some(Boolean)))throw Error('Missing sprite '+id);
+      if(canMoveBuilding(city,cell))throw Error('Road movable '+id);
+     }else{
+      const pic=info.pic;
+      if(!pic||pic.start>=pic.H||!pic.mask.some(Boolean))throw Error('Missing sprite '+id);
+      if(b.tap&&tapUnit(cell)!==b.tap[l-1])throw Error('Tap rates '+id);
+      const fee=b.kind==='D'?0:Math.round(b.price*[0,.1,.15,.2][l]);
+      if(moveCost(cell)!==fee)throw Error('Fee '+id);
+     }
     }
     inspect(cell);closeDialog();done.push(id);
     delete state.cells['0,1'];changed();
    }
+   // North bank lock at Lv 1-2, unlock at Lv 3 with bridge crossing
+   if(!lockedLand(0,-6,{...fresh(),xp:0})||!lockedLand(0,-6,{...fresh(),xp:199}))throw Error('North bank unlocked too early');
+   if(lockedLand(0,-6,{...fresh(),xp:200}))throw Error('North bank still locked at Lv 3');
+   setCell(state,0,-1,'road');setCell(state,0,-2,'road');setCell(state,0,-3,'road');
+   setCell(state,0,-4,'future_bridge');setCell(state,0,-5,'future_bridge');
+   setCell(state,0,-6,'road');setCell(state,1,-6,'home');setCell(state,1,1,'pump');setCell(state,2,1,'power');changed();
+   if(city.inactive.size||!city.net.has('0,-6'))throw Error('Bridge did not carry services across river');
+   delete state.cells['0,-1'];delete state.cells['0,-2'];delete state.cells['0,-3'];
+   delete state.cells['0,-4'];delete state.cells['0,-5'];delete state.cells['0,-6'];
+   delete state.cells['1,-6'];delete state.cells['1,1'];delete state.cells['2,1'];changed();
    setCell(state,0,1,'home');setCell(state,1,1,'pump');changed();
    advance(state,60);
    if(!city.inactive.size||state.cells['0,1'].bank)throw Error('Missing power');
@@ -210,10 +240,10 @@ async function run(){
    delete state.cells['1,0'];changed();render();
    if(!city.inactive.size||readyToCollect(home))throw Error('Disconnected road');
    const old={...fresh(),version:2,cells:{'0,1':{x:0,y:1,t:'cafe',l:2}}};
-   return [done.length,locks.size,cellSize(decodeCity(old).cells['0,1']),newSize('cafe')];
+   return [done.length,locks.size,Object.keys(lockedTeasers).length,missions.length,cellSize(decodeCity(old).cells['0,1']),newSize('cafe')];
   });
-  assert.deepEqual(checked,[24,82,1,2]);
-  console.log('PASS 24 buildings, upgrades, costs, 82 locks, services, legacy footprint');
+  assert.deepEqual(checked,[51,16,55,15,1,2]);
+  console.log('PASS 51 buildings, upgrades, costs, 16 visible / 55 total locks, bridge & north bank Lv.3, 15 missions, services, legacy footprint');
   await page.waitForFunction(()=>!savePending);
   const backupMoney=await page.evaluate(async()=>{
    state.money=7890;await save();state.money=8001;await save();

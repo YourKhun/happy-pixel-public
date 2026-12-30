@@ -35,14 +35,14 @@ function spriteBox(w){
 function tile(x,y){
  const occ=city.occ.get(key(x,y)),b=state.cells[key(x,y)]||null;
  const t=occ?.t||(river(x,y)?'river':'empty'),l=b?.l||occ?.l||1,w=b?cellSize(b):1;
- const mask=t==='road'?dirs.reduce((n,[a,d],i)=>n|(isRoad(state.cells[key(x+a,y+d)]?.t)<<i),0):t==='bridge'?y+5:0;
+ const mask=isDragRoad(t)?dirs.reduce((n,[a,d],i)=>n|(isRoad(state.cells[key(x+a,y+d)]?.t)<<i),0):isBridge(t)?y+5:0;
  const bare=t==='empty'&&!city.v1;
  const groundType=bare?'grass':t;
  const k=hash(x,y),id=groundType+'.'+mask+'.'+k%6;
  if(!groundCache.has(id))groundCache.set(id,imageOf(104,76,52,46,()=>{seed=17+9173*(k%6);ground(groundType,mask)}));
  const tier=b&&b.t==='hall'?hallTier(city.level):1;
  const yr=b&&b.t==='xmas_tree'?(b.year||2026):0;
- const drawSprite=(t==='empty'&&!bare)||(b&&!isRoad(b.t));
+ const drawSprite=(t==='empty'&&!bare)||(b&&(!isRoad(b.t)||b.t==='future_traffic_light'));
  let pic;
  if(drawSprite){
   const [W,H,ax,ay]=spriteBox(w);
@@ -86,9 +86,9 @@ function render(pilot=false){
    if(typeof lockedLand==='function'&&inside(i,j)&&lockedLand(i,j,state)&&cell.t==='empty'){
     poly([[x,y-23],[x+46,y],[x,y+23],[x-46,y]],'rgba(42,64,96,.18)');
    }
-   if((j===-3||j===-6)&&state.cells[key(i,j===-3?-4:-5)]?.t!=='bridge')shore.push(cell);
+   if((j===-3||j===-6)&&!isBridge(state.cells[key(i,j===-3?-4:-5)]?.t))shore.push(cell);
    if(cell.t==='river')waves.push(cell);
-   if(cell.t==='road'){
+   if(cell.t==='road'||cell.t==='future_asphalt_road'||cell.t==='future_sidewalk'){
     for(const [di,dj] of [[0,1],[1,0],[0,-1],[-1,0]]){
      const nb=city.occ.get(key(i+di,j+dj));
      if(!nb||isRoad(nb.t))continue;
@@ -103,7 +103,7 @@ function render(pilot=false){
      items.push({y:y+sy,run:()=>g.drawImage(groundCache.get(id),x+sx-18,y+sy-45)});
     }
    }
-   if(cell.t==='road'&&(hash(i,j)%4===1||i===-1&&j===2)){
+   if((cell.t==='road'||cell.t==='future_asphalt_road'||cell.t==='future_highway')&&(hash(i,j)%4===1||i===-1&&j===2)){
     if(!isRoad(state.cells[key(i,j+1)]?.t))items.push({y:y+10,run:()=>{lamp(x-21,y+10);lights.push([x-21,y-5])}});
     else if(!isRoad(state.cells[key(i+1,j)]?.t))items.push({y:y+10,run:()=>{lamp(x+21,y+10);lights.push([x+21,y-5])}})
    }
@@ -128,7 +128,7 @@ function render(pilot=false){
  if(city.v1)boat(bx,by+Math.round(Math.sin(time*2)));
  for(const ob of items){
   const c=ob.cell;
-  if(!c?.b||isRoad(c.t)||['park','love','fountain','xmas_tree','bundaran_hi'].includes(c.t))continue;
+  if(!c?.b||isRoad(c.t)||decorTypes.has(c.t))continue;
   const X=c.cx,Y=c.cy,sw=c.w,L=(['office','flat'].includes(c.t)?23:13)*sw;
   poly([[X-32*sw,Y],[X,Y+15*sw],[X+30*sw+L,Y+2*sw],[X+L+30*sw,Y-L*.55],[X+6*sw,Y-17*sw-L*.5]],'#27366436')
  }
@@ -155,7 +155,7 @@ function render(pilot=false){
     const [tx,ty]=project(c.x,c.y);
     const dm=[[tx,ty-23],[tx+46,ty],[tx,ty+23],[tx-46,ty]];
     poly(dm,meta.color+(edge?'44':'20'),edge?meta.edge+'bb':meta.color+'30');
-    if(isFlow&&c.t==='road'&&((Math.round(dist*2)-flowStep)%4+4)%4===0){
+    if(isFlow&&isRoad(c.t)&&((Math.round(dist*2)-flowStep)%4+4)%4===0){
      oval(tx,ty,4,3,meta.edge);oval(tx,ty,3,2,meta.color);dot(tx,ty-1,'#ffffff');
     }
    }
@@ -163,42 +163,48 @@ function render(pilot=false){
   // Draw utility/service coverage radius when placing, moving, or inspecting
   if(pending?.t==='move'&&pending.from&&pending.points[0]&&utilityRangeMeta[pending.from.t]){
    drawRangeOverlay(pending.points[0][0],pending.points[0][1],cellSize(pending.from),pending.from.t,pending.from.l);
-  }else if(pending&&pending.t!=='road'&&pending.t!=='clear'&&pending.t!=='move'&&pending.points[0]&&utilityRangeMeta[pending.t]){
+  }else if(pending&&!isDragRoad(pending.t)&&pending.t!=='future_bridge'&&pending.t!=='clear'&&pending.t!=='move'&&pending.points[0]&&utilityRangeMeta[pending.t]){
    drawRangeOverlay(pending.points[0][0],pending.points[0][1],newSize(pending.t),pending.t,1);
   }else if(mode==='move'&&moving&&utilityRangeMeta[moving.t]){
    const pv=cursor||[moving.x,moving.y];
    drawRangeOverlay(pv[0],pv[1],cellSize(moving),moving.t,moving.l);
-  }else if(mode&&mode!=='road'&&mode!=='clear'&&mode!=='move'&&utilityRangeMeta[mode]){
+  }else if(mode&&!isDragRoad(mode)&&mode!=='future_bridge'&&mode!=='clear'&&mode!=='move'&&utilityRangeMeta[mode]){
    const pv=cursor||(badPreview&&badPreview.t===mode&&Date.now()<badPreview.until?badPreview.pt:null);
    if(pv)drawRangeOverlay(pv[0],pv[1],newSize(mode),mode,1);
   }else if(!mode&&!pending&&selected&&utilityRangeMeta[selected.t]){
    drawRangeOverlay(selected.x,selected.y,cellSize(selected),selected.t,selected.l);
   }
  const marked=new Set((pending?.points||stroke).map(([i,j])=>key(i,j)));
- if(cursor&&mode==='road')marked.add(key(...cursor));
+ if(cursor&&isDragRoad(mode))marked.add(key(...cursor));
  for(const c of tiles){
   const {x:i,y:j,X:x,Y:y,t}=c;
-  if(!inside(i,j)||river(i,j))continue;
+  const allowRiver=mode==='future_bridge'||pending?.t==='future_bridge';
+  if(!inside(i,j)||(river(i,j)&&!allowRiver))continue;
   if(pending){
-   if(pending.t==='road'&&marked.has(key(i,j))){
+   if(isDragRoad(pending.t)&&marked.has(key(i,j))){
     const mask=dirs.reduce((n,[a,b],d)=>{
      const k=key(i+a,j+b);
      return n|((marked.has(k)||isRoad(state.cells[k]?.t))<<d)
     },0);
-    const id='preview-road-'+mask;
-    if(!groundCache.has(id))groundCache.set(id,imageOf(104,76,52,46,()=>street(mask)));
+    const id='preview-'+pending.t+'-'+mask;
+    if(!groundCache.has(id))groundCache.set(id,imageOf(104,76,52,46,()=>ground(pending.t,mask)));
+    g.drawImage(groundCache.get(id),x-52,y-46);
+    drawTileBox(i,j,'#ffef732e','#965324','#ffe959');
+   }else if(pending.t==='future_bridge'&&marked.has(key(i,j))){
+    const id='preview-bridge-'+(j+5);
+    if(!groundCache.has(id))groundCache.set(id,imageOf(104,76,52,46,()=>ground('future_bridge',j+5)));
     g.drawImage(groundCache.get(id),x-52,y-46);
     drawTileBox(i,j,'#ffef732e','#965324','#ffe959');
    }
    continue
   }
   if(mode&&mode!=='clear'&&mode!=='move'){
-   const active=mode==='road'&&marked.has(key(i,j));
+   const active=isDragRoad(mode)&&marked.has(key(i,j));
    const ok=!reason(state,city,i,j,mode);
    if(active||ok){
     const col=active?(ok?'#6ae86a':'#ff665c'):'#fffcdc';
     poly([[x,y-23],[x+46,y],[x,y+23],[x-46,y]],active?col+'99':'#faffca2b',active?col:'#f5ffbfad');
-    if(ok&&t==='empty'&&!active){
+    if(ok&&(t==='empty'||(mode==='future_bridge'&&t==='river'))&&!active){
      oval(x,y,8,8,'#458758');oval(x,y,7,7,'#66be56');
      rect(x-5,y-1,11,3,'#ffffdd');rect(x-1,y-5,3,11,'#ffffdd')
     }
@@ -223,7 +229,7 @@ function render(pilot=false){
    for(let dx=0;dx<sw;dx++)for(let dy=0;dy<sw;dy++)drawTileBox(pending.from.x+dx,pending.from.y+dy,'#ffd86b44','#b87b24');
    const cells=moveFootprintPreview(state,city,pending.from,pending.points[0][0],pending.points[0][1]);
    for(const c of cells)drawTileBox(c.x,c.y,c.ok?'#4be36666':'#ff413f88',c.ok?'#1f7a38':'#b82534',c.ok?'#9cff9c':'#ff7476');
-  }else if(pending.t!=='road'&&pending.points[0]){
+  }else if(!isDragRoad(pending.t)&&pending.points[0]){
    const cells=footprintPreview(state,city,pending.points[0][0],pending.points[0][1],pending.t);
    for(const c of cells)drawTileBox(c.x,c.y,c.ok?'#4be36666':'#ff413f88',c.ok?'#1f7a38':'#b82534',c.ok?'#9cff9c':'#ff7476');
   }
@@ -243,7 +249,7 @@ function render(pilot=false){
     for(let dx=0;dx<sw;dx++)for(let dy=0;dy<sw;dy++)drawTileBox(b.x+dx,b.y+dy,'#4ec7d866','#1c6d7a','#9ef6ff');
    }else if(b)drawTileBox(cursor[0],cursor[1],'#ff765f55','#ff765f');
   }
- }else if(mode&&mode!=='road'&&cursor){
+ }else if(mode&&!isDragRoad(mode)&&cursor){
   if(mode==='clear'){
    const b=city.occ.get(key(...cursor));
    if(b){
@@ -254,7 +260,7 @@ function render(pilot=false){
    const cells=footprintPreview(state,city,cursor[0],cursor[1],mode);
    for(const c of cells)drawTileBox(c.x,c.y,c.ok?'#4be36675':'#ff413f88',c.ok?'#1f7a38':'#a61d2e',c.ok?'#9dff9c':'#ff8587');
   }
- }else if(mode&&mode!=='road'&&mode!=='clear'&&badPreview&&badPreview.t===mode&&Date.now()<badPreview.until){
+ }else if(mode&&!isDragRoad(mode)&&mode!=='clear'&&badPreview&&badPreview.t===mode&&Date.now()<badPreview.until){
   const cells=footprintPreview(state,city,badPreview.pt[0],badPreview.pt[1],mode);
   for(const c of cells)drawTileBox(c.x,c.y,c.ok?'#4be36675':'#ff413f88',c.ok?'#1f7a38':'#a61d2e',c.ok?'#9dff9c':'#ff8587');
  }else if(!mode&&selected){

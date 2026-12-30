@@ -1,18 +1,18 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "date": "2026-12-30",
   "notes": [
-    "Ketuk Ambil Semua untuk memanen koin dari seluruh kota.",
-    "Simpanan kini diperiksa dan punya cadangan otomatis.",
-    "Bangun 11 bangunan baru, mulai dari warung hingga perpustakaan.",
-    "Kabel dan pipa mengikuti jalan yang terhubung.",
-    "Pilih waktu untuk memuat ulang saat ada pembaruan."
+    "Aktifkan 27 bangunan baru Wave 2 (jalan, jembatan, rumah, usaha, layanan, dan taman).",
+    "Jembatan & lahan seberang sungai kini terbuka otomatis di Level 3.",
+    "Menu bangun lebih rapi: hanya menampilkan item aktif dan pratinjau Wave 3.",
+    "Tambahan Misi 11–15 hingga target 1.200 warga.",
+    "Semua simpanan v1/v2/v3 tetap aman dan kompatibel."
   ],
   "notes_en": [
-    "Tap Collect all to harvest coins across the city.",
-    "Saves are verified and backed up automatically.",
-    "Build 11 new buildings, from a food stall to a library.",
-    "Cables and pipes follow connected roads.",
-    "Choose when to reload for updates."
+    "Activated 27 new Wave 2 buildings (roads, bridges, homes, shops, services, and parks).",
+    "Bridges and the north bank now unlock automatically at City Level 3.",
+    "Cleaner build menu showing active items and next-wave teasers only.",
+    "Added Quests 11–15 leading up to 1,200 residents.",
+    "All existing v1/v2/v3 saves remain safe and compatible."
   ]
 }

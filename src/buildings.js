@@ -31,33 +31,33 @@ const buildings=[
  {id:"bridge",name:"Jembatan",en:"Bridge",size:1,level:1,price:0,tap:null,max:1,kind:"U",group:null,wave:0,stats:{},desc:"Penghubung dua sisi sungai.",descEn:"Connects both sides of the river."},
  {id:"move",name:"Pindah",en:"Move",size:1,level:1,price:0,tap:null,max:1,kind:"tool",group:"Pindah",wave:0,stats:{},desc:"Pindahkan bangunan ke lokasi baru tanpa mereset level atau koin.",descEn:"Relocate a building without resetting level or coins."},
  {id:"clear",name:"Bongkar",en:"Remove",size:1,level:1,price:0,tap:null,max:1,kind:"tool",group:"Bongkar",wave:0,stats:{},desc:"Kembalikan 50% dari biaya konstruksi.",descEn:"Refunds 50% of construction cost."},
- {id:"future_cherry_tree",name:"Pohon sakura",en:"Cherry tree",size:1,level:2,kind:"D",group:"Taman",wave:2},
- {id:"future_bench",name:"Bangku taman",en:"Bench",size:1,level:3,kind:"D",group:"Taman",wave:2},
- {id:"future_streetlight",name:"Lampu hias",en:"Streetlight",size:1,level:3,kind:"D",group:"Taman",wave:2},
- {id:"future_asphalt_road",name:"Jalan aspal",en:"Asphalt road",size:1,level:2,kind:"U",group:"Jalan",wave:2},
- {id:"future_sidewalk",name:"Trotoar",en:"Sidewalk",size:1,level:2,kind:"U",group:"Jalan",wave:2},
- {id:"future_bridge",name:"Jembatan",en:"Bridge",size:1,level:3,kind:"U",group:"Jalan",wave:2},
- {id:"future_traffic_light",name:"Lampu lalu lintas",en:"Traffic light",size:1,level:4,kind:"U",group:"Jalan",wave:2},
- {id:"future_flower_garden",name:"Taman bunga",en:"Flower garden",size:1,level:4,kind:"D",group:"Taman",wave:2},
- {id:"future_garden_home",name:"Rumah dengan taman",en:"Garden home",size:2,level:4,kind:"K",group:"Hunian",wave:2},
- {id:"future_boarding_house",name:"Kos-kosan",en:"Boarding house",size:2,level:4,kind:"K",group:"Hunian",wave:2},
- {id:"future_flats",name:"Rumah susun",en:"Flats",size:2,level:5,kind:"K",group:"Hunian",wave:2},
- {id:"future_playground",name:"Taman bermain",en:"Playground",size:2,level:5,kind:"D",group:"Taman",wave:2},
- {id:"future_ice_cream_stand",name:"Kedai es krim",en:"Ice cream stand",size:1,level:5,kind:"K",group:"Bisnis",wave:2},
- {id:"future_florist",name:"Toko bunga",en:"Florist",size:1,level:5,kind:"K",group:"Bisnis",wave:2},
- {id:"future_highway",name:"Jalan raya",en:"Highway",size:1,level:5,kind:"U",group:"Jalan",wave:2},
- {id:"future_restaurant",name:"Restoran",en:"Restaurant",size:2,level:6,kind:"K",group:"Bisnis",wave:2},
- {id:"future_bookstore",name:"Toko buku",en:"Bookstore",size:1,level:6,kind:"K",group:"Bisnis",wave:2},
- {id:"future_boutique",name:"Butik",en:"Boutique",size:1,level:6,kind:"K",group:"Bisnis",wave:2},
- {id:"future_treehouse",name:"Rumah pohon",en:"Treehouse",size:1,level:6,kind:"D",group:"Taman",wave:2},
- {id:"future_gazebo",name:"Gazebo",en:"Gazebo",size:1,level:6,kind:"D",group:"Taman",wave:2},
- {id:"future_fish_pond",name:"Kolam ikan",en:"Fish pond",size:2,level:6,kind:"D",group:"Taman",wave:2},
- {id:"future_fishing_pier",name:"Dermaga pemancingan",en:"Fishing pier",size:2,level:6,kind:"D",group:"Taman",wave:2},
- {id:"future_parking_lot",name:"Parkiran",en:"Parking lot",size:2,level:6,kind:"U",group:"Layanan",wave:2},
- {id:"future_post_office",name:"Kantor pos",en:"Post office",size:1,level:6,kind:"U",group:"Layanan",wave:2},
- {id:"future_salon",name:"Salon",en:"Salon",size:1,level:7,kind:"K",group:"Bisnis",wave:2},
- {id:"future_garage",name:"Bengkel",en:"Garage",size:2,level:7,kind:"K",group:"Bisnis",wave:2},
- {id:"future_statue",name:"Patung",en:"Statue",size:1,level:7,kind:"D",group:"Taman",wave:2},
+ {id:"future_cherry_tree",name:"Pohon sakura",en:"Cherry tree",size:1,level:2,price:180,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:45,cost:2},desc:"Pohon sakura rindang untuk memperindah sudut kota.",descEn:"Blossoming cherry tree to brighten street corners."},
+ {id:"future_bench",name:"Bangku taman",en:"Bench",size:1,level:3,price:140,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:35,cost:1},desc:"Bangku kayu taman tempat warga bersantai sejenak.",descEn:"Wooden park bench where citizens pause and relax."},
+ {id:"future_streetlight",name:"Lampu hias",en:"Streetlight",size:1,level:3,price:160,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:30,use:1,cost:2},desc:"Lampu jalan hias yang menerangi kota saat malam.",descEn:"Ornate streetlamp that glows warmly at night."},
+ {id:"future_asphalt_road",name:"Jalan aspal",en:"Asphalt road",size:1,level:2,price:80,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{cost:2},desc:"Jalan aspal rapi untuk menghubungkan kawasan kota.",descEn:"Smooth paved asphalt road linking city districts."},
+ {id:"future_sidewalk",name:"Trotoar",en:"Sidewalk",size:1,level:2,price:70,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{green:15,cost:1},desc:"Jalur pejalan kaki berbatu yang asri dan nyaman.",descEn:"Cozy cobblestone walkway that adds greenery."},
+ {id:"future_bridge",name:"Jembatan",en:"Bridge",size:1,level:3,price:180,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{cost:2},desc:"Pasang di petak sungai untuk membuka jalan ke seberang.",descEn:"Place on river tiles to link roads across the water."},
+ {id:"future_traffic_light",name:"Lampu lalu lintas",en:"Traffic light",size:1,level:4,price:160,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{cost:3},desc:"Persimpangan dengan lampu lalu lintas dan zebra cross.",descEn:"Intersection tile with overhead traffic signals and crosswalks."},
+ {id:"future_flower_garden",name:"Taman bunga",en:"Flower garden",size:1,level:4,price:320,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:90,cost:5},desc:"Hamparan bunga warna-warni yang menyegarkan mata.",descEn:"Colorful flower beds bringing vibrant charm."},
+ {id:"future_garden_home",name:"Rumah dengan taman",en:"Garden home",size:2,level:4,price:1150,tap:[4,7,11],max:3,kind:"K",group:"Hunian",wave:2,stats:{beds:48,green:55,use:4,cost:9},desc:"Rumah asri berhalaman luas untuk 48 warga sekaligus menambah ruang hijau.",descEn:"Spacious garden home for 48 residents with greenery."},
+ {id:"future_boarding_house",name:"Kos-kosan",en:"Boarding house",size:2,level:4,price:980,tap:[4,7,11],max:3,kind:"K",group:"Hunian",wave:2,stats:{beds:56,use:5,cost:11},desc:"Kos-kosan nyaman dua lantai untuk 56 warga pekerja.",descEn:"Cozy two-story boarding house for 56 residents."},
+ {id:"future_flats",name:"Rumah susun",en:"Flats",size:2,level:5,price:1450,tap:[4,7,12],max:3,kind:"K",group:"Hunian",wave:2,stats:{beds:92,use:9,cost:20},desc:"Rumah susun bertingkat berkapasitas tinggi untuk 92 warga.",descEn:"High-capacity multi-story flats for 92 residents."},
+ {id:"future_playground",name:"Taman bermain",en:"Playground",size:2,level:5,price:680,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:165,cost:9},desc:"Taman bermain ceria dengan perosotan dan ayunan.",descEn:"Cheerful playground with slides and swings."},
+ {id:"future_ice_cream_stand",name:"Kedai es krim",en:"Ice cream stand",size:1,level:5,price:520,tap:[3,5,8],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:12,use:2,tax:58,green:15},desc:"Kedai es krim manis dengan 12 lowongan kerja.",descEn:"Sweet ice cream kiosk with 12 local jobs."},
+ {id:"future_florist",name:"Toko bunga",en:"Florist",size:1,level:5,price:580,tap:[3,6,9],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:14,use:2,tax:64,green:30},desc:"Toko bunga segar dengan 14 lowongan dan nuansa hijau.",descEn:"Fresh flower boutique with 14 jobs and garden charm."},
+ {id:"future_highway",name:"Jalan raya",en:"Highway",size:1,level:5,price:220,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{cost:4},desc:"Jalan raya lebar berlajur ganda untuk lalu lintas padat.",descEn:"Wide multi-lane expressway for busy city routes."},
+ {id:"future_restaurant",name:"Restoran",en:"Restaurant",size:2,level:6,price:1350,tap:[7,12,18],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:38,use:5,tax:126},desc:"Restoran keluarga hangat dengan 38 lowongan kerja.",descEn:"Warm family restaurant creating 38 jobs."},
+ {id:"future_bookstore",name:"Toko buku",en:"Bookstore",size:1,level:6,price:720,tap:[4,7,11],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:16,edu:45,use:2,tax:78},desc:"Toko buku cozy dengan 16 lowongan dan bonus pendidikan.",descEn:"Cozy bookstore with 16 jobs and an education boost."},
+ {id:"future_boutique",name:"Butik",en:"Boutique",size:1,level:6,price:840,tap:[5,8,13],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:18,use:3,tax:90},desc:"Butik busana bergaya dengan 18 lowongan kerja.",descEn:"Stylish fashion boutique offering 18 jobs."},
+ {id:"future_treehouse",name:"Rumah pohon",en:"Treehouse",size:1,level:6,price:480,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:115,cost:6},desc:"Rumah pohon mungil di rimbunnya dahan hijau.",descEn:"Whimsical timber treehouse nestled in lush branches."},
+ {id:"future_gazebo",name:"Gazebo",en:"Gazebo",size:1,level:6,price:420,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:105,cost:5},desc:"Gazebo taman teduh untuk berteduh dan berbincang.",descEn:"Shaded garden pavilion for peaceful gatherings."},
+ {id:"future_fish_pond",name:"Kolam ikan",en:"Fish pond",size:2,level:6,price:760,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:185,cost:10},desc:"Kolam ikan koi jernih dengan jembatan kayu mungil.",descEn:"Serene koi pond with lily pads and a wooden footbridge."},
+ {id:"future_fishing_pier",name:"Dermaga pemancingan",en:"Fishing pier",size:2,level:6,price:820,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:195,cost:11},desc:"Dermaga kayu santai untuk memancing di tepi air.",descEn:"Scenic wooden pier for relaxing lakeside fishing."},
+ {id:"future_parking_lot",name:"Parkiran",en:"Parking lot",size:2,level:6,price:950,tap:null,max:3,kind:"U",group:"Layanan",wave:2,stats:{jobs:8,use:2,cost:11},desc:"Area parkir tertata yang mendukung kenyamanan layanan kota.",descEn:"Organized parking plaza supporting local city services."},
+ {id:"future_post_office",name:"Kantor pos",en:"Post office",size:1,level:6,price:1050,tap:null,max:3,kind:"U",group:"Layanan",wave:2,stats:{jobs:16,use:3,cost:15},desc:"Kantor pos kota dengan 16 lowongan dan bonus layanan warga.",descEn:"Civic post office with 16 jobs and local service boost."},
+ {id:"future_salon",name:"Salon",en:"Salon",size:1,level:7,price:920,tap:[5,9,14],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:20,use:3,tax:98},desc:"Salon dan pangkas rambut modern dengan 20 lowongan.",descEn:"Modern beauty salon and barbershop with 20 jobs."},
+ {id:"future_garage",name:"Bengkel",en:"Garage",size:2,level:7,price:1600,tap:[8,14,22],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:50,use:6,tax:152},desc:"Bengkel otomotif lengkap dengan 50 lowongan kerja.",descEn:"Full-service auto garage providing 50 jobs."},
+ {id:"future_statue",name:"Patung",en:"Statue",size:1,level:7,price:620,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:145,cost:7},desc:"Patung monumen kota di atas pelataran marmer.",descEn:"Civic monument sculpture on a marble plaza."},
  {id:"future_hospital",name:"Rumah sakit",en:"Hospital",size:3,level:6,kind:"U",group:"Layanan",wave:3},
  {id:"factory_s",name:"Pabrik",en:"Factory",size:3,level:6,kind:"K",group:"Bisnis",wave:3},
  {id:"future_mall",name:"Mall",en:"Mall",size:3,level:7,kind:"K",group:"Bisnis",wave:3},
@@ -114,6 +114,11 @@ const buildings=[
  {id:"future_stadium",name:"Stadion",en:"Stadium",size:4,level:10,kind:"D",group:"Taman",wave:5},
  {id:"future_happy_pixel_monument",name:"Monumen Happy Pixel",en:"Happy Pixel Monument",size:3,level:10,kind:"D",group:"Taman",wave:5}
 ];
+const ACTIVE_WAVE=2;
+const ROAD_TYPES=new Set(['road','bridge','future_asphalt_road','future_sidewalk','future_bridge','future_traffic_light','future_highway']);
+const isRoad=t=>ROAD_TYPES.has(t);
+const isBridge=t=>t==='bridge'||t==='future_bridge';
+const isDragRoad=t=>isRoad(t)&&!isBridge(t);
 const buildingById=Object.fromEntries(buildings.map(b=>[b.id,b]));
 const types={},enTypes={},tapRates={},tileSizes={},lockedTeasers={},decorTypes=new Set();
 const groups={Jalan:[],Hunian:[],Bisnis:[],Layanan:[],Taman:[],Pindah:[],Bongkar:[]};
@@ -122,7 +127,7 @@ for(const b of buildings){
  enTypes[b.id]=[b.en,b.descEn||'Coming soon'];
  tileSizes[b.id]=b.size;
  if(b.group)groups[b.group].push(b.id);
- if(b.wave>1)lockedTeasers[b.id]={lvl:b.level,wave:b.wave};
+ if(b.wave>ACTIVE_WAVE)lockedTeasers[b.id]={lvl:b.level,wave:b.wave};
  if(b.tap)tapRates[b.id]=[0,...b.tap];
  if(b.kind==='D')decorTypes.add(b.id);
 }

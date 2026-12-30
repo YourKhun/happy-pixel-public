@@ -2,9 +2,25 @@
 
 Diperbarui 30 Desember 2026. Ini **edisi Public**, bukan Happy Pixel v6.6 atau proyek Coffin. Untuk melanjutkan pekerjaan, mulai dari [HANDOFF.md](HANDOFF.md).
 
-## v1.1.0 · 30 Desember 2026
+## v1.2.0 · 30 Desember 2026
 
 Status: **siap lokal (belum di-push ke GitHub, belum diunggah ke itch.io, belum dipublikasikan)**.
+
+- **Wave 2 aktif (`src/buildings.js`, `src/wave2.js`, `src/pixel.js`, `src/props.js`, `src/icons.js`, `src/world.js`, `src/life.js`):** 27 bangunan, jalan, jembatan, layanan, dan dekorasi baru aktif (total **51 bangunan aktif**: 24 Wave 1 + 27 Wave 2) dengan harga, tarif ketuk, biaya pindah, statistik, deskripsi EN/ID, sprite isometrik pixel art baru (sadar musim salju & glow malam), serta ikon auto-crop tajam.
+- **Jalan, jembatan & seberang sungai (`src/model.js`, `src/storage.js`, `src/play.js`, `src/touch.js`, `src/audio.js`):** kelima tipe jalan/jembatan Wave 2 (`future_asphalt_road`, `future_sidewalk`, `future_bridge`, `future_traffic_light`, `future_highway`) tergabung ke jaringan jalan (`isRoad` / `isDragRoad` / `isBridge`), mengalirkan pulsa listrik/air, dan mendukung drag-to-build untuk jalan non-jembatan. **`future_bridge`** dapat dipasang di petak sungai (`y === -4` / `-5`) yang terhubung jalan dan dapat dibongkar kembali (jembatan V1 lama tetap terlindungi). **Seberang sungai (`y <= -6`) terbuka otomatis di Level 3** (papan kunci hilang otomatis di Lv. 3+ dan tetap terbuka untuk save V1).
+- **Menu bangun lebih rapi (`src/game.js`):** `#build` kini hanya menampilkan bangunan aktif (`wave <= 2`) + **16 teaser gelombang berikutnya (`wave === 3`)**, sementara 39 entri Wave 4–5 tetap terdaftar & terkunci di `lockedTeasers` (`55` total terkunci) tanpa memenuhi bar menu.
+- **Misi 11–15 (`src/model.js`):** tambahan 5 misi progresi (`Kota asri`, `Kawasan hunian baru`, `Kuliner dan belanja`, `Layanan kota berkembang`, `Kota maju`) sampai target **1.200 warga** lengkap dengan terjemahan EN/ID (`missionsEN`). Bonus layanan kota (`serviceBonus`) kini mencakup `future_post_office` dan `future_parking_lot` (maks. `6`).
+- **Paket HTML5 itch.io v1.2.0:** `dist-itch/happy-pixel-public-v1.2.0-web.zip` (`185.309` byte; SHA-256 `e412891dec03535dbc6668a0a39a3fd79e6c0cf2a62b9f388ee3d4c226bfa792`; 9 berkas terverifikasi via `stage-itch-web.cjs --tag v1.2.0`). ZIP lama (`v1.1.0`, `v1.0.0`, Windows) tetap dipertahankan tanpa ditimpa.
+- **Hasil uji lokal (30 Desember 2026, Brave desktop + Playwright profil uji sementara, tanpa data pemain asli):**
+  - `node build.cjs` → **PASS** (`Happy Pixel v1.2 · 441 KiB (+ sw.js)`).
+  - `node tests/release.cjs` → **PASS** (panen sentuh, checksum v3 + `previous` + migrasi v2, catatan rilis/offline SW, tutorial, **51 bangunan aktif + 16 teaser terlihat / 55 total terkunci + jembatan & seberang sungai Lv. 3 + 15 misi + footprint lama**, ekspor/impor).
+  - `node tests/save-reopen.cjs`, `node tests/i18n-en-id.cjs`, `node tests/en-full-audit.cjs`, `node tests/utility-range.cjs`, `node tests/stage6-move-and-coins.cjs` → **PASS**.
+  - Audit visual & EN Wave 2 (`verify-wave2.cjs` di folder scratch) → **PASS** (0 bocor bahasa Indonesia di 27 review + 27 inspect + Misi 11–15, seluruh 27 item dirender di screenshot siang musim salju, siang musim panas, malam, jembatan utara, dan 3 tab `#build` tanpa glitch).
+- **Batasan uji:** **perangkat HP fisik (Android Chrome / iPhone Safari)** dan **konteks live GitHub Pages / iframe itch.io** untuk v1.2.0 belum diuji (menunggu persetujuan push & tag rilis).
+
+## v1.1.0 · 30 Desember 2026
+
+Status: **sudah dirilis ke GitHub Pages (`d745fac`) & itch.io HTML5**.
 
 - **Katalog & gameplay (`src/buildings.js`, `src/neighborhood.js`, `src/harvest.js`, `src/model.js`):** 106 entri katalog bangunan (24 aktif Gelombang 1 bertahap Lv. 1–5 + 82 teaser terkunci Gelombang 2–5, plus 6 entri dasar/hadiah/alat Gelombang 0). Sebelas bangunan memakai sprite baru + lot `cafe` 2×2 baru, sementara bangunan lama (termasuk `cafe` `1×1` dan `hall` v1 `1×1`) mempertahankan luas petak aslinya. Tutorial 7 langkah memakai pompa air (`pump`) dan warung (`stall`) serta tetap kompatibel dengan `water`/`shop` lama. Tombol panen **Collect all / Ambil Semua** memanen koin seluruh kota (termasuk di luar layar) tanpa bisa di-rewind oleh undo. Kabel listrik dan pipa air mengalir mengikuti jaringan jalan yang tersambung.
 - **Penyimpanan & migrasi (`src/storage.js`):** Format simpanan **v3** (`SAVE_VERSION = 3`) dengan checksum FNV-1a dan verifikasi baca ulang; membaca serta memigrasikan save **v1** dan **v2** tanpa menghapus data lama. `DB_NAME = 'HappyPixelPublic'`, `DB_SCHEMA = 1`, slot `original`, serta key cadangan `happy-pixel-public.pending.original` & `happy-pixel-public.legacy.original` dipertahankan. Salinan terakhir dan sebelumnya (`original.previous` / `.previous`) dijaga; data v3 rusak diarsipkan sebelum pemulihan, dan versi skema tidak dikenal tidak ditimpa. Indikator simpan (`#saveIndicator`) + log terakhir di Pengaturan.

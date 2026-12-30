@@ -108,6 +108,7 @@ function visibleTools(arr){
  return arr.filter(n=>{
   if(n==='xmas_tree')return typeof xmasTreeVisible==='function'&&xmasTreeVisible(state);
   if(n==='hall')return activeCount(state,'hall')===0;
+  if((buildingById[n]?.wave||0)>ACTIVE_WAVE+1)return false;
   return true;
  });
 }
@@ -177,7 +178,8 @@ function choose(t){
  const items=list.length===1?'<div class="cost">'+art(t,29)+tName(t)+(t==='road'?coins(buildCost(state,'road'))+' / '+tr('tile','ruas'):'')+'</div>':
   '<div class="itemsWrap"><button type="button" class="trayNav prev" data-do="trayPrev" aria-label="'+tr('Scroll left','Geser kiri')+'" title="'+tr('Scroll left','Geser kiri')+'" hidden>‹</button><div class="items">'+list.map(card).join('')+'</div><button type="button" class="trayNav next" data-do="trayNext" aria-label="'+tr('Scroll right','Geser kanan')+'" title="'+tr('Scroll right','Geser kanan')+'" hidden>›</button></div>';
  const sz=newSize(t);
- let info=t==='road'?tr(navigator.maxTouchPoints?'Tap one tile or hold & drag for long roads.':'Click one tile or drag for long roads.',navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
+ let info=isDragRoad(t)?(t!=='road'?tDesc(t)+' ':'')+tr(navigator.maxTouchPoints?'Tap one tile or hold & drag for long roads.':'Click one tile or drag for long roads.',navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
+  t==='future_bridge'?tDesc(t)+tr(' Tap a + river tile beside a road.',' Ketuk petak sungai + di tepi jalan.'):
   t==='clear'?tr('Select a building or road to remove.','Pilih bangunan atau jalan untuk dibongkar.'):
   tDesc(t)+(sz>1?tr(' ('+sz+'×'+sz+': green = clear, red = blocked).',' ('+sz+'×'+sz+': hijau = pas, merah = terhalang).'):'')+tr(' Tap a + tile or drag onto the map.',' Ketuk petak + atau tarik bangunan ke peta.');
  $('build').innerHTML='<div class="choices">'+items+actions(arr.length>1?btn('find',tr('Find lot','Cari lahan')):'',historyList.length?btn('undo',tr('Undo','Urungkan')):'',btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+info+'</div>';
@@ -313,7 +315,7 @@ function inspect(b){
  const extraRows=networkRow+(rng?row(tUtilLabel(b.t)+tr(' range',' · Jangkauan'),rng.range+(rng.range===1?tr(' tile',' petak'):tr(' tiles',' petak')),'plus')+(rng.total?row(tr('Buildings covered','Bangunan terjangkau'),rng.covered+' / '+rng.total,rng.covered===rng.total?'plus':''):''):'')+
   (needsUtil?row(tr('Power flow','Aliran listrik'),pIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),pIn?'plus':'minus'):'')+
   (needsUtil?row(tr('Water flow','Aliran air'),wIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),wIn?'plus':'minus'):'');
- show(name,street?'road':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+extraRows+
+ show(name,b.t==='bridge'?'future_bridge':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+extraRows+
  (b.t==='bundaran_hi'?row(tr('Landmark bonus','Bonus landmark'),tr('+8% business tax revenue','+8% bisnis (PPN &amp; PPh Badan)'),'plus'):'')+
  row(tr('Road access','Akses jalan'),ready?tr('Connected','Terhubung'):tr('Disconnected','Terputus'),ready?'plus':'minus')+
  (b.t==='love'?'<p>'+tr('A favorite spot for citizens to relax and take photos. ♡','Taman favorit warga untuk bersantai dan berfoto bersama. ♡')+'</p>':'')+

@@ -1172,33 +1172,33 @@ const buildings=[
  {id:"bridge",name:"Jembatan",en:"Bridge",size:1,level:1,price:0,tap:null,max:1,kind:"U",group:null,wave:0,stats:{},desc:"Penghubung dua sisi sungai.",descEn:"Connects both sides of the river."},
  {id:"move",name:"Pindah",en:"Move",size:1,level:1,price:0,tap:null,max:1,kind:"tool",group:"Pindah",wave:0,stats:{},desc:"Pindahkan bangunan ke lokasi baru tanpa mereset level atau koin.",descEn:"Relocate a building without resetting level or coins."},
  {id:"clear",name:"Bongkar",en:"Remove",size:1,level:1,price:0,tap:null,max:1,kind:"tool",group:"Bongkar",wave:0,stats:{},desc:"Kembalikan 50% dari biaya konstruksi.",descEn:"Refunds 50% of construction cost."},
- {id:"future_cherry_tree",name:"Pohon sakura",en:"Cherry tree",size:1,level:2,kind:"D",group:"Taman",wave:2},
- {id:"future_bench",name:"Bangku taman",en:"Bench",size:1,level:3,kind:"D",group:"Taman",wave:2},
- {id:"future_streetlight",name:"Lampu hias",en:"Streetlight",size:1,level:3,kind:"D",group:"Taman",wave:2},
- {id:"future_asphalt_road",name:"Jalan aspal",en:"Asphalt road",size:1,level:2,kind:"U",group:"Jalan",wave:2},
- {id:"future_sidewalk",name:"Trotoar",en:"Sidewalk",size:1,level:2,kind:"U",group:"Jalan",wave:2},
- {id:"future_bridge",name:"Jembatan",en:"Bridge",size:1,level:3,kind:"U",group:"Jalan",wave:2},
- {id:"future_traffic_light",name:"Lampu lalu lintas",en:"Traffic light",size:1,level:4,kind:"U",group:"Jalan",wave:2},
- {id:"future_flower_garden",name:"Taman bunga",en:"Flower garden",size:1,level:4,kind:"D",group:"Taman",wave:2},
- {id:"future_garden_home",name:"Rumah dengan taman",en:"Garden home",size:2,level:4,kind:"K",group:"Hunian",wave:2},
- {id:"future_boarding_house",name:"Kos-kosan",en:"Boarding house",size:2,level:4,kind:"K",group:"Hunian",wave:2},
- {id:"future_flats",name:"Rumah susun",en:"Flats",size:2,level:5,kind:"K",group:"Hunian",wave:2},
- {id:"future_playground",name:"Taman bermain",en:"Playground",size:2,level:5,kind:"D",group:"Taman",wave:2},
- {id:"future_ice_cream_stand",name:"Kedai es krim",en:"Ice cream stand",size:1,level:5,kind:"K",group:"Bisnis",wave:2},
- {id:"future_florist",name:"Toko bunga",en:"Florist",size:1,level:5,kind:"K",group:"Bisnis",wave:2},
- {id:"future_highway",name:"Jalan raya",en:"Highway",size:1,level:5,kind:"U",group:"Jalan",wave:2},
- {id:"future_restaurant",name:"Restoran",en:"Restaurant",size:2,level:6,kind:"K",group:"Bisnis",wave:2},
- {id:"future_bookstore",name:"Toko buku",en:"Bookstore",size:1,level:6,kind:"K",group:"Bisnis",wave:2},
- {id:"future_boutique",name:"Butik",en:"Boutique",size:1,level:6,kind:"K",group:"Bisnis",wave:2},
- {id:"future_treehouse",name:"Rumah pohon",en:"Treehouse",size:1,level:6,kind:"D",group:"Taman",wave:2},
- {id:"future_gazebo",name:"Gazebo",en:"Gazebo",size:1,level:6,kind:"D",group:"Taman",wave:2},
- {id:"future_fish_pond",name:"Kolam ikan",en:"Fish pond",size:2,level:6,kind:"D",group:"Taman",wave:2},
- {id:"future_fishing_pier",name:"Dermaga pemancingan",en:"Fishing pier",size:2,level:6,kind:"D",group:"Taman",wave:2},
- {id:"future_parking_lot",name:"Parkiran",en:"Parking lot",size:2,level:6,kind:"U",group:"Layanan",wave:2},
- {id:"future_post_office",name:"Kantor pos",en:"Post office",size:1,level:6,kind:"U",group:"Layanan",wave:2},
- {id:"future_salon",name:"Salon",en:"Salon",size:1,level:7,kind:"K",group:"Bisnis",wave:2},
- {id:"future_garage",name:"Bengkel",en:"Garage",size:2,level:7,kind:"K",group:"Bisnis",wave:2},
- {id:"future_statue",name:"Patung",en:"Statue",size:1,level:7,kind:"D",group:"Taman",wave:2},
+ {id:"future_cherry_tree",name:"Pohon sakura",en:"Cherry tree",size:1,level:2,price:180,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:45,cost:2},desc:"Pohon sakura rindang untuk memperindah sudut kota.",descEn:"Blossoming cherry tree to brighten street corners."},
+ {id:"future_bench",name:"Bangku taman",en:"Bench",size:1,level:3,price:140,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:35,cost:1},desc:"Bangku kayu taman tempat warga bersantai sejenak.",descEn:"Wooden park bench where citizens pause and relax."},
+ {id:"future_streetlight",name:"Lampu hias",en:"Streetlight",size:1,level:3,price:160,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:30,use:1,cost:2},desc:"Lampu jalan hias yang menerangi kota saat malam.",descEn:"Ornate streetlamp that glows warmly at night."},
+ {id:"future_asphalt_road",name:"Jalan aspal",en:"Asphalt road",size:1,level:2,price:80,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{cost:2},desc:"Jalan aspal rapi untuk menghubungkan kawasan kota.",descEn:"Smooth paved asphalt road linking city districts."},
+ {id:"future_sidewalk",name:"Trotoar",en:"Sidewalk",size:1,level:2,price:70,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{green:15,cost:1},desc:"Jalur pejalan kaki berbatu yang asri dan nyaman.",descEn:"Cozy cobblestone walkway that adds greenery."},
+ {id:"future_bridge",name:"Jembatan",en:"Bridge",size:1,level:3,price:180,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{cost:2},desc:"Pasang di petak sungai untuk membuka jalan ke seberang.",descEn:"Place on river tiles to link roads across the water."},
+ {id:"future_traffic_light",name:"Lampu lalu lintas",en:"Traffic light",size:1,level:4,price:160,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{cost:3},desc:"Persimpangan dengan lampu lalu lintas dan zebra cross.",descEn:"Intersection tile with overhead traffic signals and crosswalks."},
+ {id:"future_flower_garden",name:"Taman bunga",en:"Flower garden",size:1,level:4,price:320,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:90,cost:5},desc:"Hamparan bunga warna-warni yang menyegarkan mata.",descEn:"Colorful flower beds bringing vibrant charm."},
+ {id:"future_garden_home",name:"Rumah dengan taman",en:"Garden home",size:2,level:4,price:1150,tap:[4,7,11],max:3,kind:"K",group:"Hunian",wave:2,stats:{beds:48,green:55,use:4,cost:9},desc:"Rumah asri berhalaman luas untuk 48 warga sekaligus menambah ruang hijau.",descEn:"Spacious garden home for 48 residents with greenery."},
+ {id:"future_boarding_house",name:"Kos-kosan",en:"Boarding house",size:2,level:4,price:980,tap:[4,7,11],max:3,kind:"K",group:"Hunian",wave:2,stats:{beds:56,use:5,cost:11},desc:"Kos-kosan nyaman dua lantai untuk 56 warga pekerja.",descEn:"Cozy two-story boarding house for 56 residents."},
+ {id:"future_flats",name:"Rumah susun",en:"Flats",size:2,level:5,price:1450,tap:[4,7,12],max:3,kind:"K",group:"Hunian",wave:2,stats:{beds:92,use:9,cost:20},desc:"Rumah susun bertingkat berkapasitas tinggi untuk 92 warga.",descEn:"High-capacity multi-story flats for 92 residents."},
+ {id:"future_playground",name:"Taman bermain",en:"Playground",size:2,level:5,price:680,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:165,cost:9},desc:"Taman bermain ceria dengan perosotan dan ayunan.",descEn:"Cheerful playground with slides and swings."},
+ {id:"future_ice_cream_stand",name:"Kedai es krim",en:"Ice cream stand",size:1,level:5,price:520,tap:[3,5,8],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:12,use:2,tax:58,green:15},desc:"Kedai es krim manis dengan 12 lowongan kerja.",descEn:"Sweet ice cream kiosk with 12 local jobs."},
+ {id:"future_florist",name:"Toko bunga",en:"Florist",size:1,level:5,price:580,tap:[3,6,9],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:14,use:2,tax:64,green:30},desc:"Toko bunga segar dengan 14 lowongan dan nuansa hijau.",descEn:"Fresh flower boutique with 14 jobs and garden charm."},
+ {id:"future_highway",name:"Jalan raya",en:"Highway",size:1,level:5,price:220,tap:null,max:1,kind:"U",group:"Jalan",wave:2,stats:{cost:4},desc:"Jalan raya lebar berlajur ganda untuk lalu lintas padat.",descEn:"Wide multi-lane expressway for busy city routes."},
+ {id:"future_restaurant",name:"Restoran",en:"Restaurant",size:2,level:6,price:1350,tap:[7,12,18],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:38,use:5,tax:126},desc:"Restoran keluarga hangat dengan 38 lowongan kerja.",descEn:"Warm family restaurant creating 38 jobs."},
+ {id:"future_bookstore",name:"Toko buku",en:"Bookstore",size:1,level:6,price:720,tap:[4,7,11],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:16,edu:45,use:2,tax:78},desc:"Toko buku cozy dengan 16 lowongan dan bonus pendidikan.",descEn:"Cozy bookstore with 16 jobs and an education boost."},
+ {id:"future_boutique",name:"Butik",en:"Boutique",size:1,level:6,price:840,tap:[5,8,13],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:18,use:3,tax:90},desc:"Butik busana bergaya dengan 18 lowongan kerja.",descEn:"Stylish fashion boutique offering 18 jobs."},
+ {id:"future_treehouse",name:"Rumah pohon",en:"Treehouse",size:1,level:6,price:480,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:115,cost:6},desc:"Rumah pohon mungil di rimbunnya dahan hijau.",descEn:"Whimsical timber treehouse nestled in lush branches."},
+ {id:"future_gazebo",name:"Gazebo",en:"Gazebo",size:1,level:6,price:420,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:105,cost:5},desc:"Gazebo taman teduh untuk berteduh dan berbincang.",descEn:"Shaded garden pavilion for peaceful gatherings."},
+ {id:"future_fish_pond",name:"Kolam ikan",en:"Fish pond",size:2,level:6,price:760,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:185,cost:10},desc:"Kolam ikan koi jernih dengan jembatan kayu mungil.",descEn:"Serene koi pond with lily pads and a wooden footbridge."},
+ {id:"future_fishing_pier",name:"Dermaga pemancingan",en:"Fishing pier",size:2,level:6,price:820,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:195,cost:11},desc:"Dermaga kayu santai untuk memancing di tepi air.",descEn:"Scenic wooden pier for relaxing lakeside fishing."},
+ {id:"future_parking_lot",name:"Parkiran",en:"Parking lot",size:2,level:6,price:950,tap:null,max:3,kind:"U",group:"Layanan",wave:2,stats:{jobs:8,use:2,cost:11},desc:"Area parkir tertata yang mendukung kenyamanan layanan kota.",descEn:"Organized parking plaza supporting local city services."},
+ {id:"future_post_office",name:"Kantor pos",en:"Post office",size:1,level:6,price:1050,tap:null,max:3,kind:"U",group:"Layanan",wave:2,stats:{jobs:16,use:3,cost:15},desc:"Kantor pos kota dengan 16 lowongan dan bonus layanan warga.",descEn:"Civic post office with 16 jobs and local service boost."},
+ {id:"future_salon",name:"Salon",en:"Salon",size:1,level:7,price:920,tap:[5,9,14],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:20,use:3,tax:98},desc:"Salon dan pangkas rambut modern dengan 20 lowongan.",descEn:"Modern beauty salon and barbershop with 20 jobs."},
+ {id:"future_garage",name:"Bengkel",en:"Garage",size:2,level:7,price:1600,tap:[8,14,22],max:3,kind:"K",group:"Bisnis",wave:2,stats:{jobs:50,use:6,tax:152},desc:"Bengkel otomotif lengkap dengan 50 lowongan kerja.",descEn:"Full-service auto garage providing 50 jobs."},
+ {id:"future_statue",name:"Patung",en:"Statue",size:1,level:7,price:620,tap:null,max:3,kind:"D",group:"Taman",wave:2,stats:{green:145,cost:7},desc:"Patung monumen kota di atas pelataran marmer.",descEn:"Civic monument sculpture on a marble plaza."},
  {id:"future_hospital",name:"Rumah sakit",en:"Hospital",size:3,level:6,kind:"U",group:"Layanan",wave:3},
  {id:"factory_s",name:"Pabrik",en:"Factory",size:3,level:6,kind:"K",group:"Bisnis",wave:3},
  {id:"future_mall",name:"Mall",en:"Mall",size:3,level:7,kind:"K",group:"Bisnis",wave:3},
@@ -1255,6 +1255,11 @@ const buildings=[
  {id:"future_stadium",name:"Stadion",en:"Stadium",size:4,level:10,kind:"D",group:"Taman",wave:5},
  {id:"future_happy_pixel_monument",name:"Monumen Happy Pixel",en:"Happy Pixel Monument",size:3,level:10,kind:"D",group:"Taman",wave:5}
 ];
+const ACTIVE_WAVE=2;
+const ROAD_TYPES=new Set(['road','bridge','future_asphalt_road','future_sidewalk','future_bridge','future_traffic_light','future_highway']);
+const isRoad=t=>ROAD_TYPES.has(t);
+const isBridge=t=>t==='bridge'||t==='future_bridge';
+const isDragRoad=t=>isRoad(t)&&!isBridge(t);
 const buildingById=Object.fromEntries(buildings.map(b=>[b.id,b]));
 const types={},enTypes={},tapRates={},tileSizes={},lockedTeasers={},decorTypes=new Set();
 const groups={Jalan:[],Hunian:[],Bisnis:[],Layanan:[],Taman:[],Pindah:[],Bongkar:[]};
@@ -1263,7 +1268,7 @@ for(const b of buildings){
  enTypes[b.id]=[b.en,b.descEn||'Coming soon'];
  tileSizes[b.id]=b.size;
  if(b.group)groups[b.group].push(b.id);
- if(b.wave>1)lockedTeasers[b.id]={lvl:b.level,wave:b.wave};
+ if(b.wave>ACTIVE_WAVE)lockedTeasers[b.id]={lvl:b.level,wave:b.wave};
  if(b.tap)tapRates[b.id]=[0,...b.tap];
  if(b.kind==='D')decorTypes.add(b.id);
 }
@@ -1376,13 +1381,14 @@ const hallTier=lvl=>lvl>=10?4:lvl>=6?3:lvl>=3?2:1;
 // Replaces part of automatic midnight tax (never double-counted).
 const MAX_COIN_HOURS = 3;
 const key=(x,y)=>x+','+y;
-const isRoad=t=>t==='road'||t==='bridge';
 const river=(x,y)=>y===-4||y===-5;
 const NORTH_BANK_LOCKED=true;
+const NORTH_UNLOCK_LEVEL=3;
 const isV1Save=s=>s?.cells?.['0,0']?.t==='hall'&&cellSize(s.cells['0,0'])===1;
-const lockedLand=(x,y,s=state)=>NORTH_BANK_LOCKED&&y<=-6&&!isV1Save(s);
-const NORTH_LOCK_MSG='Across the river is still locked · Coming in the next update!';
-const northLockMsg=()=>typeof tr==='function'?tr('Across the river is still locked · Coming in the next update!','Lahan seberang sungai masih terkunci · Tunggu update berikutnya ya ♡'):NORTH_LOCK_MSG;
+const cityLevelOf=s=>1+Math.floor((s?.xp||0)/100);
+const lockedLand=(x,y,s=state)=>NORTH_BANK_LOCKED&&y<=-6&&!isV1Save(s)&&cityLevelOf(s)<NORTH_UNLOCK_LEVEL;
+const NORTH_LOCK_MSG='Across the river is still locked · Reach Level 3 & build a Bridge!';
+const northLockMsg=()=>typeof tr==='function'?tr('Across the river is still locked · Reach Level 3 & build a Bridge!','Lahan seberang sungai masih terkunci · Capai Level 3 & bangun Jembatan!'):NORTH_LOCK_MSG;
 function placedTreeYears(s){
  const years=new Set();
  for(const b of Object.values(s?.cells||{}))if(b.t==='xmas_tree')years.add(Number.isSafeInteger(b.year)?b.year:2026);
@@ -1416,7 +1422,12 @@ const priceCurve={
  home:[.1,3,3.5],flat:[.12,1,3.5],
  shop:[.1,1,3.5],cafe:[.1,1,3.5],office:[.12,1,3.5],
  family:[.1,1,3.5],stall:[.1,1,3.5],market:[.1,1,3.5],mart:[.1,1,3.5],
- power:[.1,1,3.5],water:[.1,1,3.5],clinic:[.1,1,3.5],school:[.1,1,3.5]
+ power:[.1,1,3.5],water:[.1,1,3.5],clinic:[.1,1,3.5],school:[.1,1,3.5],
+ future_cherry_tree:[.03,1,2],future_bench:[.03,1,2],future_streetlight:[.03,1,2],future_flower_garden:[.03,1,2],
+ future_playground:[.05,1,2.5],future_treehouse:[.05,1,2.5],future_gazebo:[.05,1,2.5],future_fish_pond:[.05,1,2.5],future_fishing_pier:[.05,1,2.5],future_statue:[.05,1,2.5],
+ future_garden_home:[.1,1,3.5],future_boarding_house:[.1,1,3.5],future_flats:[.12,1,3.5],
+ future_ice_cream_stand:[.1,1,3.5],future_florist:[.1,1,3.5],future_restaurant:[.1,1,3.5],future_bookstore:[.1,1,3.5],future_boutique:[.1,1,3.5],future_salon:[.1,1,3.5],future_garage:[.12,1,3.5],
+ future_parking_lot:[.1,1,3.5],future_post_office:[.1,1,3.5]
 };
 function activeCount(s,t){
  let n=0;for(const b of Object.values(s.cells))if(b.t===t)n++;return n;
@@ -1553,7 +1564,7 @@ function calculate(s){
  const support=Math.min(1,power/Math.max(1,use),water/Math.max(1,use));
  const p=Math.max(1,s.pop),work=Math.min(1,jobs/(p*.65)),{pph,biz,pbb}=taxRates(s);
  const taxMood=Math.round(-3*(pph-9)-1.2*(biz-11)-1.5*(pbb-2));
- const serviceBonus=['police','fire','bus_stop'].filter(t=>buildings.some(b=>b.t===t&&!inactive.has(key(b.x,b.y)))).length*2;
+ const serviceBonus=Math.min(6,['police','fire','bus_stop','future_post_office','future_parking_lot'].filter(t=>buildings.some(b=>b.t===t&&!inactive.has(key(b.x,b.y)))).length*2);
  const serviceMood=serviceBonus-Math.min(25,inactive.size*4);
  const happy=clamp(Math.round(33+serviceMood+14*work+13*Math.min(1,green/p)+10*Math.min(1,health/p)+10*Math.min(1,edu/p)+14*support-32*(1-support)+taxMood+(s.bus?4:0)+(s.festival?6:0)),5,100);
  const target=Math.floor(Math.min(beds,60+jobs*1.75)*support*Math.min(1,happy/84));
@@ -1581,7 +1592,12 @@ const missions=[
  ['Kota yang peduli','Bangun sekolah dan klinik baru.',2,1500,s=>+!!s.built.school + +!!s.built.clinic,'school'],
  ['Warga bahagia','Atur pajak dan kebijakan agar kebahagiaan mencapai 95%.',95,850,(s,m)=>m.happy],
  ['Rumah untuk semua','Capai 650 warga. Tambah hunian dan bisnis, lalu biarkan waktu berjalan.',650,1600,s=>s.pop,'flat'],
- ['Hadiah untuk warga','Bangun Taman Cinta sebagai ikon kota yang asri.',1,2500,s=>s.built.love||0,'love']
+ ['Hadiah untuk warga','Bangun Taman Cinta sebagai ikon kota yang asri.',1,2500,s=>s.built.love||0,'love'],
+ ['Kota asri','Hiasi kota dengan 2 taman baru (Pohon sakura, Taman bunga, atau Taman bermain).',2,900,s=>(s.built.future_cherry_tree||0)+(s.built.future_flower_garden||0)+(s.built.future_playground||0),'future_cherry_tree'],
+ ['Kawasan hunian baru','Bangun 2 hunian baru (Rumah dengan taman, Kos-kosan, atau Rumah susun).',2,1400,s=>(s.built.future_garden_home||0)+(s.built.future_boarding_house||0)+(s.built.future_flats||0),'future_garden_home'],
+ ['Kuliner dan belanja','Buka 2 usaha baru (Kedai es krim, Toko bunga, Restoran, Toko buku, atau Butik).',2,1800,s=>(s.built.future_ice_cream_stand||0)+(s.built.future_florist||0)+(s.built.future_restaurant||0)+(s.built.future_bookstore||0)+(s.built.future_boutique||0),'future_ice_cream_stand'],
+ ['Layanan kota berkembang','Bangun satu Parkiran dan satu Kantor pos untuk warga.',2,2000,s=>+!!s.built.future_parking_lot + +!!s.built.future_post_office,'future_parking_lot'],
+ ['Kota maju','Capai 1.200 warga. Perluas kota ke seberang sungai dan kembangkan bisnis!',1200,3200,s=>s.pop,'future_flats']
 ];
 const missionsEN=[
  ['Build 2 houses','Pick Homes and place two houses beside a road.'],
@@ -1593,7 +1609,12 @@ const missionsEN=[
  ['Caring city','Build a School and a Clinic.'],
  ['Happy citizens','Balance taxes & policies to reach 95% happiness.'],
  ['Homes for everyone','Reach 650 residents. Add homes & jobs, then let time run.'],
- ['Gift for citizens','Build the Heart Park as a city landmark.']
+ ['Gift for citizens','Build the Heart Park as a city landmark.'],
+ ['Lush city','Decorate with 2 new parks (Cherry tree, Flower garden, or Playground).'],
+ ['New residential district','Build 2 new homes (Garden home, Boarding house, or Flats).'],
+ ['Dining & shopping','Open 2 new shops (Ice cream stand, Florist, Restaurant, Bookstore, or Boutique).'],
+ ['Growing city services','Build one Parking lot and one Post office for citizens.'],
+ ['Thriving city','Reach 1,200 residents. Expand across the river and grow your city!']
 ];
 function objective(s,m){
  const a=missions[s.quest];
@@ -1624,13 +1645,13 @@ function advance(s,mins){
  }
 }
 function canPlacePreview(s,m,x,y,t){
- return !!(t&&t!=='road'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&!levelLocked(t,m.level)&&inside(x,y));
+ return !!(t&&!isDragRoad(t)&&t!=='future_bridge'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&!levelLocked(t,m.level)&&inside(x,y));
 }
 function footprintPreview(s,m,x,y,t){
  const w=newSize(t),out=[];
  const globalBad=reason(s,m,x,y,t);
  const locked=levelLocked(t,m.level)||!!lockedTeasers[t]||(t==='bundaran_hi'&&(m.level<3||activeCount(s,'bundaran_hi')>=1))||(t==='hall'&&activeCount(s,'hall')>=1)||(t==='love'&&s.quest<9);
- const cellOnlyBad=(cx,cy)=>locked||!inside(cx,cy)||river(cx,cy)||lockedLand(cx,cy,s)||m.occ.has(key(cx,cy));
+ const cellOnlyBad=(cx,cy)=>locked||!inside(cx,cy)||(t==='future_bridge'?!river(cx,cy):river(cx,cy))||lockedLand(cx,cy,s)||m.occ.has(key(cx,cy));
  const anyCellBad=[];
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
   const cx=x+dx,cy=y+dy,bad=cellOnlyBad(cx,cy);
@@ -1651,15 +1672,16 @@ function reason(s,m,x,y,t){
  if(t==='clear'){
   const b=m.occ.get(key(x,y));
   if(!inside(x,y))return _t('Outside city border','Di luar batas kota');
-  if(river(x,y))return _t('This river is protected','Sungai ini dilindungi');
+  if(river(x,y)&&b?.t!=='future_bridge')return _t('This river is protected','Sungai ini dilindungi');
   if(lockedLand(x,y,s))return northLockMsg();
-  return !b?_t('Tile is already empty','Lahan sudah kosong'):b.t==='hall'?_t('City Hall is protected','Kantor Wali Kota dilindungi'):b.t==='xmas_tree'?_t('Limited Christmas Tree — tap it and choose Store so it is never lost','Pohon Natal barang limited — ketuk lalu pilih Simpan agar tidak hilang'):'';
+  return !b?_t('Tile is already empty','Lahan sudah kosong'):b.t==='hall'?_t('City Hall is protected','Kantor Wali Kota dilindungi'):b.t==='bridge'?_t('Bridge is protected','Jembatan lama dilindungi'):b.t==='xmas_tree'?_t('Limited Christmas Tree — tap it and choose Store so it is never lost','Pohon Natal barang limited — ketuk lalu pilih Simpan agar tidak hilang'):'';
  }
  const w=newSize(t);
  for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
   const cx=x+dx,cy=y+dy;
   if(!inside(cx,cy))return _t('Outside city border','Di luar batas kota');
-  if(river(cx,cy))return _t('This river is protected','Sungai ini dilindungi');
+  if(t==='future_bridge'){if(!river(cx,cy))return _t('Place bridges on river tiles','Pasang jembatan di petak sungai')}
+  else if(river(cx,cy))return _t('This river is protected','Sungai ini dilindungi');
   if(lockedLand(cx,cy,s))return northLockMsg();
   if(m.occ.has(key(cx,cy)))return _t('Tile is occupied','Lahan sudah terisi');
  }
@@ -1674,7 +1696,7 @@ function reason(s,m,x,y,t){
   if(!yr)return _t('Christmas Tree is earned 1× per year from the Holiday event or letter','Pohon Natal hanya didapat 1× per tahun dari event atau surat Natal');
  }
  if(s.money<buildCost(s,t))return _t('Not enough coins','Koin belum cukup');
- return t!=='road'&&!m.linked(x,y,w)?(m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu')):'';
+ return !isDragRoad(t)&&!m.linked(x,y,w)?(m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu')):'';
 }
 function price(b){return Math.floor(cellPaid(b)/2)}
 function setCell(s,x,y,t){
@@ -1703,7 +1725,7 @@ function setCell(s,x,y,t){
   if(nowCount>(s.peak[t]||0)){
    s.peak[t]=nowCount;
    s.built[t]=(s.built[t]||0)+1;
-   s.xp+=t==='road'?1:10;
+   s.xp+=isDragRoad(t)?1:10;
   }
  }
 }
@@ -2227,7 +2249,7 @@ function sfx(kind,opts={}){
    noisePop(t,.028,.045,1600,'bandpass',sfxGain);
    const size=opts.size||1;
    const type=opts.type||'';
-   if(type==='road'){
+   if(isDragRoad(type)){
     tone(587,t+.015,.085,.042,'triangle',620,sfxGain,.005);
    }else if(size>=2||type==='hall'||type==='bundaran_hi'){
     [523,659,784,1046].forEach((f,i)=>tone(f,t+.02+i*.055,.19,.048,i===3?'sine':'triangle',null,sfxGain,.006));
@@ -2452,21 +2474,64 @@ function pavement(){
  }
  for(let i=0;i<26;i++)dot(...iso(rand(44)-22,rand(44)-22),'#dbdbcb')
 }
-function street(mask){
- pavement();
+function street(mask){streetStyled(mask,'road')}
+function streetStyled(mask,style='road'){
  const m=[0,1,2,3].map(i=>!!(mask&(1<<i))),junction=m.filter(Boolean).length>=3;
- for(const [w,c] of [[16,'#75818c'],[15,'#ede8ce'],[14,'#414f68'],[13,'#657286']]){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ if(style==='future_sidewalk'){
+  plane(-24,-24,48,48,0,snowy?'#cce0ec':'#7fbb57');
+  const set=[[15,snowy?'#b5cade':'#a0957f'],[13,snowy?'#e3eef6':'#e6dcc4'],[12,snowy?'#d4e3ee':'#d7c29e']];
+  for(const [w,c] of set){
+   const left=m[2]?-25:-w,top=m[3]?-25:-w;
+   plane(left,-w,(m[0]?25:w)-left,2*w,0,c);
+   plane(-w,top,2*w,(m[1]?25:w)-top,0,c);
+  }
+  for(let i=-24;i<=24;i+=8){
+   if(m[0]||m[2]){line(...iso(i,-11),...iso(i,11),snowy?'#c4d7e6':'#cfc09e')}
+   if(m[1]||m[3]){line(...iso(-11,i),...iso(11,i),snowy?'#c4d7e6':'#cfc09e')}
+  }
+  for(let i=0;i<18;i++)dot(...iso(rand(22)-11,rand(22)-11),pick(['#efe5ce','#bfa882']));
+  for(const [u,v] of [[-12,-12],[12,-12],[-12,12],[12,12]]){
+   if((u<0&&m[2])||(u>0&&m[0])||(v<0&&m[3])||(v>0&&m[1]))continue;
+   const [bx,by]=iso(u,v);rect(bx-1,by-4,3,4,ink);rect(bx,by-3,1,2,'#f2e6c8');
+  }
+  return;
+ }
+ pavement();
+ if(style==='future_highway'){
+  for(const [w,c] of [[21,'#6d7a88'],[20,'#eef0e4'],[19,'#2f394a'],[17,'#3f4c60']]){
+   const left=m[2]?-25:-w,top=m[3]?-25:-w;
+   plane(left,-w,(m[0]?25:w)-left,2*w,0,c);
+   plane(-w,top,2*w,(m[1]?25:w)-top,0,c);
+  }
+  for(let i=0;i<42;i++)dot(...iso(rand(32)-16,rand(32)-16),pick(['#4d5a6d','#364253']));
+  for(let i=0;i<4;i++){
+   if(!m[i])continue;
+   const d=i<2?1:-1,uv=(a,b)=>i%2?iso(b,d*a):iso(d*a,b);
+   for(const w of [-15,15])line(...uv(17,w),...uv(24,w),'#f5f7ec');
+   for(const w of [-8,8])for(const a of [5,15])line(...uv(a,w),...uv(a+5,w),'#e4eef2');
+   for(const w of [-1,1])line(...uv(3,w),...uv(24,w),'#ffcf48');
+   for(const w of [-15,15])if(m[(i+2)%4])line(...uv(0,w),...uv(17,w),'#f5f7ec');
+  }
+  return;
+ }
+ const isAsphalt=style==='future_asphalt_road',isSignal=style==='future_traffic_light';
+ const layers=isAsphalt||isSignal?[[16,'#626d7a'],[15,'#ecebe1'],[14,'#36404f'],[13,'#495567']]:[[16,'#75818c'],[15,'#ede8ce'],[14,'#414f68'],[13,'#657286']];
+ for(const [w,c] of layers){
   const left=m[2]?-25:-w,top=m[3]?-25:-w;
   plane(left,-w,(m[0]?25:w)-left,2*w,0,c);
   plane(-w,top,2*w,(m[1]?25:w)-top,0,c);
  }
- for(let i=0;i<36;i++)dot(...iso(rand(25)-12,rand(25)-12),pick(['#747f8c','#606f81']));
+ for(let i=0;i<36;i++)dot(...iso(rand(25)-12,rand(25)-12),isAsphalt||isSignal?pick(['#556173','#3e4a5c']):pick(['#747f8c','#606f81']));
  for(let i=0;i<4;i++){
   if(!m[i])continue;
   const d=i<2?1:-1,uv=(a,b)=>i%2?iso(b,d*a):iso(d*a,b);
-  for(const w of [-11,11])line(...uv(14,w),...uv(24,w),'#bac1bd');
-  if(junction){
-   for(let k=-10;k<11;k+=4)poly([uv(15,k),uv(20,k),uv(20,k+2),uv(15,k+2)],'#fff7d7');
+  for(const w of [-11,11])line(...uv(14,w),...uv(24,w),isAsphalt||isSignal?'#e4e9ec':'#bac1bd');
+  if(junction||isSignal){
+   for(let k=-10;k<11;k+=4)poly([uv(15,k),uv(21,k),uv(21,k+2),uv(15,k+2)],'#fff9e2');
+  }else if(isAsphalt){
+   for(const a of [3,15]){line(...uv(a,-1),...uv(a+6,-1),'#ffd454');line(...uv(a,1),...uv(a+6,1),'#ffd454')}
+   for(const w of [-11,11])if(m[(i+2)%4])line(...uv(0,w),...uv(14,w),'#e4e9ec');
   }else{
    for(const a of [3,15])line(...uv(a,0),...uv(a+6,0),'#ffedab');
    for(const w of [-11,11])if(m[(i+2)%4])line(...uv(0,w),...uv(14,w),'#bac1bd');
@@ -2491,15 +2556,15 @@ function archBridge(part){
 }
 function ground(kind,mask){
  const snowy=typeof isSnow==='function'&&isSnow();
- if(kind==='river'||kind==='bridge'){
+ if(kind==='river'||isBridge(kind)){
   plane(-25,-25,50,50,0,snowy?'#2aa1ca':'#2ebada');
   for(let i=0;i<95;i++){
    let [x,y]=iso(rand(44)-22,rand(47)-23);
    rect(x,y,1+rand(6),1,pick(snowy?['#8ce2f0','#49bce0','#35aed4','#bfeff8','#65cbe6']:['#50d6e3','#28acd0','#23afd8','#40c8e0','#41c9e2']));
   }
-  if(kind==='bridge')archBridge(mask);return;
+  if(isBridge(kind))archBridge(mask);return;
  }
- if(kind==='road'){street(mask);return}
+ if(isDragRoad(kind)){streetStyled(mask,kind);return}
  plane(-25,-25,50,50,0,pick(snowy?snowGrass:grass));
  for(let j=0;j<78;j++){
   let [x,y]=iso(rand(45)-22,rand(45)-22);
@@ -2509,11 +2574,12 @@ function ground(kind,mask){
  if(kind==='empty'&&!snowy){
   for(let i=0;i<rand(5);i++)flower(...iso(rand(39)-20,rand(39)-20));
  }
- if(['office','flat','cafe','shop','hall','clinic','school','fountain','bundaran_hi'].includes(kind))pavement();
+ if(['office','flat','cafe','shop','hall','clinic','school','fountain','bundaran_hi','future_flats','future_restaurant','future_bookstore','future_boutique','future_salon','future_garage','future_parking_lot','future_post_office','future_statue'].includes(kind))pavement();
  if(kind==='home')plane(-3,7,10,17,0,snowy?'#dce8f2':'#e8d4aa',snowy?'#aec4d6':'#b8aa84');
- if(kind==='park'||kind==='love'||kind==='xmas_tree'){
+ if(['future_garden_home','future_boarding_house'].includes(kind))plane(-10,4,20,20,0,snowy?'#dce8f2':'#e5d6b1',snowy?'#aec4d6':'#bda983');
+ if(['park','love','xmas_tree','future_flower_garden','future_gazebo'].includes(kind)){
   plane(-24,-4,48,8,0,snowy?'#e3eff8':'#f8dfac',snowy?'#b5cce0':'#d2b681');
-  plane(-4,-24,8,48,0,snowy?'#e3eff8':'#b5cce0',snowy?'#b5cce0':'#d2b681')
+  plane(-4,-24,8,48,0,snowy?'#e3eff8':'#f8dfac',snowy?'#b5cce0':'#d2b681')
  }
 }
 function bank(far,natural=false){
@@ -3169,6 +3235,544 @@ function neighborhood(t,l,x,y){
 </script>
 <script>
 'use strict';
+// Handcrafted isometric pixel art for all Wave 2 buildings, decor, and traffic signals.
+const WAVE2_SPRITES=new Set([
+ 'future_traffic_light',
+ 'future_garden_home','future_boarding_house','future_flats',
+ 'future_ice_cream_stand','future_florist','future_restaurant','future_bookstore','future_boutique','future_salon','future_garage',
+ 'future_parking_lot','future_post_office',
+ 'future_cherry_tree','future_bench','future_streetlight','future_flower_garden','future_playground',
+ 'future_treehouse','future_gazebo','future_fish_pond','future_fishing_pier','future_statue'
+]);
+function w2TrafficLight(){
+ // Corner control box + tall L-gantry overhead traffic signal
+ const [bx,by]=iso(15,-14);
+ rect(bx-3,by-7,6,8,ink);rect(bx-2,by-6,4,6,'#cfd7dc');dot(bx,by-4,'#60d878');
+ const [px,py]=iso(-13,-13);
+ rect(px-2,py-46,4,48,deep);rect(px-1,py-45,2,46,'#b9c7cf');
+ rect(px-2,py-3,5,4,ink);
+ // Overhead arm
+ rect(px-1,py-46,28,3,deep);rect(px,py-45,26,1,'#dce6ea');
+ // Signal head box
+ rect(px+16,py-50,9,17,ink);rect(px+17,py-49,7,15,'#353d4a');
+ oval(px+20,py-46,2,2,'#ff4a4a');dot(px+20,py-46,'#ffb8b2');
+ oval(px+20,py-41,2,2,'#ffd147');dot(px+20,py-41,'#fff5bf');
+ oval(px+20,py-36,2,2,'#49e07a');dot(px+20,py-36,'#c8ffda');
+ // Opposite corner short pole
+ const [qx,qy]=iso(14,13);
+ rect(qx-1,qy-24,3,25,deep);rect(qx,qy-23,1,23,'#aebcc5');
+ rect(qx-3,qy-28,6,11,ink);rect(qx-2,qy-27,4,9,'#353d4a');
+ dot(qx,qy-25,'#ff4a4a');dot(qx,qy-22,'#ffd147');dot(qx,qy-19,'#49e07a');
+}
+function w2GardenHome(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ const H=16+l*10;
+ plane(-45,-45,90,90,0,snowy?'#e3f1fa':'#97d461',snowy?'#c4dced':'#6fa848');
+ // Stone walkway & lush picket lawn
+ plane(-10,12,18,32,0,snowy?'#dce8f2':'#efe2c0','#baa67e');
+ for(let i=-42;i<=42;i+=6){
+  if(i>-12&&i<10)continue;
+  const [fx,fy]=iso(i,42);rect(fx-1,fy-5,2,6,ink);rect(fx,fy-4,1,4,'#fff8e1');
+ }
+ shadow(-2,-2,48,21);
+ // Main cozy villa + garden sunroom wing
+ box(-32,-32,50,38,0,H,'#fff3d4','#fff2cf','#d9a684');
+ box(18,-20,16,24,0,Math.max(14,H-8),'#fff3d4','#bde8dc','#79abb2');
+ for(let f=0;f<l;f++){
+  const z=4+f*10;
+  for(const a of [-26,-10,4])pane(0,a,6,z,7,7,1);
+  for(const a of [-26,-12])pane(1,a,18,z,7,7,1);
+ }
+ pane(0,21,4,4,9,8,1);
+ door(-10,6,0,8,12);
+ box(-34,-34,54,42,H-1,2,'#fff3d0','#ffe7b3','#c79578');
+ ridgeRoof(-35,-35,56,44,H+1,13,3);
+ hip(16,-22,20,28,Math.max(14,H-8),7,5,3);
+ if(l>=2)chimney(-20,-22,H+8);
+ // Garden pond, sakura & flowers
+ oval(...iso(-26,28),10,5,'#35b7c8');oval(...iso(-25,27),7,3,'#8df2fa');
+ tree(...iso(-36,16),3,10);tree(...iso(34,28),1,9);
+ bush(...iso(-18,38),0);bush(...iso(16,32),2);
+ for(let i=0;i<6;i++)flower(...iso(-28+i*4,18+i%3*4));
+}
+function w2BoardingHouse(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ const floors=1+l,h=floors*11+4;
+ plane(-45,-45,90,90,0,snowy?'#dce7ef':'#d9d2bf','#9c927d');
+ shadow(0,2,56,22);
+ // L-shaped cozy Indonesian kos-kosan with tiled roof & veranda
+ box(-36,-32,72,38,0,h,'#ffe7c4','#ffe4b5','#d09270');
+ box(-36,6,26,26,0,h-6,'#ffe7c4','#ffd89b','#c88868');
+ // Outdoor tiled veranda & scooter parking
+ plane(-8,6,42,32,0,snowy?'#d4e3ef':'#c7baa2','#8f816d');
+ for(let f=0;f<floors;f++){
+  const z=4+f*11;
+  for(const a of [-30,-18,-4,10,24]){
+   if(f===0&&a===-4)continue;
+   pane(0,a,6,z,6,7,0);
+  }
+  for(const a of [-28,-14,-2])pane(1,a,36,z,6,7,0);
+  if(f>0){
+   // Walkway balcony rail
+   box(-34,6,68,5,z-2,2,'#f7dfad','#e5bb84','#a9775a');
+   for(let a=-32;a<=32;a+=4)facade(0,a,11,0,z,1,4,ink);
+   facade(0,-33,11,0,z+3,66,1,'#7d4f40');
+  }
+ }
+ door(-4,6,0,8,10);
+ // Terracotta hip roofs
+ hip(-38,-34,76,42,h,9,9,2);
+ hip(-38,4,30,30,h-6,7,7,2);
+ // Tiny parked scooters in courtyard
+ for(const [sx,sy,sc] of [[8,20,'#e85a50'],[20,24,'#42a8dc'],[28,16,'#ffd247']]){
+  const [x,y]=iso(sx,sy);rect(x-4,y-4,8,4,ink);rect(x-3,y-3,6,2,sc);dot(x-3,y,ink);dot(x+2,y,ink);
+ }
+ tree(...iso(36,34),0,8);bush(...iso(-36,36),1);
+}
+function w2Flats(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ const floors=3+l*2,h=floors*8+10;
+ plane(-45,-45,90,90,0,snowy?'#dbe6ef':'#cdd2cc','#8f9694');
+ shadow(0,2,58,24);
+ // Stepped colorful modern rusun towers connected by skybridge
+ box(-38,-34,76,68,0,4,'#d9d2bf','#8b929d','#5f6d7d');
+ box(-36,-30,32,48,4,h,'#d7e5e8','#9be0d6','#5b9fa4');
+ box(6,-30,30,52,4,h-8,'#e8dfd4','#ffcaa4','#c97c69');
+ // Skybridge connector
+ const bz=Math.max(18,Math.round(h*.48));
+ box(-4,-14,10,16,bz,10,'#dce5e8','#e8f0f2','#93a7b0');
+ pane(0,-3,2,bz+2,8,6,1);
+ for(let f=0;f<floors;f++){
+  const z=6+f*8;
+  for(const a of [-31,-20,-10])pane(0,a,18,z,6,5,0);
+  if(z<h-10)for(const a of [10,21])pane(0,a,22,z,6,5,0);
+  for(const a of [-26,-12,2,14]){
+   if(z<h-10)pane(1,a,36,z,6,5,0);
+  }
+  if(f>0&&f%2===0){
+   box(-32,18,22,3,z-1,2,'#fff3d4','#f2d8b1','#a67461');
+  }
+ }
+ door(-24,18,4,8,10);door(16,22,4,8,10);
+ plane(-34,-28,28,44,4+h,snowy?'#eaf5fd':'#8da1ae',rim);
+ plane(8,-28,26,48,4+h-8,snowy?'#eaf5fd':'#8da1ae',rim);
+ ac(-28,-22,4+h);ac(14,-20,4+h-8);
+ // Rooftop water tank
+ box(-18,-6,10,10,4+h,7,'#c4f0f7','#5eb3d6','#397ca1');
+ tree(...iso(-38,34),1,8);bush(...iso(38,34),3);seat(...iso(0,36));
+}
+function w2IceCreamStand(l){
+ shadow(0,1,30,12);
+ const H=14+l*4;
+ box(-14,-13,28,24,0,H,'#fff3df','#ffdfe9','#e09ab0');
+ door(-4,11,0,7,11);
+ pane(0,-12,11,4,7,7,1);pane(0,5,11,4,7,7,1);
+ awning(-16,11,32,12,['#ff7597','#fff8e6','#68d5e8','#fff8e6']);
+ box(-16,-15,32,28,H-1,3,'#fff4dc','#ff9eb5','#d66d8e');
+ // Giant swirled ice cream cone rooftop sign!
+ const cx=-1,cy=-H-6;
+ poly([[cx-6,cy-8],[cx+6,cy-8],[cx,cy+5]],'#e69f55',ink);
+ line(cx-3,cy-7,cx+1,cy+1,'#b86f2c');line(cx+3,cy-7,cx-1,cy+1,'#b86f2c');
+ oval(cx,cy-12,8,6,ink);oval(cx,cy-12,7,5,'#fff5e8');
+ oval(cx,cy-18,6,5,ink);oval(cx,cy-18,5,4,'#ff85ad');
+ oval(cx,cy-23,4,3,ink);oval(cx,cy-23,3,2,'#6edcf0');
+ dot(cx-1,cy-24,'#ffffff');
+ rect(cx-1,cy-28,3,3,'#f03a4f');dot(cx-1,cy-28,'#ff9da8');
+ if(l>=2)seat(16,10);
+ bush(-20,6,3);
+}
+function w2Florist(l){
+ shadow(0,1,30,12);
+ const H=14+l*4;
+ box(-14,-13,28,24,0,H,'#d8f5d2','#fff4d6','#c6b08c');
+ // Glass greenhouse side roof
+ box(-16,-15,32,28,H-1,2,'#bfeff0','#8cd8de','#5ea1ad');
+ poly([iso(-15,-14,H+1),iso(0,-14,H+11),iso(0,13,H+11),iso(-15,13,H+1)],'#8ee0e3',deep);
+ poly([iso(0,-14,H+11),iso(15,-14,H+1),iso(15,13,H+1),iso(0,13,H+11)],'#5cb6c4',deep);
+ line(...iso(-8,-13,H+6),...iso(-8,12,H+6),'#d8ffff');
+ door(-4,11,0,8,11);pane(0,-12,11,4,7,7,1);pane(0,5,11,4,7,7,1);
+ awning(-15,11,30,13,['#65c470','#fff7dd']);
+ // Outdoor colorful flower display crates
+ for(const [fx,fy,fc] of [[-12,15,'#ff6685'],[-5,16,'#ffd84d'],[8,16,'#c57dff'],[14,15,'#ff8c42']]){
+  box(fx,fy,5,4,0,3,'#d99c61','#b87542','#8d5133');
+  const [px,py]=iso(fx+2,fy+2,4);
+  oval(px,py,3,2,'#469c4f');dot(px-1,py-1,fc);dot(px+1,py-1,'#fff9d6');dot(px,py-2,fc);
+ }
+ if(l>=3)tree(-22,-2,3,8);
+}
+function w2Restaurant(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ const H=16+l*6;
+ plane(-44,-44,88,88,0,snowy?'#dce7ef':'#dfd0b8','#9e8b76');
+ shadow(0,2,58,24);
+ // Warm brick bistro main hall
+ box(-34,-32,68,42,0,H,'#ffe9cc','#f3b685','#b96a53');
+ for(let f=0;f<Math.min(2,l);f++){
+  const z=5+f*11;
+  for(const a of [-28,-16,10,22])pane(0,a,10,z,7,7,1);
+  for(const a of [-26,-12,0])pane(1,a,34,z,6,7,1);
+ }
+ door(-6,10,0,12,12);
+ awning(-32,10,64,14,['#d9483b','#fff6de']);
+ box(-36,-34,72,46,H-1,3,'#ffe9c8','#8f3e38','#632b32');
+ hip(-37,-35,74,48,H+2,8,8,0);
+ // Chef hat / golden fork sign on roof
+ const [sx,sy]=iso(0,-10,H+12);
+ oval(sx,sy-4,8,5,ink);oval(sx,sy-4,7,4,'#fffcf0');rect(sx-5,sy-2,10,4,ink);rect(sx-4,sy-2,8,3,'#fff8e1');
+ // Outdoor umbrella patio tables
+ for(const [u,v,uc] of [[-22,26,'#e95a4b'],[2,30,'#4ab58a'],[24,24,'#ffb738']]){
+  const [x,y]=iso(u,v);
+  shadow(x,y,10,4);rect(x-1,y-9,3,9,'#75483a');
+  oval(x,y-10,10,5,ink);oval(x,y-11,9,4,uc);oval(x-2,y-12,5,2,'#fff8dc');
+  seat(x-8,y+3);seat(x+8,y+3);
+ }
+ if(l>=2)lamp(...iso(-35,34));
+ bush(...iso(36,34),0);
+}
+function w2Bookstore(l){
+ shadow(0,1,32,12);
+ const H=16+l*5;
+ box(-15,-14,30,26,0,H,'#f5ebd3','#f2d7aa','#8e7a67');
+ // Deep navy & timber bookshop trim
+ facade(0,-15,12,0,0,30,13,'#355373');
+ facade(1,-14,15,0,0,26,13,'#263c54');
+ door(-4,12,0,7,11);
+ pane(0,-13,12,3,7,8,1);pane(0,5,12,3,8,8,1);
+ if(l>=2){pane(0,-11,12,15,7,6,1);pane(0,4,12,15,7,6,1)}
+ awning(-16,12,32,13,['#3c6b94','#fff4cf']);
+ box(-17,-16,34,30,H-1,2,'#e5d6b8','#355373','#213247');
+ ridgeRoof(-17,-16,34,30,H+1,9,1);
+ // Open book rooftop sign
+ const [bx,by]=iso(0,-1,H+11);
+ poly([[bx-9,by-4],[bx,by-1],[bx+9,by-4],[bx+9,by+3],[bx,by+6],[bx-9,by+3]],'#fff8df',ink);
+ line(bx,by-1,bx,by+6,'#a3593a');
+ // Little outdoor book cart
+ box(14,14,7,5,0,4,'#d99552','#b36d35','#874c28');
+ dot(...iso(16,16,5),'#e94f4f');dot(...iso(18,16,5),'#45a8df');
+ bush(-20,4,1);
+}
+function w2Boutique(l){
+ shadow(0,1,32,12);
+ const H=16+l*5;
+ box(-15,-14,30,26,0,H,'#fff2f0','#ffd4dc','#c98c9c');
+ door(-4,12,0,7,12);
+ pane(0,-13,12,3,7,9,1);pane(0,5,12,3,8,9,1);
+ // Chic upper Parisian windows
+ if(l>=2){
+  for(const a of [-10,4])pane(0,a,12,16,6,6,2);
+  box(-12,12,24,2,15,1,'#f2c5ce','#d99ba8','#a66b79');
+ }
+ awning(-16,12,32,14,['#ff6f96','#fff7fa']);
+ box(-17,-16,34,30,H-1,3,'#fff5e8','#f08aa6','#b85c78');
+ hip(-17,-16,34,30,H+2,8,7,4);
+ // Hanging golden bow / dress emblem above door
+ const [sx,sy]=iso(0,12,18);
+ oval(sx-3,sy,3,2,'#ffdf6b');oval(sx+3,sy,3,2,'#ffdf6b');dot(sx,sy,'#ff668e');
+ bush(-21,6,3);bush(20,5,3);
+}
+function w2Salon(l){
+ shadow(0,1,32,12);
+ const H=16+l*5;
+ box(-15,-14,30,26,0,H,'#f5efff','#e7d2f5','#a58ab8');
+ door(-4,12,0,7,12);
+ pane(0,-13,12,3,8,9,1);pane(0,5,12,3,8,9,1);
+ awning(-16,12,32,14,['#9368c9','#fff7ff']);
+ box(-17,-16,34,30,H-1,3,'#fff7ff','#a675db','#724c9c');
+ plane(-14,-13,28,24,H+2,(typeof isSnow==='function'&&isSnow())?'#eaf5fd':'#c5b8d1',deep);
+ // Rooftop scissor / sparkle sign
+ const [sx,sy]=iso(0,0,H+8);
+ oval(sx,sy,7,7,ink);oval(sx,sy,6,6,'#fff4fd');
+ line(sx-3,sy-3,sx+3,sy+3,'#8e4cc4',2);line(sx+3,sy-3,sx-3,sy+3,'#ff6fa3',2);
+ // Classic striped barber pole beside doorway
+ const [px,py]=iso(-6,13,3);
+ rect(px-2,py-11,5,12,ink);rect(px-1,py-10,3,10,'#ffffff');
+ for(let i=0;i<10;i+=3){rect(px-1,py-10+i,3,1,'#f24b5c');if(i+1<10)rect(px-1,py-9+i,3,1,'#4798e6')}
+ bush(21,4,3);
+}
+function w2Garage(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ const H=17+l*5;
+ plane(-45,-45,90,90,0,snowy?'#cddce8':'#9fa5ab','#6e7680');
+ shadow(0,2,58,24);
+ // Twin open auto-repair garage bays
+ box(-36,-32,72,44,0,H,'#e8e0cf','#f2e1b8','#b89f82');
+ facade(0,-36,12,0,H-5,72,4,'#3775b5');
+ facade(1,-32,36,0,H-5,44,4,'#25507d');
+ for(const u of [-28,4]){
+  // Roll-up shutter bay
+  facade(0,u,12,0,0,22,13,'#3e4652');
+  for(let z=9;z<13;z+=2)facade(0,u+1,12,0,z,20,1,'#d5dde3');
+  // Parking bay stripe on apron
+  plane(u,15,2,26,0,'#ffd954');plane(u+20,15,2,26,0,'#ffd954');
+ }
+ // Roof rim, skylight/AC & crisp workshop signage
+ box(-37,-33,74,46,H-1,3,'#fff0cc','#3775b5','#244a75');
+ plane(-34,-30,68,40,H+2,snowy?'#eaf5fd':'#8fa0ad',rim);
+ box(-20,-10,40,8,H+2,6,'#fff4d1','#e65645','#a63332');
+ const [wx,wy]=iso(0,-6,H+6);
+ rect(wx-6,wy-2,12,3,'#fff6d6');oval(wx-6,wy-1,2,2,'#fff6d6');oval(wx+6,wy-1,2,2,'#fff6d6');
+ // Tiny parked car being serviced outside bay
+ const [cx,cy]=iso(-17,24);
+ g.save();g.translate(cx,cy);car(l%5);g.restore();
+ // Stack of tires & oil drum
+ for(const [tx,ty] of [[30,22],[32,26]]){
+  const [x,y]=iso(tx,ty);oval(x,y,4,3,ink);oval(x,y-2,4,3,'#4a525e');oval(x,y-2,2,1,'#8f9ba6');
+ }
+ if(l>=2)ac(20,-20,H+2);
+}
+function w2ParkingLot(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ // Full 2x2 organized parking lot
+ plane(-45,-45,90,90,0,snowy?'#8897a6':'#46505e','#323b47');
+ // Perimeter curbs
+ for(const [u,v,w,d] of [[-44,-44,88,3],[-44,41,88,3],[-44,-44,3,88],[41,-44,3,88]]){
+  box(u,v,w,d,0,2,'#ece8dc','#c9c3b4','#969082');
+ }
+ // Parking bay stripes
+ for(let i=-32;i<=28;i+=15){
+  plane(i,-36,2,24,0,'#f7f9ef');
+  plane(i,12,2,24,0,'#f7f9ef');
+ }
+ // Center driving lane arrow
+ plane(-30,-1,12,3,0,'#ffd84d');plane(18,-1,12,3,0,'#ffd84d');
+ // Parked cars scale with level!
+ const spots=[[-24,-24,0],[-9,-24,2],[6,-24,3],[-24,24,1],[21,-24,4],[6,24,0],[-9,24,2]];
+ const cnt=Math.min(spots.length,3+l*2);
+ for(let i=0;i<cnt;i++){
+  const [u,v,col]=spots[i];
+  const [x,y]=iso(u,v);
+  g.save();g.translate(x,y);car(col);g.restore();
+ }
+ // Toll booth + boom barrier + blue P sign
+ box(22,18,14,14,0,12,'#fff3cf','#4da8d6','#2d6f96');
+ pane(0,25,32,4,7,5,1);
+ const [bx,by]=iso(12,24);
+ rect(bx-2,by-10,4,10,ink);line(bx,by-8,bx-18,by-2,'#ff594d',2);
+ const [px,py]=iso(-36,34);
+ rect(px-1,py-26,3,27,deep);rect(px-6,py-32,13,11,ink);rect(px-5,py-31,11,9,'#2684d1');
+ rect(px-2,py-29,2,5,'#ffffff');rect(px,py-29,3,1,'#ffffff');rect(px,py-27,3,1,'#ffffff');rect(px+2,py-29,1,3,'#ffffff');
+}
+function w2PostOffice(l){
+ shadow(0,1,33,13);
+ const H=16+l*5;
+ box(-15,-14,30,26,0,H,'#fff3d8','#fff1ce','#c9ab88');
+ facade(0,-15,12,0,H-4,30,4,'#f07c2e');
+ facade(1,-14,15,0,H-4,26,4,'#c4571f');
+ door(-4,12,0,8,11);
+ pane(0,-13,12,3,7,7,1);pane(0,5,12,3,8,7,1);
+ if(l>=2){for(const a of [-10,4])pane(0,a,12,16,6,5,1)}
+ box(-17,-16,34,30,H-1,3,'#ffdf9e','#f07c2e','#b34e1d');
+ hip(-17,-16,34,30,H+2,8,7,2);
+ // Crisp white envelope emblem above entrance
+ const [ex,ey]=iso(0,0,H+12);
+ rect(ex-8,ey-5,17,11,ink);rect(ex-7,ey-4,15,9,'#fff9e6');
+ line(ex-7,ey-4,ex,ey+1,'#e6563b');line(ex+7,ey-4,ex,ey+1,'#e6563b');
+ // Iconic red Indonesian postbox outside
+ const [mx,my]=iso(-13,17);
+ rect(mx-3,my-11,7,12,ink);rect(mx-2,my-10,5,10,'#e8453c');rect(mx-2,my-8,5,1,'#492f36');
+ oval(mx,my-11,3,2,'#ff665c');
+ bush(21,5,0);
+}
+function w2CherryTree(l){
+ tree(0,0,3,10+l*2);
+ if(l>=2)tree(-14,8,3,7+l);
+ if(l>=3)tree(14,6,3,8);
+ for(let i=0;i<5+l*2;i++){
+  const [px,py]=iso(rand(30)-15,rand(30)-15);
+  dot(px,py,'#ffb3c8');
+ }
+}
+function w2Bench(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ plane(-20,-12,40,24,0,snowy?'#dce9f2':'#e9dcba','#bea980');
+ seat(-4,0);
+ if(l>=2)seat(6,8);
+ bush(-17,-2,0);bush(17,2,3);
+ if(l>=3)lamp(-15,8);
+ flower(...iso(-10,10),'#ff7697');flower(...iso(10,-10),'#ffe46b');
+}
+function w2Streetlight(l){
+ lamp(0,6);
+ if(l>=2)lamp(-12,0);
+ if(l>=3)lamp(12,0);
+ flower(...iso(-8,12),'#ffe46b');flower(...iso(8,12),'#ff92b0');
+ bush(-16,6,0);bush(16,6,1);
+}
+function w2FlowerGarden(l){
+ const cols=['#ff6b8b','#ffd84d','#ff9248','#c97dff','#6ee0ff','#fff7cf'];
+ for(let u=-16;u<=12;u+=9)for(let v=-14;v<=10;v+=12){
+  box(u,v,7,9,0,2,'#82c451','#9f6840','#75452d');
+  for(let i=0;i<3+l;i++){
+   const [fx,fy]=iso(u+2+rand(4),v+2+rand(6),2);
+   flower(fx,fy,pick(cols));
+  }
+ }
+ if(l>=2)seat(0,12);
+ if(l>=3)bush(-19,-4,3);
+}
+function w2Playground(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ plane(-44,-44,88,88,0,snowy?'#dce8f2':'#e9dcba','#c2b088');
+ plane(-38,-38,76,76,0,snowy?'#cfe2ef':'#a3d968',snowy?'#b0c8db':'#7ab34d');
+ // Wooden perimeter fence posts
+ for(let i=-38;i<=38;i+=12){
+  if(i>-10&&i<10)continue;
+  const [fx,fy]=iso(i,38);rect(fx-1,fy-5,2,6,ink);rect(fx,fy-4,1,4,'#d99c61');
+ }
+ // Sandbox corner
+ box(-34,8,24,22,0,2,'#f7e2a4','#b87a46','#8a5330');
+ dot(...iso(-24,18,2),'#ff6670');dot(...iso(-18,22,2),'#4dc3f0');
+ // Colorful slide tower
+ box(-28,-28,20,20,0,16,'#ffe17d','#ff7661','#cc4a42');
+ hip(-30,-30,24,24,16,8,6,1);
+ // Slide chute
+ poly([iso(-10,-16,12),iso(6,-16,0),iso(6,-8,0),iso(-10,-8,12)],'#ffd247',ink);
+ // Swing set
+ const [s1x,s1y]=iso(12,-28),[s2x,s2y]=iso(34,-28);
+ line(s1x,s1y,s1x,s1y-22,ink,3);line(s2x,s2y,s2x,s2y-22,ink,3);
+ line(s1x,s1y-22,s2x,s2y-22,ink,3);line(s1x,s1y-22,s2x,s2y-22,'#50c4e8',1);
+ for(const t of [.32,.68]){
+  const rx=Math.round(s1x+(s2x-s1x)*t),ry=Math.round(s1y+(s2y-s1y)*t);
+  line(rx,ry-22,rx,ry-6,ink);rect(rx-3,ry-6,6,2,'#f25c54');
+ }
+ // Seesaw
+ const [ax,ay]=iso(10,18),[bx,by]=iso(30,26);
+ line(ax,ay-4,bx,by-8,'#58ba62',3);
+ rect(Math.round((ax+bx)/2)-1,Math.round((ay+by)/2)-5,3,6,ink);
+ if(l>=2)tree(...iso(34,-8),3,9);
+ if(l>=3)bush(...iso(-36,-10),0);
+}
+function w2Treehouse(l){
+ shadow(0,2,22,9);
+ // Sturdy giant trunk & roots
+ rect(-5,-26,11,28,ink);rect(-4,-25,9,26,'#8c4f31');rect(-3,-25,3,25,'#c27d48');
+ // Wooden ladder
+ for(let y=-22;y<-2;y+=4)rect(-8,y,5,1,'#d99c61');
+ line(-8,-24,-8,0,ink);line(-4,-24,-4,0,ink);
+ // Lush canopy platform
+ crown(-6,-30,13,1);crown(8,-30,12,0);
+ // Cozy timber cabin in the branches
+ box(-11,-10,20,18,22,13,'#f0d49a','#d9985a','#9e6036');
+ pane(0,-5,8,25,6,6,1);
+ ridgeRoof(-13,-12,24,22,35,8,0);
+ if(l>=2){dot(...iso(-10,10,24),'#ffdd66');dot(...iso(-6,10,23),'#ff7aa2')}
+ if(l>=3)crown(0,-44,10,2);
+}
+function w2Gazebo(l){
+ shadow(0,1,24,10);
+ // Raised stone octagon deck
+ oval(0,0,18,9,ink);oval(0,-1,17,8,'#e8dbc4');
+ // 4 timber pillars
+ for(const [u,v] of [[-11,-11],[11,-11],[-11,11],[11,11]]){
+  const [x,y]=iso(u,v);rect(x-1,y-22,3,22,ink);rect(x,y-21,1,20,'#f2dfba');
+ }
+ seat(-6,3);
+ // Pagoda-like roof
+ poly([[0,-40],[22,-22],[0,-13],[-22,-22]],l>=2?'#45a692':'#d9624c',ink);
+ poly([[0,-40],[22,-22],[0,-16]],l>=2?'#2c786e':'#a8413a');
+ dot(0,-41,'#ffd84d');
+ // Warm hanging center lantern
+ rect(-1,-20,3,5,ink);rect(0,-19,1,3,'#ffe98a');
+ bush(-19,4,3);bush(19,4,0);
+}
+function w2FishPond(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ plane(-44,-44,88,88,0,snowy?'#e3f1fa':'#86c959',snowy?'#c4dced':undefined);
+ // Rock-rimmed oval koi pond
+ oval(0,2,42,20,'#6e7b80');
+ oval(0,0,39,18,'#2699b8');
+ oval(0,0,34,15,'#3ec4d4');
+ oval(-4,-2,24,10,'#7ce8ed');
+ // Lily pads
+ for(const [lx,ly] of [[-18,2],[-12,7],[16,-3],[20,4],[-8,-8]]){
+  oval(lx,ly,5,3,'#3c9e51');oval(lx-1,ly-1,4,2,'#62c459');
+  if(Math.abs(lx)>14)dot(lx,ly-1,'#ff94b8');
+ }
+ // Swimming koi fish flecks
+ for(const [kx,ky,kc] of [[-6,2,'#ff7744'],[6,5,'#fff7e8'],[10,-4,'#ffbe3b'],[-14,-3,'#ff5544']]){
+  rect(kx,ky,3,1,kc);dot(kx+3,ky,kc);
+ }
+ // Charming arched red wooden footbridge across the pond
+ for(let i=-18;i<=18;i+=2){
+  const ay=-Math.round(Math.cos(i/18*1.4)*10);
+  rect(i,ay-2,3,6,'#853a30');rect(i,ay-3,3,2,'#e85a45');
+  if(i%6===0)rect(i,ay-8,2,6,'#5c2824');
+ }
+ tree(-36,-8,3,10);tree(34,-4,1,9);
+ if(l>=2)lamp(24,18);
+ if(l>=3)seat(-24,18);
+}
+function w2FishingPier(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ // Cove terrain + water half
+ plane(-44,-44,88,88,0,snowy?'#dbe9f2':'#85c959',snowy?'#bdd4e6':'#5e993f');
+ poly([iso(-42,-42),iso(42,-42),iso(42,10),iso(-42,10)],'#28a5c4','#1e7a99');
+ for(let i=0;i<18;i++){
+  const [wx,wy]=iso(rand(70)-35,rand(40)-36);
+  rect(wx,wy,3+rand(4),1,'#96eff5');
+ }
+ // Wooden pier deck extending over the cove
+ for(const u of [-14,10])for(const v of [-28,-8,10]){
+  box(u,v,3,3,0,6,'#a36c42','#784829','#54321e');
+ }
+ box(-16,-30,32,48,5,2,'#deb37c','#b8824c','#8a5c36');
+ for(let v=-28;v<=16;v+=4)line(...iso(-16,v,7),...iso(16,v,7),'#b08250');
+ // Tiny tackle hut on the bank end
+ box(-26,18,22,20,0,14,'#ffeec4','#e3b888','#ab7755');
+ ridgeRoof(-28,16,26,24,14,7,1);
+ // Fishing rod & moored rowboat
+ const [rx,ry]=iso(14,-24,7);
+ line(rx,ry,rx+12,ry-12,'#5e3b28',1);line(rx+12,ry-12,rx+12,ry+8,'#eefaff');
+ const [bx,by]=iso(-28,-12);
+ oval(bx,by+2,11,4,'#7be8f0');poly([[bx-10,by],[bx+10,by-2],[bx+7,by+3],[bx-7,by+3]],'#d96248',ink);
+ tree(30,24,0,9);if(l>=2)lamp(...iso(-14,14,7));if(l>=3)seat(...iso(20,28));
+}
+function w2Statue(l){
+ const snowy=typeof isSnow==='function'&&isSnow();
+ // Marble octagonal base + tiered pedestal
+ oval(0,2,20,10,ink);oval(0,0,19,9,snowy?'#e6f2fa':'#ebe4d4');
+ box(-8,-8,16,16,2,10,'#fff7e2','#e3d7be','#b5a78f');
+ box(-6,-6,12,12,12,6,'#fff9e8','#f0e5cc','#c2b39c');
+ // Golden civic hero sculpture
+ const col=l>=3?'#ffe15e':l===2?'#92d6d6':'#d4b46c',sh=l>=3?'#c98c1c':l===2?'#4c8f99':'#8c6b36';
+ rect(-4,-32,9,13,ink);rect(-3,-31,7,11,col);rect(1,-31,3,11,sh);
+ oval(0,-36,4,4,ink);oval(0,-36,3,3,col);dot(-1,-37,'#fffbe0');
+ // Raised arm holding star torch
+ line(3,-28,9,-39,ink,3);line(3,-28,9,-39,col,2);
+ oval(9,-41,2,2,'#ffe45e');dot(9,-42,'#ffffff');
+ bush(-20,4,3);bush(20,4,0);
+}
+function wave2Tile(t,l,x,y){
+ switch(t){
+  case 'future_traffic_light':w2TrafficLight();break;
+  case 'future_garden_home':w2GardenHome(l);break;
+  case 'future_boarding_house':w2BoardingHouse(l);break;
+  case 'future_flats':w2Flats(l);break;
+  case 'future_ice_cream_stand':w2IceCreamStand(l);break;
+  case 'future_florist':w2Florist(l);break;
+  case 'future_restaurant':w2Restaurant(l);break;
+  case 'future_bookstore':w2Bookstore(l);break;
+  case 'future_boutique':w2Boutique(l);break;
+  case 'future_salon':w2Salon(l);break;
+  case 'future_garage':w2Garage(l);break;
+  case 'future_parking_lot':w2ParkingLot(l);break;
+  case 'future_post_office':w2PostOffice(l);break;
+  case 'future_cherry_tree':w2CherryTree(l);break;
+  case 'future_bench':w2Bench(l);break;
+  case 'future_streetlight':w2Streetlight(l);break;
+  case 'future_flower_garden':w2FlowerGarden(l);break;
+  case 'future_playground':w2Playground(l);break;
+  case 'future_treehouse':w2Treehouse(l);break;
+  case 'future_gazebo':w2Gazebo(l);break;
+  case 'future_fish_pond':w2FishPond(l);break;
+  case 'future_fishing_pier':w2FishingPier(l);break;
+  case 'future_statue':w2Statue(l);break;
+ }
+}
+
+</script>
+<script>
+'use strict';
 const MINI_DIGITS={
  '0':['111','101','101','101','111'],'1':['010','110','010','010','111'],
  '2':['111','001','111','100','111'],'3':['111','001','111','001','111'],
@@ -3316,6 +3920,7 @@ function bundaranHI(){
  seat(...iso(-22,58));seat(...iso(18,58));
 }
 function objectTile(t,l,x,y,w=1,tier=1,year=2026){
+ if(typeof WAVE2_SPRITES!=='undefined'&&WAVE2_SPRITES.has(t)){wave2Tile(t,l,x,y);return}
  switch(t){
   case 'home':house(l,x,y);if(rand(5))tree(26,-1,pick([0,1,2,3]),7);break;
   case 'hall':if(w>=2)hall2x2(tier);else hall(l);break;
@@ -3417,14 +4022,14 @@ function spriteBox(w){
 function tile(x,y){
  const occ=city.occ.get(key(x,y)),b=state.cells[key(x,y)]||null;
  const t=occ?.t||(river(x,y)?'river':'empty'),l=b?.l||occ?.l||1,w=b?cellSize(b):1;
- const mask=t==='road'?dirs.reduce((n,[a,d],i)=>n|(isRoad(state.cells[key(x+a,y+d)]?.t)<<i),0):t==='bridge'?y+5:0;
+ const mask=isDragRoad(t)?dirs.reduce((n,[a,d],i)=>n|(isRoad(state.cells[key(x+a,y+d)]?.t)<<i),0):isBridge(t)?y+5:0;
  const bare=t==='empty'&&!city.v1;
  const groundType=bare?'grass':t;
  const k=hash(x,y),id=groundType+'.'+mask+'.'+k%6;
  if(!groundCache.has(id))groundCache.set(id,imageOf(104,76,52,46,()=>{seed=17+9173*(k%6);ground(groundType,mask)}));
  const tier=b&&b.t==='hall'?hallTier(city.level):1;
  const yr=b&&b.t==='xmas_tree'?(b.year||2026):0;
- const drawSprite=(t==='empty'&&!bare)||(b&&!isRoad(b.t));
+ const drawSprite=(t==='empty'&&!bare)||(b&&(!isRoad(b.t)||b.t==='future_traffic_light'));
  let pic;
  if(drawSprite){
   const [W,H,ax,ay]=spriteBox(w);
@@ -3468,9 +4073,9 @@ function render(pilot=false){
    if(typeof lockedLand==='function'&&inside(i,j)&&lockedLand(i,j,state)&&cell.t==='empty'){
     poly([[x,y-23],[x+46,y],[x,y+23],[x-46,y]],'rgba(42,64,96,.18)');
    }
-   if((j===-3||j===-6)&&state.cells[key(i,j===-3?-4:-5)]?.t!=='bridge')shore.push(cell);
+   if((j===-3||j===-6)&&!isBridge(state.cells[key(i,j===-3?-4:-5)]?.t))shore.push(cell);
    if(cell.t==='river')waves.push(cell);
-   if(cell.t==='road'){
+   if(cell.t==='road'||cell.t==='future_asphalt_road'||cell.t==='future_sidewalk'){
     for(const [di,dj] of [[0,1],[1,0],[0,-1],[-1,0]]){
      const nb=city.occ.get(key(i+di,j+dj));
      if(!nb||isRoad(nb.t))continue;
@@ -3485,7 +4090,7 @@ function render(pilot=false){
      items.push({y:y+sy,run:()=>g.drawImage(groundCache.get(id),x+sx-18,y+sy-45)});
     }
    }
-   if(cell.t==='road'&&(hash(i,j)%4===1||i===-1&&j===2)){
+   if((cell.t==='road'||cell.t==='future_asphalt_road'||cell.t==='future_highway')&&(hash(i,j)%4===1||i===-1&&j===2)){
     if(!isRoad(state.cells[key(i,j+1)]?.t))items.push({y:y+10,run:()=>{lamp(x-21,y+10);lights.push([x-21,y-5])}});
     else if(!isRoad(state.cells[key(i+1,j)]?.t))items.push({y:y+10,run:()=>{lamp(x+21,y+10);lights.push([x+21,y-5])}})
    }
@@ -3510,7 +4115,7 @@ function render(pilot=false){
  if(city.v1)boat(bx,by+Math.round(Math.sin(time*2)));
  for(const ob of items){
   const c=ob.cell;
-  if(!c?.b||isRoad(c.t)||['park','love','fountain','xmas_tree','bundaran_hi'].includes(c.t))continue;
+  if(!c?.b||isRoad(c.t)||decorTypes.has(c.t))continue;
   const X=c.cx,Y=c.cy,sw=c.w,L=(['office','flat'].includes(c.t)?23:13)*sw;
   poly([[X-32*sw,Y],[X,Y+15*sw],[X+30*sw+L,Y+2*sw],[X+L+30*sw,Y-L*.55],[X+6*sw,Y-17*sw-L*.5]],'#27366436')
  }
@@ -3537,7 +4142,7 @@ function render(pilot=false){
     const [tx,ty]=project(c.x,c.y);
     const dm=[[tx,ty-23],[tx+46,ty],[tx,ty+23],[tx-46,ty]];
     poly(dm,meta.color+(edge?'44':'20'),edge?meta.edge+'bb':meta.color+'30');
-    if(isFlow&&c.t==='road'&&((Math.round(dist*2)-flowStep)%4+4)%4===0){
+    if(isFlow&&isRoad(c.t)&&((Math.round(dist*2)-flowStep)%4+4)%4===0){
      oval(tx,ty,4,3,meta.edge);oval(tx,ty,3,2,meta.color);dot(tx,ty-1,'#ffffff');
     }
    }
@@ -3545,42 +4150,48 @@ function render(pilot=false){
   // Draw utility/service coverage radius when placing, moving, or inspecting
   if(pending?.t==='move'&&pending.from&&pending.points[0]&&utilityRangeMeta[pending.from.t]){
    drawRangeOverlay(pending.points[0][0],pending.points[0][1],cellSize(pending.from),pending.from.t,pending.from.l);
-  }else if(pending&&pending.t!=='road'&&pending.t!=='clear'&&pending.t!=='move'&&pending.points[0]&&utilityRangeMeta[pending.t]){
+  }else if(pending&&!isDragRoad(pending.t)&&pending.t!=='future_bridge'&&pending.t!=='clear'&&pending.t!=='move'&&pending.points[0]&&utilityRangeMeta[pending.t]){
    drawRangeOverlay(pending.points[0][0],pending.points[0][1],newSize(pending.t),pending.t,1);
   }else if(mode==='move'&&moving&&utilityRangeMeta[moving.t]){
    const pv=cursor||[moving.x,moving.y];
    drawRangeOverlay(pv[0],pv[1],cellSize(moving),moving.t,moving.l);
-  }else if(mode&&mode!=='road'&&mode!=='clear'&&mode!=='move'&&utilityRangeMeta[mode]){
+  }else if(mode&&!isDragRoad(mode)&&mode!=='future_bridge'&&mode!=='clear'&&mode!=='move'&&utilityRangeMeta[mode]){
    const pv=cursor||(badPreview&&badPreview.t===mode&&Date.now()<badPreview.until?badPreview.pt:null);
    if(pv)drawRangeOverlay(pv[0],pv[1],newSize(mode),mode,1);
   }else if(!mode&&!pending&&selected&&utilityRangeMeta[selected.t]){
    drawRangeOverlay(selected.x,selected.y,cellSize(selected),selected.t,selected.l);
   }
  const marked=new Set((pending?.points||stroke).map(([i,j])=>key(i,j)));
- if(cursor&&mode==='road')marked.add(key(...cursor));
+ if(cursor&&isDragRoad(mode))marked.add(key(...cursor));
  for(const c of tiles){
   const {x:i,y:j,X:x,Y:y,t}=c;
-  if(!inside(i,j)||river(i,j))continue;
+  const allowRiver=mode==='future_bridge'||pending?.t==='future_bridge';
+  if(!inside(i,j)||(river(i,j)&&!allowRiver))continue;
   if(pending){
-   if(pending.t==='road'&&marked.has(key(i,j))){
+   if(isDragRoad(pending.t)&&marked.has(key(i,j))){
     const mask=dirs.reduce((n,[a,b],d)=>{
      const k=key(i+a,j+b);
      return n|((marked.has(k)||isRoad(state.cells[k]?.t))<<d)
     },0);
-    const id='preview-road-'+mask;
-    if(!groundCache.has(id))groundCache.set(id,imageOf(104,76,52,46,()=>street(mask)));
+    const id='preview-'+pending.t+'-'+mask;
+    if(!groundCache.has(id))groundCache.set(id,imageOf(104,76,52,46,()=>ground(pending.t,mask)));
+    g.drawImage(groundCache.get(id),x-52,y-46);
+    drawTileBox(i,j,'#ffef732e','#965324','#ffe959');
+   }else if(pending.t==='future_bridge'&&marked.has(key(i,j))){
+    const id='preview-bridge-'+(j+5);
+    if(!groundCache.has(id))groundCache.set(id,imageOf(104,76,52,46,()=>ground('future_bridge',j+5)));
     g.drawImage(groundCache.get(id),x-52,y-46);
     drawTileBox(i,j,'#ffef732e','#965324','#ffe959');
    }
    continue
   }
   if(mode&&mode!=='clear'&&mode!=='move'){
-   const active=mode==='road'&&marked.has(key(i,j));
+   const active=isDragRoad(mode)&&marked.has(key(i,j));
    const ok=!reason(state,city,i,j,mode);
    if(active||ok){
     const col=active?(ok?'#6ae86a':'#ff665c'):'#fffcdc';
     poly([[x,y-23],[x+46,y],[x,y+23],[x-46,y]],active?col+'99':'#faffca2b',active?col:'#f5ffbfad');
-    if(ok&&t==='empty'&&!active){
+    if(ok&&(t==='empty'||(mode==='future_bridge'&&t==='river'))&&!active){
      oval(x,y,8,8,'#458758');oval(x,y,7,7,'#66be56');
      rect(x-5,y-1,11,3,'#ffffdd');rect(x-1,y-5,3,11,'#ffffdd')
     }
@@ -3605,7 +4216,7 @@ function render(pilot=false){
    for(let dx=0;dx<sw;dx++)for(let dy=0;dy<sw;dy++)drawTileBox(pending.from.x+dx,pending.from.y+dy,'#ffd86b44','#b87b24');
    const cells=moveFootprintPreview(state,city,pending.from,pending.points[0][0],pending.points[0][1]);
    for(const c of cells)drawTileBox(c.x,c.y,c.ok?'#4be36666':'#ff413f88',c.ok?'#1f7a38':'#b82534',c.ok?'#9cff9c':'#ff7476');
-  }else if(pending.t!=='road'&&pending.points[0]){
+  }else if(!isDragRoad(pending.t)&&pending.points[0]){
    const cells=footprintPreview(state,city,pending.points[0][0],pending.points[0][1],pending.t);
    for(const c of cells)drawTileBox(c.x,c.y,c.ok?'#4be36666':'#ff413f88',c.ok?'#1f7a38':'#b82534',c.ok?'#9cff9c':'#ff7476');
   }
@@ -3625,7 +4236,7 @@ function render(pilot=false){
     for(let dx=0;dx<sw;dx++)for(let dy=0;dy<sw;dy++)drawTileBox(b.x+dx,b.y+dy,'#4ec7d866','#1c6d7a','#9ef6ff');
    }else if(b)drawTileBox(cursor[0],cursor[1],'#ff765f55','#ff765f');
   }
- }else if(mode&&mode!=='road'&&cursor){
+ }else if(mode&&!isDragRoad(mode)&&cursor){
   if(mode==='clear'){
    const b=city.occ.get(key(...cursor));
    if(b){
@@ -3636,7 +4247,7 @@ function render(pilot=false){
    const cells=footprintPreview(state,city,cursor[0],cursor[1],mode);
    for(const c of cells)drawTileBox(c.x,c.y,c.ok?'#4be36675':'#ff413f88',c.ok?'#1f7a38':'#a61d2e',c.ok?'#9dff9c':'#ff8587');
   }
- }else if(mode&&mode!=='road'&&mode!=='clear'&&badPreview&&badPreview.t===mode&&Date.now()<badPreview.until){
+ }else if(mode&&!isDragRoad(mode)&&mode!=='clear'&&badPreview&&badPreview.t===mode&&Date.now()<badPreview.until){
   const cells=footprintPreview(state,city,badPreview.pt[0],badPreview.pt[1],mode);
   for(const c of cells)drawTileBox(c.x,c.y,c.ok?'#4be36675':'#ff413f88',c.ok?'#1f7a38':'#a61d2e',c.ok?'#9dff9c':'#ff8587');
  }else if(!mode&&selected){
@@ -3936,6 +4547,28 @@ function finishWorld(){
     oval(c.X,c.Y-4,20,9,'#64fff938');rect(c.X-1,c.Y-24+k,3,18,'#aaffff9a');
     glow(c.X,c.Y-25+k,26)
    }
+   if(c.t==='future_streetlight'){
+    lights.push([c.X,c.Y-12]);
+    if(c.l>=2)lights.push([c.X-12,c.Y-17]);
+    if(c.l>=3)lights.push([c.X+12,c.Y-17]);
+   }
+   if(c.t==='future_gazebo')lights.push([c.X,c.Y-19]);
+   if(c.t==='future_playground')glow(c.cx,c.cy-12,42);
+   if(c.t==='future_fishing_pier'&&c.l>=2)lights.push([c.cx-12,c.cy-10]);
+   if(c.t==='future_traffic_light'){
+    glow(c.X+20,c.Y-44,18);
+   }
+   if(['future_garden_home','future_boarding_house','future_flats','future_restaurant','future_bookstore','future_boutique','future_salon','future_garage','future_post_office','future_ice_cream_stand','future_florist'].includes(c.t)){
+    g.globalAlpha=.85*dark;
+    glow(c.cx,c.cy-(c.w>=2?18:10),c.w>=2?48:28);
+    if(c.t==='future_flats'){
+     for(let f=0;f<3;f++)for(const [u,v] of [[-26,18],[-12,18],[12,22]]){
+      const [wx,wy]=iso(u,v,10+f*12);
+      rect(c.cx+wx,c.cy+wy,3,3,'#ffbd4e');rect(c.cx+wx,c.cy+wy,2,2,'#fff6b8');
+     }
+    }
+    g.globalAlpha=1;continue;
+   }
    g.globalAlpha=1;
    if(!['home','flat','cafe','shop','office','clinic','school'].includes(c.t))continue;
    if(c.w>=2){
@@ -4053,10 +4686,10 @@ function finishWorld(){
   g.globalAlpha=pending?(err?.68:.9):(err?.56:.76);
   g.drawImage(previewSprite.cv,x-previewSprite.ax,y-previewSprite.ay);g.globalAlpha=1;
  }
- if(typeof NORTH_BANK_LOCKED!=='undefined'&&NORTH_BANK_LOCKED&&!city.v1){
+ if(typeof lockedLand==='function'&&lockedLand(0,-8,state)){
   const [lx,ly]=project(0,-8);
   if(lx>-100&&lx<screen.width+100&&ly>-40&&ly<screen.height+40){
-   const bw=158,bh=31,bx=Math.round(lx-bw/2),by=Math.round(ly-bh/2);
+   const bw=164,bh=31,bx=Math.round(lx-bw/2),by=Math.round(ly-bh/2);
    rect(bx-2,by+2,bw+4,bh,'rgba(26,42,68,.24)');
    rect(bx,by,bw,bh,'#492f36');rect(bx+2,by+2,bw-4,bh-4,'#fff4d5');rect(bx+2,by+bh-5,bw-4,3,'#e3b57d');
    rect(bx+bw/2-2,by+bh,4,10,'#492f36');rect(bx+bw/2-1,by+bh,2,9,'#9f6b43');
@@ -4067,7 +4700,7 @@ function finishWorld(){
    g.font='900 8.5px Nunito,sans-serif';g.fillStyle='#492f36';
    g.fillText(typeof tr==='function'?tr('Across the River · Locked','Seberang Sungai · Terkunci'):'Across the River · Locked',bx+25,by+13);
    g.font='800 7.2px Nunito,sans-serif';g.fillStyle='#7f523d';
-   g.fillText(typeof tr==='function'?tr('Coming in next update','Tunggu update berikutnya'):'Coming in next update',bx+25,by+22.5);
+   g.fillText(typeof tr==='function'?tr('Unlocks at Level 3 (Bridge)','Terbuka di Level 3 (Jembatan)'):'Unlocks at Level 3 (Bridge)',bx+25,by+22.5);
    g.restore();
   }
  }
@@ -4082,6 +4715,21 @@ let previewSprite=null,frameDt=.033;
 const icons={};
 function iconCanvas(id){
  if(lockedTeasers[id]&&!['factory_s','monas','istana_presiden','pltn'].includes(id))id='lock';
+ if(typeof WAVE2_SPRITES!=='undefined'&&WAVE2_SPRITES.has(id)&&id!=='future_traffic_light'){
+  const width=newSize(id);
+  const pic=spriteOf(...spriteBox(width),()=>wave2Tile(id,1,0,0));
+  let x0=pic.W,y0=pic.H,x1=0,y1=0;
+  for(let y=0;y<pic.H;y++)for(let x=0;x<pic.W;x++)if(pic.mask[y*pic.W+x]){
+   if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+  }
+  if(x1<x0){x0=0;y0=0;x1=pic.W-1;y1=pic.H-1}
+  const cw=x1-x0+1,ch=y1-y0+1,pad=4,size=96,scale=Math.min((size-pad*2)/cw,(size-pad*2)/ch);
+  const dw=Math.max(1,Math.round(cw*scale)),dh=Math.max(1,Math.round(ch*scale));
+  const icon=surface(size,size),context=icon.getContext('2d');
+  context.imageSmoothingEnabled=false;
+  context.drawImage(pic.cv,x0,y0,cw,ch,Math.round((size-dw)/2),Math.round((size-dh)/2),dw,dh);
+  return icon;
+ }
  if(['family','stall','mart','market','pump','solar','police','bus_stop','fire','library','kinder'].includes(id)){
   const width=newSize(id);
   const pic=spriteOf(...spriteBox(width),()=>neighborhood(id,1,0,0));
@@ -4223,6 +4871,32 @@ function iconCanvas(id){
    poly([[4,19],[22,9],[28,12],[10,23]],'#5b6475',brown);
    for(let i=0;i<3;i++)line(8+i*6,20-i*3,10+i*6,19-i*3,'#fff3ac');
    rect(6,7,2,9,brown);framed(3,5,10,6,'#4cbb7e');rect(5,7,6,1,'#c9ffb5');dot(9,6,white);dot(9,8,white);break;
+  case 'future_asphalt_road':
+   poly([[1,18],[19,8],[31,14],[31,18],[12,28],[1,22]],'#525c6b',brown);
+   poly([[1,18],[19,7],[31,13],[12,24]],'#ecebe1',brown);
+   poly([[3,19],[21,8],[29,12],[11,23]],'#3a4454',brown);
+   for(let i=0;i<3;i++)line(8+i*6,20-i*3,10+i*6,19-i*3,'#ffd454');break;
+  case 'future_sidewalk':
+   poly([[1,18],[19,8],[31,14],[31,18],[12,28],[1,22]],'#968366',brown);
+   poly([[1,18],[19,7],[31,13],[12,24]],'#e6dcc4',brown);
+   for(let i=0;i<4;i++)line(5+i*5,20-i*2,12+i*5,24-i*2,'#bda680');
+   rect(20,5,6,6,'#5db85e');oval(23,6,4,3,'#8be068');break;
+  case 'future_bridge':
+   rect(1,19,30,9,'#2ebada');for(let i=3;i<29;i+=7)rect(i,23,4,1,'#a6f7fa');
+   poly([[2,19],[16,12],[30,19],[30,22],[2,22]],'#5e697c',brown);
+   for(let i=3;i<29;i+=4){rect(i,10+Math.abs(i-16)/4,2,10,'#c93e32')}
+   path([[2,15],[16,6],[30,15]],'#f26a40',2);break;
+  case 'future_traffic_light':
+   poly([[2,22],[16,15],[30,22],[16,29]],'#495567',brown);
+   for(let i=0;i<3;i++)line(10+i*4,24-i*2,12+i*4,25-i*2,'#fff9e2');
+   rect(10,4,2,20,brown);rect(10,4,12,2,brown);
+   framed(18,5,8,14,'#353d4a');
+   oval(22,8,2,2,'#ff4a4a');oval(22,12,2,2,'#ffd147');oval(22,16,2,2,'#49e07a');break;
+  case 'future_highway':
+   poly([[1,18],[19,8],[31,14],[31,18],[12,28],[1,22]],'#364152',brown);
+   poly([[1,18],[19,7],[31,13],[12,24]],'#2f394a',brown);
+   line(5,20,23,10,'#ffcf48');line(7,21,25,11,'#ffcf48');
+   line(3,17,19,8,'#f5f7ec');line(12,24,28,14,'#f5f7ec');break;
   case 'home':
    framed(5,14,22,14,'#ffc48a');rect(6,15,15,12,'#ffeda9');framed(21,5,4,8,'#c34632');
    poly([[2,15],[12,4],[20,4],[30,15],[29,17],[22,17],[12,9],[4,17]],'#bd3f33',brown);
@@ -4472,6 +5146,7 @@ function visibleTools(arr){
  return arr.filter(n=>{
   if(n==='xmas_tree')return typeof xmasTreeVisible==='function'&&xmasTreeVisible(state);
   if(n==='hall')return activeCount(state,'hall')===0;
+  if((buildingById[n]?.wave||0)>ACTIVE_WAVE+1)return false;
   return true;
  });
 }
@@ -4541,7 +5216,8 @@ function choose(t){
  const items=list.length===1?'<div class="cost">'+art(t,29)+tName(t)+(t==='road'?coins(buildCost(state,'road'))+' / '+tr('tile','ruas'):'')+'</div>':
   '<div class="itemsWrap"><button type="button" class="trayNav prev" data-do="trayPrev" aria-label="'+tr('Scroll left','Geser kiri')+'" title="'+tr('Scroll left','Geser kiri')+'" hidden>‹</button><div class="items">'+list.map(card).join('')+'</div><button type="button" class="trayNav next" data-do="trayNext" aria-label="'+tr('Scroll right','Geser kanan')+'" title="'+tr('Scroll right','Geser kanan')+'" hidden>›</button></div>';
  const sz=newSize(t);
- let info=t==='road'?tr(navigator.maxTouchPoints?'Tap one tile or hold & drag for long roads.':'Click one tile or drag for long roads.',navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
+ let info=isDragRoad(t)?(t!=='road'?tDesc(t)+' ':'')+tr(navigator.maxTouchPoints?'Tap one tile or hold & drag for long roads.':'Click one tile or drag for long roads.',navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
+  t==='future_bridge'?tDesc(t)+tr(' Tap a + river tile beside a road.',' Ketuk petak sungai + di tepi jalan.'):
   t==='clear'?tr('Select a building or road to remove.','Pilih bangunan atau jalan untuk dibongkar.'):
   tDesc(t)+(sz>1?tr(' ('+sz+'×'+sz+': green = clear, red = blocked).',' ('+sz+'×'+sz+': hijau = pas, merah = terhalang).'):'')+tr(' Tap a + tile or drag onto the map.',' Ketuk petak + atau tarik bangunan ke peta.');
  $('build').innerHTML='<div class="choices">'+items+actions(arr.length>1?btn('find',tr('Find lot','Cari lahan')):'',historyList.length?btn('undo',tr('Undo','Urungkan')):'',btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+info+'</div>';
@@ -4677,7 +5353,7 @@ function inspect(b){
  const extraRows=networkRow+(rng?row(tUtilLabel(b.t)+tr(' range',' · Jangkauan'),rng.range+(rng.range===1?tr(' tile',' petak'):tr(' tiles',' petak')),'plus')+(rng.total?row(tr('Buildings covered','Bangunan terjangkau'),rng.covered+' / '+rng.total,rng.covered===rng.total?'plus':''):''):'')+
   (needsUtil?row(tr('Power flow','Aliran listrik'),pIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),pIn?'plus':'minus'):'')+
   (needsUtil?row(tr('Water flow','Aliran air'),wIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),wIn?'plus':'minus'):'');
- show(name,street?'road':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+extraRows+
+ show(name,b.t==='bridge'?'future_bridge':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+extraRows+
  (b.t==='bundaran_hi'?row(tr('Landmark bonus','Bonus landmark'),tr('+8% business tax revenue','+8% bisnis (PPN &amp; PPh Badan)'),'plus'):'')+
  row(tr('Road access','Akses jalan'),ready?tr('Connected','Terhubung'):tr('Disconnected','Terputus'),ready?'plus':'minus')+
  (b.t==='love'?'<p>'+tr('A favorite spot for citizens to relax and take photos. ♡','Taman favorit warga untuk bersantai dan berfoto bersama. ♡')+'</p>':'')+
@@ -4723,7 +5399,7 @@ function personalize(){
 </script>
 <script>
 'use strict';
-const APP_VERSION='v1.1';
+const APP_VERSION='v1.2';
 const OFFLINE_MAX_MIN=480; // Maksimal 8 jam per kunjungan
 const OFFLINE_DAILY_CAP_MIN=960; // Maksimal 16 jam offline dalam jendela 24 jam
 const OFFLINE_DAY_MINS=18; // Laju pasif cozy (~27% laju aktif) untuk progres 60+ hari
@@ -5084,7 +5760,7 @@ function validate(s){
   if(!record(b)||typeof b.t!=='string'||!Array.isArray(types[b.t])||b.t==='clear'||b.t==='move'||lockedTeasers[b.t]||
     !Number.isInteger(b.x)||!Number.isInteger(b.y)||!inside(b.x,b.y)||
     key(b.x,b.y)!==k||![1,2,3].includes(b.l)||![1,2,3,4].includes(w)||
-    river(b.x,b.y)!==(b.t==='bridge')||
+    river(b.x,b.y)!==isBridge(b.t)||
     (b.year!==undefined&&(!Number.isSafeInteger(b.year)||b.year<2020||b.year>2100))||
     (b.paid!==undefined&&!ok(b.paid,1e12))||(b.bank!==undefined&&!ok(b.bank,MAX_COIN_HOURS)))throw Error('Petak tidak valid');
   if(b.t==='hall'&&++halls>1)throw Error('Petak tidak valid');
@@ -5101,7 +5777,7 @@ function validate(s){
   cells[k]=copy;
   for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
    const cx=b.x+dx,cy=b.y+dy,ck=key(cx,cy);
-   if(!inside(cx,cy)||(river(cx,cy)&&b.t!=='bridge')||seenOcc.has(ck))throw Error('Petak tidak valid');
+   if(!inside(cx,cy)||(river(cx,cy)&&!isBridge(b.t))||seenOcc.has(ck))throw Error('Petak tidak valid');
    seenOcc.add(ck);
   }
  }
@@ -5340,7 +6016,7 @@ function installAutosave(){
 </script>
 <script>
 'use strict';
-const GAME_VERSION='1.1.0';
+const GAME_VERSION='1.2.0';
 const RELEASE_CHANNEL='A';
 const seenVersionKey=DB_NAME+'.seenVersion';
 let existingCityAtLaunch=false,notesShown=false;
@@ -5527,12 +6203,12 @@ function updateMoveUndoUI(){
  if(el.textContent!==txt)el.textContent=txt;
 }
 function plan(points,t){
- const valid=points.filter(([x,y])=>t!=='road'||!isRoad(state.cells[key(x,y)]?.t));
+ const valid=points.filter(([x,y])=>!isDragRoad(t)||!isRoad(state.cells[key(x,y)]?.t));
  if(!valid.length){sfx('error');toast(tr('Road already exists','Jalan sudah ada'));return}
  for(const pt of valid){
   const msg=reason(state,city,...pt,t);
   if(msg){
-   if(t!=='clear'&&t!=='road')badPreview={pt,t,until:Date.now()+2200};
+   if(t!=='clear'&&!isDragRoad(t))badPreview={pt,t,until:Date.now()+2200};
    sfx('error');toast(msg);return
   }
  }
@@ -5582,7 +6258,7 @@ function confirmWork(action){
 function updateReviewDialog(){
  if(!pending)return;
  const job=pending,remove=job.t==='clear',isMove=job.t==='move',isBuild=!remove&&!isMove;
- const isSingleBuild=isBuild&&job.t!=='road'&&job.points[0];
+ const isSingleBuild=isBuild&&!isDragRoad(job.t)&&job.points[0];
  const errMsg=isSingleBuild?reason(state,city,job.points[0][0],job.points[0][1],job.t):'';
  const previewOnly=isSingleBuild&&!!errMsg;
  job.previewOnly=previewOnly;
@@ -5643,10 +6319,11 @@ function movePrompt(b,[nx,ny]){
  review({points:[[nx,ny]],t:'move',cost,from:b,fromKey},tName(b.t),b.t,notes.join(' '));
 }
 function buildPrompt(points,t){
- if(t==='road'){
+ if(isDragRoad(t)){
   const job=plan(points,t);
   if(!job)return;
-  review(job,job.points.length+tr(job.points.length===1?' road tile':' road tiles',' ruas jalan'),t);
+  const label=t==='road'?job.points.length+tr(job.points.length===1?' road tile':' road tiles',' ruas jalan'):(job.points.length>1?job.points.length+' '+tName(t):tName(t));
+  review(job,label,t);
   return
  }
  const pt=points[0];
@@ -5674,7 +6351,7 @@ function removePrompt(b){
  review(job,tName(b.t),b.t,cut?cut+tr(' building(s) will lose road access.',' bangunan akan kehilangan akses jalan.'):'')
 }
 function findLot(){
- const isMove=mode==='move'&&moving;
+ const isMove=mode==='move'&&moving,isBridgeTool=mode==='future_bridge';
  const w=isMove?cellSize(moving):mode&&mode!=='clear'&&mode!=='move'?newSize(mode):1;
  let best=Infinity,lot,tilePos;
  for(let i=-15;i<=15;i++)for(let j=-15;j<=15;j++){
@@ -5683,14 +6360,15 @@ function findLot(){
   let ok=true;
   for(let dx=0;dx<w&&ok;dx++)for(let dy=0;dy<w&&ok;dy++){
    const occ=city.occ.get(key(i+dx,j+dy));
-   if(!inside(i+dx,j+dy)||river(i+dx,j+dy)||lockedLand(i+dx,j+dy,state)||(occ&&(!isMove||occ!==moving)))ok=false;
+   const badWater=isBridgeTool?!river(i+dx,j+dy):river(i+dx,j+dy);
+   if(!inside(i+dx,j+dy)||badWater||lockedLand(i+dx,j+dy,state)||(occ&&(!isMove||occ!==moving)))ok=false;
   }
   if(!ok)continue;
   if(guideTarget&&i===guideTarget[0]&&j===guideTarget[1])continue;
   const [x,y]=coords(i+(w-1)/2,j+(w-1)/2),d=Math.hypot(x-camera.x,y-camera.y);
   if(d<best&&d>15){best=d;lot=[x,y];tilePos=[i,j]}
  }
- if(!lot){toast(tr('Extend roads to open new '+w+'×'+w+' land','Perluas jalan untuk membuka lahan '+w+'×'+w+' baru'));return}
+ if(!lot){toast(isBridgeTool?tr('Build a road to the riverbank first','Sambungkan jalan ke tepi sungai dahulu'):tr('Extend roads to open new '+w+'×'+w+' land','Perluas jalan untuk membuka lahan '+w+'×'+w+' baru'));return}
  if(guideTarget){focusGuideSpot(tilePos);return}
  [camera.x,camera.y]=lot;cursor=null;
 }
@@ -5803,7 +6481,7 @@ function handle(action){
   case 'claimOffline':claimOfflineReward();break;
   case 'installPWA':installPWA();break;
   case 'quest':sfx('tap');openMission();break;
-  case 'go':sfx('tap');closeDialog();if(q.tool){choose(q.tool);if(innerWidth<611&&mode!=='road')findLot()}else if(state.quest===4){choose(null);toast(tr('Tap a house, shop, or service building to upgrade it.','Ketuk rumah, toko, atau layanan untuk meningkatkannya.'))}else manage();break;
+  case 'go':sfx('tap');closeDialog();if(q.tool){choose(q.tool);if(levelLocked(q.tool,city.level))toast(tr('Unlocks at level ','Terbuka di level ')+buildingById[q.tool].level);else if(innerWidth<611&&!isDragRoad(mode))findLot()}else if(state.quest===4){choose(null);toast(tr('Tap a house, shop, or service building to upgrade it.','Ketuk rumah, toko, atau layanan untuk meningkatkannya.'))}else manage();break;
   case 'claim':{
    const cid='quest-'+state.quest;
    if(q?.ready&&!hasClaimed(cid)){
@@ -6505,7 +7183,7 @@ function panFrom(p){
  return {kind:'pan',start:p,cx:camera.x,cy:camera.y}
 }
 function onPendingFootprint(pt){
- if(!pending||!pending.points[0]||pending.t==='road'||pending.t==='clear'||pending.t==='move')return false;
+ if(!pending||!pending.points[0]||isDragRoad(pending.t)||pending.t==='clear'||pending.t==='move')return false;
  const [ax,ay]=pending.points[0],w=newSize(pending.t);
  return pt[0]>=ax-1&&pt[0]<=ax+w&&pt[1]>=ay-1&&pt[1]<=ay+w;
 }
@@ -6530,17 +7208,17 @@ screen.addEventListener('pointerdown',e=>{
    return
   }
  }
- const road=mode==='road'&&!panel&&!city.occ.has(key(...pt))&&e.button===0;
+ const road=isDragRoad(mode)&&!panel&&!city.occ.has(key(...pt))&&e.button===0;
  const mvHit=mode==='move'&&!panel&&e.button===0?hit(...canvasPoint(pos)):null;
  const moveSrc=mvHit&&canMoveBuilding(city,mvHit)&&(!moving||mvHit===moving)?mvHit:null;
  gesture={...panFrom(pos),kind:pending||e.button!==0?'pan':'tap',pt,road,moveSrc,touch};
  if(road&&touch){
   holdTimer=setTimeout(()=>{
-   if(gesture?.kind!=='tap'||pointers.size!==1||mode!=='road'||panel)return;
+   if(gesture?.kind!=='tap'||pointers.size!==1||!isDragRoad(mode)||panel)return;
    gesture.kind='road';stroke=[pt];cursor=pt;
    if(navigator.vibrate)navigator.vibrate(14)
   },320)
- }else if(touch&&e.button===0&&!panel&&mode&&mode!=='road'&&mode!=='clear'&&mode!=='move'){
+ }else if(touch&&e.button===0&&!panel&&mode&&!isDragRoad(mode)&&mode!=='clear'&&mode!=='move'){
   holdTimer=setTimeout(()=>{
    if(gesture?.kind!=='tap'||pointers.size!==1||!mode||panel)return;
    gesture.kind='buildDrag';cursor=pt;sfx('pick');
@@ -6624,7 +7302,7 @@ function endPointer(e){
   return
  }
  if(up&&!panel&&last?.kind==='tap')tap(...canvasPoint(last.start));
- if(up&&!panel&&last?.kind==='road'&&mode==='road')buildPrompt(stroke,'road');
+ if(up&&!panel&&last?.kind==='road'&&isDragRoad(mode))buildPrompt(stroke,mode);
  if(up&&!panel&&last?.kind==='buildDrag'&&mode){
   const dest=cursor||cellAt(pos);
   if(inside(...dest))buildPrompt([dest],mode);

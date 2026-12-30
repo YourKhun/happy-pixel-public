@@ -39,7 +39,7 @@ function validate(s){
   if(!record(b)||typeof b.t!=='string'||!Array.isArray(types[b.t])||b.t==='clear'||b.t==='move'||lockedTeasers[b.t]||
     !Number.isInteger(b.x)||!Number.isInteger(b.y)||!inside(b.x,b.y)||
     key(b.x,b.y)!==k||![1,2,3].includes(b.l)||![1,2,3,4].includes(w)||
-    river(b.x,b.y)!==(b.t==='bridge')||
+    river(b.x,b.y)!==isBridge(b.t)||
     (b.year!==undefined&&(!Number.isSafeInteger(b.year)||b.year<2020||b.year>2100))||
     (b.paid!==undefined&&!ok(b.paid,1e12))||(b.bank!==undefined&&!ok(b.bank,MAX_COIN_HOURS)))throw Error('Petak tidak valid');
   if(b.t==='hall'&&++halls>1)throw Error('Petak tidak valid');
@@ -56,7 +56,7 @@ function validate(s){
   cells[k]=copy;
   for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++){
    const cx=b.x+dx,cy=b.y+dy,ck=key(cx,cy);
-   if(!inside(cx,cy)||(river(cx,cy)&&b.t!=='bridge')||seenOcc.has(ck))throw Error('Petak tidak valid');
+   if(!inside(cx,cy)||(river(cx,cy)&&!isBridge(b.t))||seenOcc.has(ck))throw Error('Petak tidak valid');
    seenOcc.add(ck);
   }
  }
