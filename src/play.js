@@ -273,7 +273,7 @@ function handle(action){
    }
    toast(tr('Change undone','Perubahan diurungkan'));break
   }
-  case 'homeSaveInfo':show(tr('About your save','Tentang simpanan'),'gear',storageHelp()+actions(btn('close',tr('Close','Tutup'),'primary')));break;
+  case 'homeSaveInfo':show(tr('About your save','Tentang simpanan'),'gear',storageHelp()+actions(hasCity(state)?btn('copyCode',tr('Copy save code','Salin kode save')):'',btn('pasteCode',tr('Paste save code','Tempel kode save')),btn('close',tr('Close','Tutup'),'primary')));break;
   case 'homePlay':startFromHome();break;
   case 'homeLoad':startFromHome('load');break;
   case 'homeOpts':startFromHome('opts');break;
@@ -289,6 +289,41 @@ function handle(action){
   case 'audio':toggleSound();settings();break;
   case 'download':sfx('tap');save();download('Happy-Pixel-Public-'+(isEN()?'day-':'hari-')+state.day+'.json',encodeCity(state),'application/json');break;
   case 'import':sfx('tap');$('import').click();break;
+  case 'copyCode':{
+   sfx('tap');save();
+   let code='';
+   try{code=encodeSaveCode(state)}catch{toast(tr('Could not create save code','Gagal membuat kode save'));break}
+   show(tr('Copy save code','Salin kode save'),'manage',
+    '<p>'+tr('Keep this code somewhere safe or paste it on another browser or device (like the standalone page).','Simpan kode ini di tempat aman atau tempel di browser/perangkat lain (seperti versi mandiri).')+'</p>'+
+    '<textarea id="saveCodeOut" readonly rows="5">'+esc(code)+'</textarea>'+
+    actions(btn('selectCopyCode',tr('Select & copy','Pilih & salin'),'primary'),btn('close',tr('Close','Tutup'))));
+   const ta=$('saveCodeOut');
+   if(ta){ta.focus();ta.select();}
+   navigator.clipboard?.writeText?.(code).then(()=>toast(tr('Save code copied!','Kode save disalin!'))).catch(()=>toast(tr('Select & copy the code below','Pilih & salin kode di bawah')));
+   break;
+  }
+  case 'selectCopyCode':{
+   const ta=$('saveCodeOut');
+   if(!ta)break;
+   ta.focus();ta.select();
+   const done=()=>toast(tr('Save code copied!','Kode save disalin!'));
+   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(ta.value).then(done).catch(()=>{try{document.execCommand('copy');done()}catch{toast(tr('Press Ctrl+C to copy','Tekan Ctrl+C untuk menyalin'))}});
+   else{try{document.execCommand('copy');done()}catch{toast(tr('Press Ctrl+C to copy','Tekan Ctrl+C untuk menyalin'))}}
+   break;
+  }
+  case 'pasteCode':
+   sfx('tap');show(tr('Paste save code','Tempel kode save'),'manage',
+    '<p>'+tr('Paste your HP3: save code (or JSON backup) below to restore your city.','Tempel kode save HP3: (atau cadangan JSON) di bawah untuk memulihkan kotamu.')+'</p>'+
+    '<textarea id="saveCodeIn" rows="5" placeholder="HP3:..."></textarea>'+
+    actions(btn('close',tr('Cancel','Batal')),btn('confirmPasteCode',tr('Load city','Muat kota'),'primary')));
+   $('saveCodeIn')?.focus();break;
+  case 'confirmPasteCode':{
+   try{
+    const data=decodeSaveCode($('saveCodeIn')?.value);
+    confirmLoad(data);
+   }catch{sfx('error');toast(tr('Invalid save code','Kode save tidak valid'))}
+   break;
+  }
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
    sfx('tap');show(tr('How to play','Cara main'),'quest',tr(

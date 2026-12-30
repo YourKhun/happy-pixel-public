@@ -1,18 +1,16 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "date": "2026-12-30",
   "notes": [
-    "Aktifkan 27 bangunan baru Wave 2 (jalan, jembatan, rumah, usaha, layanan, dan taman).",
-    "Jembatan & lahan seberang sungai kini terbuka otomatis di Level 3.",
-    "Menu bangun lebih rapi: hanya menampilkan item aktif dan pratinjau Wave 3.",
-    "Tambahan Misi 11–15 hingga target 1.200 warga.",
-    "Semua simpanan v1/v2/v3 tetap aman dan kompatibel."
+    "Salin/Tempel Kode Save (HP3:) agar mudah memindahkan kota antar-browser & HP.",
+    "Peringatan penyimpanan iframe itch.io & tips Brave Shields yang lebih jelas.",
+    "Meminta persistent storage otomatis agar browser lebih menjaga simpanan.",
+    "Seluruh bangunan Wave 2 & simpanan v1/v2/v3 tetap aman dan kompatibel."
   ],
   "notes_en": [
-    "Activated 27 new Wave 2 buildings (roads, bridges, homes, shops, services, and parks).",
-    "Bridges and the north bank now unlock automatically at City Level 3.",
-    "Cleaner build menu showing active items and next-wave teasers only.",
-    "Added Quests 11–15 leading up to 1,200 residents.",
-    "All existing v1/v2/v3 saves remain safe and compatible."
+    "Added Copy/Paste Save Code (HP3:) for quick backups and switching devices.",
+    "Clearer itch.io iframe save warning with Brave Shields & standalone guidance.",
+    "Requests persistent browser storage automatically when supported.",
+    "All Wave 2 buildings and v1/v2/v3 saves remain safe and compatible."
   ]
 }

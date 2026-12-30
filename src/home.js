@@ -66,7 +66,7 @@ function renderHomeScreen(){
   $('homePlay').textContent=tr('RETRY SAVE','COBA MUAT LAGI');
   $('homeSub').textContent=tr('Save unavailable. Original data protected.','Simpanan tidak terbaca. Data asli dilindungi.');
  }
- if($('homeSaveInfo')){const b=$('homeSaveInfo');b.hidden=!embeddedGame()&&!storageBlocked;b.textContent=tr('Save info','Info simpanan')}
+ if($('homeSaveInfo')){const b=$('homeSaveInfo');b.hidden=!embeddedGame()&&!storageBlocked;b.textContent=tr('⚠ Save info','⚠ Info simpanan')}
  if($('homeLoad'))$('homeLoad').textContent=tr('LOAD CITY','MUAT KOTA');
  if($('homeOpts'))$('homeOpts').textContent=tr('OPTIONS','PENGATURAN');
  if($('homeHelp'))$('homeHelp').textContent=tr('HOW TO PLAY','CARA MAIN');
@@ -125,7 +125,14 @@ function startFromHome(afterAction=null){
  }
  $('hud').classList.remove('onHome');
  goHome();
- if(afterAction==='load'){$('import')?.click();return}
+ if(afterAction==='load'){
+  show(tr('Load city','Muat kota'),'manage',
+   '<p>'+tr('Restore your city from a backup JSON file or a copied save code.','Pulihkan kotamu dari file cadangan JSON atau kode save yang disalin.')+'</p>'+
+   btn('import',tr('Import JSON file','Muat file JSON'),'wide primary')+
+   btn('pasteCode',tr('Paste save code','Tempel kode save'),'wide')+
+   actions(btn('close',tr('Cancel','Batal'))));
+  return;
+ }
  if(afterAction==='opts'){settings();return}
  if(afterAction==='avatar'){state.named?personal():openGuide();return}
  if(state.offlineReward&&!storageBlocked)openOfflineReward();

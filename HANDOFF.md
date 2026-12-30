@@ -1,8 +1,15 @@
 # Handoff — Happy Pixel Public
 
+## Public v1.2.1 · 30 Desember 2026
+
+- Status: **kandidat lokal teruji & ter-commit secara lokal; belum di-push ke GitHub, belum diberi tag `v1.2.1`, belum diunggah ke itch.io**.
+- Perubahan utama: peringatan penyimpanan iframe itch.io (Brave Shields, Safari, mode privat) + tautan versi mandiri, permintaan `navigator.storage.persist()` non-blocking, dan **Salin/Tempel Kode Save (`HP3:`)** di Pengaturan, `LOAD CITY`, dan `Save info`.
+- Paket HTML5 itch.io terbaru: **`dist-itch/happy-pixel-public-v1.2.1-web.zip`** (`186.841` byte; SHA-256 `5d344160f4d80f0fb69cfd4beb2bd71b5973153117f11d9e7577f96538bed3f5`).
+- Semua tes rilis (`release`, `save-reopen`, `i18n-en-id`, `en-full-audit`, `utility-range`, `stage6-move-and-coins`) **PASS**.
+
 ## Public v1.2.0 · 30 Desember 2026
 
-- Status: **kandidat lokal teruji & ter-commit secara lokal; belum di-push ke GitHub, belum diberi tag `v1.2.0`, belum diunggah ke itch.io** (menunggu persetujuan Rafi).
+- Status: **sudah dirilis ke GitHub Pages (`6446612`) & itch.io HTML5 (`v1.2.0`, run `52794392037`)**.
 - Fitur utama v1.2.0 (lihat rincian di [PROGRESS.md](PROGRESS.md)): aktivasi **27 bangunan Wave 2** (`src/wave2.js`, total **51 aktif** + **16 teaser Wave 3 terlihat** / 55 total terkunci), 5 tipe jalan/jembatan terhubung jaringan (`isRoad` / `isDragRoad` / `isBridge`), **`future_bridge`** di sungai + pembukaan **seberang sungai di Level 3**, serta **Misi 11–15** hingga 1.200 warga. `SAVE_VERSION = 3` dan kompatibilitas save v1/v2/v3 tetap utuh.
 - Paket HTML5 itch.io terbaru: **`dist-itch/happy-pixel-public-v1.2.0-web.zip`** (`185.309` byte; SHA-256 `e412891dec03535dbc6668a0a39a3fd79e6c0cf2a62b9f388ee3d4c226bfa792`; 9 berkas termasuk `index.html` & `version.json` di root). ZIP v1.1.0/v1.0.0 lama tidak ditimpa.
 - Uji lokal lulus (`node build.cjs`, `tests/release.cjs`, `tests/save-reopen.cjs`, `tests/i18n-en-id.cjs`, `tests/en-full-audit.cjs`, `tests/utility-range.cjs`, `tests/stage6-move-and-coins.cjs`, plus audit visual & EN Wave 2 penuh di profil uji sementara). **Perangkat HP fisik** dan **deploy live v1.2.0** masih terbuka.

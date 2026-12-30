@@ -2,9 +2,20 @@
 
 Diperbarui 30 Desember 2026. Ini **edisi Public**, bukan Happy Pixel v6.6 atau proyek Coffin. Untuk melanjutkan pekerjaan, mulai dari [HANDOFF.md](HANDOFF.md).
 
+## v1.2.1 · 30 Desember 2026
+
+Status: **siap lokal (belum di-push ke GitHub, belum diunggah ke itch.io)**.
+
+- **Perlindungan simpanan iframe itch.io & kode save (`src/storage.js`, `src/home.js`, `src/game.js`, `src/play.js`):**
+  - Peringatan `#homeSaveInfo` (`⚠ Save info`) dan `storageHelp()` kini menjelaskan risiko **Brave Shields**, Safari, dan jendela privat yang dapat menghapus simpanan iframe beda domain diam-diam setelah tab ditutup, plus tautan ke versi mandiri (`yourkhun.github.io/happy-pixel-public/`) dan tombol cepat **Copy/Paste save code**.
+  - Meminta `navigator.storage.persist()` secara non-blocking saat startup bila didukung browser.
+  - Fitur **Salin / Tempel Kode Save (`HP3:`)** tersedia di Pengaturan, dialog `LOAD CITY`, dan `Save info` (mendukung karakter non-ASCII / emoji dan validasi checksum v3; menolak kode rusak/kosong).
+- **Paket HTML5 itch.io v1.2.1:** `dist-itch/happy-pixel-public-v1.2.1-web.zip` (`186.841` byte; SHA-256 `5d344160f4d80f0fb69cfd4beb2bd71b5973153117f11d9e7577f96538bed3f5`; 9 berkas terverifikasi via `stage-itch-web.cjs --tag v1.2.1`). ZIP lama tidak ditimpa.
+- **Hasil uji lokal:** `node build.cjs` (`446 KiB + sw.js`), `tests/release.cjs` (termasuk round-trip kode save `HP3:` + penolakan kode rusak/kosong), `tests/save-reopen.cjs`, `tests/i18n-en-id.cjs`, `tests/en-full-audit.cjs`, `tests/utility-range.cjs`, `tests/stage6-move-and-coins.cjs` → **PASS**.
+
 ## v1.2.0 · 30 Desember 2026
 
-Status: **siap lokal (belum di-push ke GitHub, belum diunggah ke itch.io, belum dipublikasikan)**.
+Status: **sudah dirilis ke GitHub Pages (`6446612`) & itch.io HTML5 (`v1.2.0`, run `52794392037`)**.
 
 - **Wave 2 aktif (`src/buildings.js`, `src/wave2.js`, `src/pixel.js`, `src/props.js`, `src/icons.js`, `src/world.js`, `src/life.js`):** 27 bangunan, jalan, jembatan, layanan, dan dekorasi baru aktif (total **51 bangunan aktif**: 24 Wave 1 + 27 Wave 2) dengan harga, tarif ketuk, biaya pindah, statistik, deskripsi EN/ID, sprite isometrik pixel art baru (sadar musim salju & glow malam), serta ikon auto-crop tajam.
 - **Jalan, jembatan & seberang sungai (`src/model.js`, `src/storage.js`, `src/play.js`, `src/touch.js`, `src/audio.js`):** kelima tipe jalan/jembatan Wave 2 (`future_asphalt_road`, `future_sidewalk`, `future_bridge`, `future_traffic_light`, `future_highway`) tergabung ke jaringan jalan (`isRoad` / `isDragRoad` / `isBridge`), mengalirkan pulsa listrik/air, dan mendukung drag-to-build untuk jalan non-jembatan. **`future_bridge`** dapat dipasang di petak sungai (`y === -4` / `-5`) yang terhubung jalan dan dapat dibongkar kembali (jembatan V1 lama tetap terlindungi). **Seberang sungai (`y <= -6`) terbuka otomatis di Level 3** (papan kunci hilang otomatis di Lv. 3+ dan tetap terbuka untuk save V1).

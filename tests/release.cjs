@@ -266,7 +266,20 @@ async function run(){
   await page.locator('#import').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:exported});
   await page.locator('#confirmImport').tap();
   await page.waitForFunction(()=>!savePending&&state.money===7890);
-  console.log('PASS previous recovery when both latest copies corrupt, Settings export/import');
+  const codeOk=await page.evaluate(()=>{
+   const sample={...state,name:'Kota Café ♡',money:7890};
+   const code=encodeSaveCode(sample);
+   if(!code.startsWith('HP3:'))return false;
+   const back=decodeSaveCode(code);
+   if(back.name!=='Kota Café ♡'||back.money!==7890||Object.keys(back.cells).length!==Object.keys(sample.cells).length)return false;
+   let badThrew=false;
+   try{decodeSaveCode(code.slice(0,-3)+'AAA')}catch{badThrew=true}
+   let emptyThrew=false;
+   try{decodeSaveCode('   ')}catch{emptyThrew=true}
+   return badThrew&&emptyThrew;
+  });
+  assert.equal(codeOk,true);
+  console.log('PASS previous recovery when both latest copies corrupt, Settings export/import, HP3 save code');
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 }

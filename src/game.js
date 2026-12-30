@@ -338,6 +338,7 @@ function settings(){
  (typeof weatherFx==='boolean'?btn('weatherFx',tr('Snow & light FX: ','Efek salju & lampu: ')+(weatherFx?tr('On','Aktif'):tr('Battery saver','Hemat baterai')),'wide'):'')+
  btn('help',tr('How to play','Cara main'),'wide')+
  actions(btn('download',tr('Export save','Unduh progres')),btn('import',tr('Import save','Muat progres')))+
+ actions(btn('copyCode',tr('Copy save code','Salin kode save')),btn('pasteCode',tr('Paste save code','Tempel kode save')))+
  (legacyCity?btn('legacy',tr('Load legacy copy','Muat salinan kota lama'),'wide'):''))
 }
 function personal(){

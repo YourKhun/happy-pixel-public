@@ -5376,6 +5376,7 @@ function settings(){
  (typeof weatherFx==='boolean'?btn('weatherFx',tr('Snow & light FX: ','Efek salju & lampu: ')+(weatherFx?tr('On','Aktif'):tr('Battery saver','Hemat baterai')),'wide'):'')+
  btn('help',tr('How to play','Cara main'),'wide')+
  actions(btn('download',tr('Export save','Unduh progres')),btn('import',tr('Import save','Muat progres')))+
+ actions(btn('copyCode',tr('Copy save code','Salin kode save')),btn('pasteCode',tr('Paste save code','Tempel kode save')))+
  (legacyCity?btn('legacy',tr('Load legacy copy','Muat salinan kota lama'),'wide'):''))
 }
 function personal(){
@@ -5399,7 +5400,7 @@ function personalize(){
 </script>
 <script>
 'use strict';
-const APP_VERSION='v1.2';
+const APP_VERSION='v1.2.1';
 const OFFLINE_MAX_MIN=480; // Maksimal 8 jam per kunjungan
 const OFFLINE_DAILY_CAP_MIN=960; // Maksimal 16 jam offline dalam jendela 24 jam
 const OFFLINE_DAY_MINS=18; // Laju pasif cozy (~27% laju aktif) untuk progres 60+ hari
@@ -5817,8 +5818,17 @@ function readSlot(which=slot){
 }
 // Keep the existing DB, slot and pending key, including saves from older builds.
 const hasCity = s => !!(s && (s.named || Object.keys(s.cells || {}).length || s.tutorial === 'done'));
-let canWriteIDB=false,canWriteMirror=false,savedInMirror=false;
+let canWriteIDB=false,canWriteMirror=false,savedInMirror=false,storagePersisted=null,isBraveBrowser=false;
 const embeddedGame=()=>window.self!==window.top;
+async function requestPersistentStorage(){
+ try{if(typeof navigator.brave?.isBrave==='function')isBraveBrowser=await navigator.brave.isBrave()}catch{}
+ try{
+  if(!navigator.storage?.persisted)return;
+  storagePersisted=await navigator.storage.persisted();
+  if(!storagePersisted&&navigator.storage.persist)storagePersisted=await navigator.storage.persist();
+ }catch{}
+ if(embeddedGame()&&isBraveBrowser&&typeof refreshStatus==='function')refreshStatus();
+}
 function saveStatus(){
  const t=typeof tr==='function'?tr:(en=>en);
  if(storageBlocked)return t('Cannot read the previous save. Writes paused.','Simpanan lama tidak terbaca. Penulisan dijeda.');
@@ -5828,8 +5838,12 @@ function saveStatus(){
 }
 function storageHelp(){
  if(!embeddedGame()&&!storageBlocked)return '';
- const note=storageBlocked?tr('A previous save could not be read. No new city has been written. Retry in the same browser and page.','Simpanan lama tidak terbaca. Kota baru tidak ditulis. Coba lagi di browser dan halaman yang sama.'):tr('This embedded game saves in this browser, not your itch account. Private or restricted windows may not keep your city.','Game tersemat ini menyimpan di browser, bukan akun itch. Jendela privat atau terbatas mungkin tidak menyimpan kotamu.');
- return '<p>'+note+'</p>'+(embeddedGame()?'<p><a href="https://yourkhun.github.io/happy-pixel-public/" target="_blank" rel="noopener noreferrer">'+tr('Open standalone version','Buka versi mandiri')+'</a>. '+tr('Separate storage: export your city before switching.','Penyimpanan terpisah: unduh progres sebelum berpindah.')+'</p>':'');
+ const note=storageBlocked?
+  tr('A previous save could not be read. No new city has been written. Retry in the same browser and page.','Simpanan lama tidak terbaca. Kota baru tidak ditulis. Coba lagi di browser dan halaman yang sama.'):
+  tr('This embedded game saves in this browser, not your itch account. Brave Shields, Safari, and private windows may silently clear embedded iframe saves after closing the tab.','Game tersemat ini menyimpan di browser, bukan akun itch. Brave Shields, Safari, dan jendela privat dapat menghapus simpanan iframe diam-diam setelah tab ditutup.');
+ const braveTip=embeddedGame()&&isBraveBrowser?
+  '<p><strong>'+tr('Brave tip:','Tips Brave:')+'</strong> '+tr('Click the lion (Shields) icon in the address bar and turn Shields off or allow cross-site cookies for itch.io so saves persist.','Klik ikon singa (Shields) di address bar lalu matikan Shields atau izinkan cookie lintas situs untuk itch.io agar simpanan bertahan.')+'</p>':'';
+ return '<p>'+note+'</p>'+braveTip+(embeddedGame()?'<p><a href="https://yourkhun.github.io/happy-pixel-public/" target="_blank" rel="noopener noreferrer">'+tr('Open standalone version','Buka versi mandiri')+'</a> '+tr('(most durable browser saves). Separate storage: copy your save code or export JSON before switching.','(simpanan browser paling aman). Penyimpanan terpisah: salin kode save atau unduh JSON sebelum berpindah.')+'</p>':'');
 }
 const previousSlot=slot+'.previous',previousKey=recoveryKey+'.previous';
 let lastAttempt=0,recoveredSave=false,attemptNumber=0,damagedPrimary=null;
@@ -5851,6 +5865,23 @@ function decodeCity(raw){
  const {checksum,...data}=raw;
  if(checksum!==checksumOf(JSON.stringify(data)))throw Error('Checksum');
  return validate({...data,claimed:data.claimed.ids,christmasTree:data.claimed.christmasTree});
+}
+function encodeSaveCode(s=state){
+ const bytes=new TextEncoder().encode(encodeCity(s));
+ let bin='';for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+ return 'HP3:'+btoa(bin).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+function decodeSaveCode(code){
+ const raw=String(code||'').trim();
+ if(!raw)throw Error('Empty');
+ if(raw.startsWith('{'))return decodeCity(JSON.parse(raw));
+ const body=raw.startsWith('HP3:')?raw.slice(4):raw;
+ if(!/^[\w-]+$/.test(body)||body.length>650000)throw Error('Invalid');
+ const b64=body.replaceAll('-','+').replaceAll('_','/');
+ const pad=b64+'='.repeat((4-b64.length%4)%4);
+ const bin=atob(pad);
+ const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+ return decodeCity(JSON.parse(new TextDecoder().decode(bytes)));
 }
 function refreshStatus(){
  if($('saveStatus'))$('saveStatus').textContent=saveStatus();
@@ -5988,6 +6019,7 @@ async function loadState(){
  city=calculate(state);loaded=true;
  if(usable&&state.lastPlayedAt&&typeof applyOfflineEarnings==='function')applyOfflineEarnings(state.lastPlayedAt);
  if(usable&&!storageBlocked)await save();
+ if(!storageBlocked)requestPersistentStorage();
  refreshStatus();
  return !!best&&best.source==='legacy';
 }
@@ -6016,7 +6048,7 @@ function installAutosave(){
 </script>
 <script>
 'use strict';
-const GAME_VERSION='1.2.0';
+const GAME_VERSION='1.2.1';
 const RELEASE_CHANNEL='A';
 const seenVersionKey=DB_NAME+'.seenVersion';
 let existingCityAtLaunch=false,notesShown=false;
@@ -6456,7 +6488,7 @@ function handle(action){
    }
    toast(tr('Change undone','Perubahan diurungkan'));break
   }
-  case 'homeSaveInfo':show(tr('About your save','Tentang simpanan'),'gear',storageHelp()+actions(btn('close',tr('Close','Tutup'),'primary')));break;
+  case 'homeSaveInfo':show(tr('About your save','Tentang simpanan'),'gear',storageHelp()+actions(hasCity(state)?btn('copyCode',tr('Copy save code','Salin kode save')):'',btn('pasteCode',tr('Paste save code','Tempel kode save')),btn('close',tr('Close','Tutup'),'primary')));break;
   case 'homePlay':startFromHome();break;
   case 'homeLoad':startFromHome('load');break;
   case 'homeOpts':startFromHome('opts');break;
@@ -6472,6 +6504,41 @@ function handle(action){
   case 'audio':toggleSound();settings();break;
   case 'download':sfx('tap');save();download('Happy-Pixel-Public-'+(isEN()?'day-':'hari-')+state.day+'.json',encodeCity(state),'application/json');break;
   case 'import':sfx('tap');$('import').click();break;
+  case 'copyCode':{
+   sfx('tap');save();
+   let code='';
+   try{code=encodeSaveCode(state)}catch{toast(tr('Could not create save code','Gagal membuat kode save'));break}
+   show(tr('Copy save code','Salin kode save'),'manage',
+    '<p>'+tr('Keep this code somewhere safe or paste it on another browser or device (like the standalone page).','Simpan kode ini di tempat aman atau tempel di browser/perangkat lain (seperti versi mandiri).')+'</p>'+
+    '<textarea id="saveCodeOut" readonly rows="5">'+esc(code)+'</textarea>'+
+    actions(btn('selectCopyCode',tr('Select & copy','Pilih & salin'),'primary'),btn('close',tr('Close','Tutup'))));
+   const ta=$('saveCodeOut');
+   if(ta){ta.focus();ta.select();}
+   navigator.clipboard?.writeText?.(code).then(()=>toast(tr('Save code copied!','Kode save disalin!'))).catch(()=>toast(tr('Select & copy the code below','Pilih & salin kode di bawah')));
+   break;
+  }
+  case 'selectCopyCode':{
+   const ta=$('saveCodeOut');
+   if(!ta)break;
+   ta.focus();ta.select();
+   const done=()=>toast(tr('Save code copied!','Kode save disalin!'));
+   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(ta.value).then(done).catch(()=>{try{document.execCommand('copy');done()}catch{toast(tr('Press Ctrl+C to copy','Tekan Ctrl+C untuk menyalin'))}});
+   else{try{document.execCommand('copy');done()}catch{toast(tr('Press Ctrl+C to copy','Tekan Ctrl+C untuk menyalin'))}}
+   break;
+  }
+  case 'pasteCode':
+   sfx('tap');show(tr('Paste save code','Tempel kode save'),'manage',
+    '<p>'+tr('Paste your HP3: save code (or JSON backup) below to restore your city.','Tempel kode save HP3: (atau cadangan JSON) di bawah untuk memulihkan kotamu.')+'</p>'+
+    '<textarea id="saveCodeIn" rows="5" placeholder="HP3:..."></textarea>'+
+    actions(btn('close',tr('Cancel','Batal')),btn('confirmPasteCode',tr('Load city','Muat kota'),'primary')));
+   $('saveCodeIn')?.focus();break;
+  case 'confirmPasteCode':{
+   try{
+    const data=decodeSaveCode($('saveCodeIn')?.value);
+    confirmLoad(data);
+   }catch{sfx('error');toast(tr('Invalid save code','Kode save tidak valid'))}
+   break;
+  }
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
    sfx('tap');show(tr('How to play','Cara main'),'quest',tr(
@@ -7076,7 +7143,7 @@ function renderHomeScreen(){
   $('homePlay').textContent=tr('RETRY SAVE','COBA MUAT LAGI');
   $('homeSub').textContent=tr('Save unavailable. Original data protected.','Simpanan tidak terbaca. Data asli dilindungi.');
  }
- if($('homeSaveInfo')){const b=$('homeSaveInfo');b.hidden=!embeddedGame()&&!storageBlocked;b.textContent=tr('Save info','Info simpanan')}
+ if($('homeSaveInfo')){const b=$('homeSaveInfo');b.hidden=!embeddedGame()&&!storageBlocked;b.textContent=tr('⚠ Save info','⚠ Info simpanan')}
  if($('homeLoad'))$('homeLoad').textContent=tr('LOAD CITY','MUAT KOTA');
  if($('homeOpts'))$('homeOpts').textContent=tr('OPTIONS','PENGATURAN');
  if($('homeHelp'))$('homeHelp').textContent=tr('HOW TO PLAY','CARA MAIN');
@@ -7135,7 +7202,14 @@ function startFromHome(afterAction=null){
  }
  $('hud').classList.remove('onHome');
  goHome();
- if(afterAction==='load'){$('import')?.click();return}
+ if(afterAction==='load'){
+  show(tr('Load city','Muat kota'),'manage',
+   '<p>'+tr('Restore your city from a backup JSON file or a copied save code.','Pulihkan kotamu dari file cadangan JSON atau kode save yang disalin.')+'</p>'+
+   btn('import',tr('Import JSON file','Muat file JSON'),'wide primary')+
+   btn('pasteCode',tr('Paste save code','Tempel kode save'),'wide')+
+   actions(btn('close',tr('Cancel','Batal'))));
+  return;
+ }
  if(afterAction==='opts'){settings();return}
  if(afterAction==='avatar'){state.named?personal():openGuide();return}
  if(state.offlineReward&&!storageBlocked)openOfflineReward();
