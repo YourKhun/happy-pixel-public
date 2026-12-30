@@ -281,6 +281,7 @@ const upgradeFee=b=>Math.floor(types[b.t][1]*(b.l===1?.75:1.25));
 function settings(){
  const ver=typeof APP_VERSION==='string'?APP_VERSION:'v1';
  show(tr('Settings','Pengaturan'),'gear','<small>Happy Pixel '+ver+' · '+tr('Day ','Hari ')+state.day+' · <span id="saveStatus">'+saveStatus()+'</span></small>'+
+ storageHelp()+
  (typeof installPrompt!=='undefined'&&installPrompt?btn('installPWA',tr('Install app','Pasang di layar utama'),'wide primary'):'')+
  (typeof isChristmas==='function'&&isChristmas()?btn('natal',art('gift',24)+tr('Christmas Event','Event Natal'),'wide primary'):'')+
  (typeof isNewYear==='function'&&isNewYear()?btn('newyear',art('firework',24)+tr('New Year Event','Event Tahun Baru'),'wide primary'):'')+

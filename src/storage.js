@@ -94,11 +94,21 @@ function readSlot(){
   req.onerror=()=>reject(req.error)
  })
 }
+// Keep the existing DB, slot and pending key, including saves from older builds.
+const hasCity = s => !!(s && (s.named || Object.keys(s.cells || {}).length || s.tutorial === 'done'));
+let canWriteIDB=false,canWriteMirror=false,savedInMirror=false;
+const embeddedGame=()=>window.self!==window.top;
 function saveStatus(){
- const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
- if(!storageOK||storageBlocked)return _t('Export save to back up','Unduh progres untuk menyimpan');
- if(savePending)return _t('Saving…','Menyimpan…');
- return lastSaved?_t('Saved ','Tersimpan ')+new Date(lastSaved).toLocaleTimeString(typeof isEN==='function'&&isEN()?'en-US':'id-ID',{hour12:false}):_t('Auto-save','Simpan otomatis');
+ const t=typeof tr==='function'?tr:(en=>en);
+ if(storageBlocked)return t('Cannot read the previous save. Writes paused.','Simpanan lama tidak terbaca. Penulisan dijeda.');
+ if(!storageOK)return t('Auto-save unavailable. Export a backup.','Simpan otomatis tidak tersedia. Unduh cadangan.');
+ if(savePending)return t('Saving...','Menyimpan...');
+ return lastSaved?(savedInMirror?t('Saved in browser backup ','Tersimpan di cadangan browser '):t('Saved ','Tersimpan '))+new Date(lastSaved).toLocaleTimeString(typeof isEN==='function'&&isEN()?'en-US':'id-ID',{hour12:false}):t('Auto-save','Simpan otomatis');
+}
+function storageHelp(){
+ if(!embeddedGame()&&!storageBlocked)return '';
+ const note=storageBlocked?tr('A previous save could not be read. No new city has been written. Retry in the same browser and page.','Simpanan lama tidak terbaca. Kota baru tidak ditulis. Coba lagi di browser dan halaman yang sama.'):tr('This embedded game saves in this browser, not your itch account. Private or restricted windows may not keep your city.','Game tersemat ini menyimpan di browser, bukan akun itch. Jendela privat atau terbatas mungkin tidak menyimpan kotamu.');
+ return '<p>'+note+'</p>'+(embeddedGame()?'<p><a href="https://yourkhun.github.io/happy-pixel-public/" target="_blank" rel="noopener noreferrer">'+tr('Open standalone version','Buka versi mandiri')+'</a>. '+tr('Separate storage: export your city before switching.','Penyimpanan terpisah: unduh progres sebelum berpindah.')+'</p>':'');
 }
 function refreshStatus(){if($('saveStatus'))$('saveStatus').textContent=saveStatus()}
 function saveError(){
@@ -109,67 +119,73 @@ function localValue(key){
  try{return localStorage.getItem(key)}catch{return null}
 }
 function save(){
- if(!loaded||storageBlocked)return;
+ // Opening a new map is not a save. Never record the empty map shown on a read failure.
+ if(!loaded||storageBlocked||!hasCity(state))return;
  const now=typeof trustedNow==='function'?trustedNow():Date.now();
  const stamp=Math.max(now,state.maxTime||0,state.lastPlayedAt||0);
- state.maxTime=stamp;
- state.lastPlayedAt=stamp;
- // Keep a short-lived synchronous copy until this exact transaction commits.
- // A closing mobile tab may be suspended before IndexedDB can finish.
- const snapshot=JSON.stringify(state);
- try{localStorage.setItem(recoveryKey,snapshot)}catch{}
- if(!db){saveError();return}
+ state.maxTime=stamp;state.lastPlayedAt=stamp;
+ let snapshot;
+ try{validate(state);snapshot=JSON.stringify(state)}catch{saveError();return}
+ let mirrored=false;
+ if(canWriteMirror)try{
+  localStorage.setItem(recoveryKey,snapshot);
+  mirrored=localStorage.getItem(recoveryKey)===snapshot;
+ }catch{}
+ // The last-known-good mirror must survive even a successful IndexedDB commit.
+ if(!db||!canWriteIDB){
+  if(mirrored){storageOK=true;savedInMirror=true;lastSaved=stamp;refreshStatus()}else saveError();
+  return
+ }
  savePending++;refreshStatus();
- const failed=()=>{savePending--;saveError()};
+ const failed=()=>{
+  savePending--;
+  if(mirrored){storageOK=true;savedInMirror=true;lastSaved=stamp;refreshStatus()}else saveError()
+ };
  try{
   const tx=db.transaction(STORE,'readwrite');
-  tx.objectStore(STORE).put(state,slot);
-  const stamped=stamp;
   tx.onabort=failed;
-  tx.oncomplete=()=>{
-   savePending--;lastSaved=stamped;storageOK=true;
-   try{if(localStorage.getItem(recoveryKey)===snapshot)localStorage.removeItem(recoveryKey)}catch{}
-   refreshStatus()
-  }
+  tx.oncomplete=()=>{savePending--;lastSaved=stamp;storageOK=true;savedInMirror=false;refreshStatus()};
+  tx.objectStore(STORE).put(state,slot);
  }catch{failed()}
 }
 async function loadState(){
- if(typeof initAudioPrefs==='function')initAudioPrefs();
- else sound=localValue('happy-pixel-public.sound')!=='off';
- const original=localValue(legacyKey);
- if(original!==null){
-  try{legacyCity=validate(JSON.parse(original))}
-  catch{toast(typeof tr==='function'?tr('Old save could not be read. Original data kept safe.','Simpanan lama tidak terbaca. Data aslinya tetap disimpan.'):'Old save could not be read.')}
+ if(typeof initAudioPrefs==='function')initAudioPrefs();else sound=localValue('happy-pixel-public.sound')!=='off';
+ let issue=false;
+ const candidates=[];
+ function consider(raw,json,source){
+  if(raw===undefined||(json&&raw===null))return null;
+  const city=validate(json?JSON.parse(raw):raw);
+  candidates.push({city,source});return city
  }
- let saved,firstMigration=false;
- try{db=await openSaves();saved=await readSlot()}
- catch{db=null;saveError()}
+ try{legacyCity=consider(localStorage.getItem(legacyKey),true,'legacy')}catch{issue=true}
+ try{consider(localStorage.getItem(recoveryKey),true,'mirror');canWriteMirror=true}catch{issue=true}
  try{
-  if(saved!==undefined)saved=validate(saved);
-  const tmp=localValue(recoveryKey);
-  if(tmp!==null){
-   try{
-    const recovered=validate(JSON.parse(tmp));
-    if(!saved||recovered.lastPlayedAt>=(saved.lastPlayedAt||0))saved=recovered;
-   }catch(err){
-    // Ignore truncated recovery copy when IndexedDB already holds a valid save.
-    if(!saved)throw err;
-   }
-  }
-  firstMigration=!saved&&!!legacyCity;
-  state=saved||(legacyCity?validate(JSON.parse(original)):fresh(custom()));
- }catch{
-  // Never replace an unreadable or newer save with an empty map.
+  db=await openSaves();
+  consider(await readSlot(),false,'primary');
+  canWriteIDB=true;
+ }catch{issue=true}
+ // An older real city beats an unnamed blank autosave. Otherwise prefer the newest
+ // valid mirror/primary, with primary winning ties. Keep legacy strictly as a fallback.
+ const live=candidates.filter(c=>c.source!=='legacy');
+ const pool=live.some(c=>hasCity(c.city))?live:candidates;
+ const best=pool.sort((a,b)=>Number(hasCity(b.city))-Number(hasCity(a.city))||
+  (b.city.lastPlayedAt||0)-(a.city.lastPlayedAt||0)||
+  Number(b.source==='primary')-Number(a.source==='primary'))[0];
+ const usable=best&&hasCity(best.city);
+ if(issue&&!usable){
+  // Inaccessible/unknown-version slots are NOT proven empty. Preserve all bytes
+  // and require a fresh read instead of opening a writable new game.
   storageBlocked=true;storageOK=false;
-  state=fresh(custom());
-  toast(typeof tr==='function'?tr('Save version unreadable. Original data protected; auto-save paused.','Versi simpanan tidak terbaca. Data asli dilindungi, simpan otomatis dijeda.'):'Save version unreadable.')
+  toast(tr('Could not read saved city. Auto-save paused.','Simpanan kota tidak terbaca. Simpan otomatis dijeda.'));
  }
+ state=best?best.city:fresh(custom());
  if(typeof probeServerTime==='function')await probeServerTime(1200);
  city=calculate(state);loaded=true;
- if(saved&&state.lastPlayedAt&&typeof applyOfflineEarnings==='function')applyOfflineEarnings(state.lastPlayedAt);
- save();
- return firstMigration
+ if(usable&&state.lastPlayedAt&&typeof applyOfflineEarnings==='function')applyOfflineEarnings(state.lastPlayedAt);
+ if(usable&&!storageBlocked)save();
+ return !!best&&best.source==='legacy'
 }
+
 function installAutosave(){
  let hiddenAt=0;
  setInterval(()=>{if(!document.hidden)save()},30000);

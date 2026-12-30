@@ -62,6 +62,11 @@ function renderHomeScreen(){
   state.name+' · '+tr('Day ','Hari ')+state.day:
   tr('A Cozy City-Building Adventure','Petualangan Kota Cozy');
  if($('homePlay'))$('homePlay').innerHTML='<i class="playTri" aria-hidden="true"></i>'+(hasSave?tr('CONTINUE','LANJUTKAN'):tr('START GAME','MULAI MAIN'));
+ if(storageBlocked){
+  $('homePlay').textContent=tr('RETRY SAVE','COBA MUAT LAGI');
+  $('homeSub').textContent=tr('Save unavailable. Original data protected.','Simpanan tidak terbaca. Data asli dilindungi.');
+ }
+ if($('homeSaveInfo')){const b=$('homeSaveInfo');b.hidden=!embeddedGame()&&!storageBlocked;b.textContent=tr('Save info','Info simpanan')}
  if($('homeLoad'))$('homeLoad').textContent=tr('LOAD CITY','MUAT KOTA');
  if($('homeOpts'))$('homeOpts').textContent=tr('OPTIONS','PENGATURAN');
  if($('homeHelp'))$('homeHelp').textContent=tr('HOW TO PLAY','CARA MAIN');
@@ -110,6 +115,8 @@ function openHomeScreen(){
 function startFromHome(afterAction=null){
  const el=$('homeScreen');
  if(!homeOpen)return;
+ if(!afterAction&&storageBlocked){location.reload();return}
+ if(storageBlocked&&afterAction==='load'){show(tr('Save protected','Simpanan dilindungi'),'gear',storageHelp()+actions(btn('close',tr('Close','Tutup'),'primary')));return}
  homeOpen=false;
  if(typeof sfx==='function')sfx('open');
  if(el){

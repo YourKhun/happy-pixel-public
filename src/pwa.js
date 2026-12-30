@@ -313,11 +313,9 @@ function initPWA(){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(!hadController||reloadingForUpdate)return;
   reloadingForUpdate=true;
+  // Keep the running city and in-flight saves. Updated assets are ready on next launch.
   save();
-  toast(tr('Updating Happy Pixel to the latest version…','Memperbarui Happy Pixel ke versi terbaru…'));
-  const start=Date.now();
-  const wait=()=>{if(savePending===0||Date.now()-start>1200)location.reload();else setTimeout(wait,60)};
-  setTimeout(wait,180);
+  toast(tr('Update ready for your next launch.','Pembaruan siap saat game dibuka lagi.'));
  });
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   swReg=reg;

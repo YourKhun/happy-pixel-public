@@ -269,6 +269,7 @@ function handle(action){
    }
    toast(tr('Change undone','Perubahan diurungkan'));break
   }
+  case 'homeSaveInfo':show(tr('About your save','Tentang simpanan'),'gear',storageHelp()+actions(btn('close',tr('Close','Tutup'),'primary')));break;
   case 'homePlay':startFromHome();break;
   case 'homeLoad':startFromHome('load');break;
   case 'homeOpts':startFromHome('opts');break;
