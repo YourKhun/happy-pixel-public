@@ -255,6 +255,8 @@ function handle(action){
   case 'in':sfx('tap');zoom(camera.zoom*1.2);break;
   case 'out':sfx('tap');zoom(camera.zoom/1.2);break;
   case 'cancel':sfx('close');choose(null);break;
+  case 'trayPrev':sfx('tap');scrollTray(-1);break;
+  case 'trayNext':sfx('tap');scrollTray(1);break;
   case 'find':sfx('tap');findLot();break;
   case 'undo':{
    const h=historyList.pop();

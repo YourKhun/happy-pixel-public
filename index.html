@@ -103,8 +103,13 @@ button.panel:hover{--bg:#ffedab}
 #build .choices .actions button{height:30px;padding:3px 6px;line-height:1}
 #build .choices .actions{gap:5px}
 #build .item>img{height:38px;width:38px}
-.items{justify-content:safe center;gap:4px;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.itemsWrap{display:flex;align-items:center;gap:4px;flex:1;min-width:0;max-width:100%}
+.items{flex:1;justify-content:safe center;gap:4px;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .items::-webkit-scrollbar{display:none}
+.trayNav{flex:none;width:28px;height:54px;border:2px solid var(--ink);border-radius:8px;background:#ffdc91;box-shadow:inset 0 -3px #8647323b,0 2px #ab765e68;color:var(--ink);font:900 22px/1 Nunito,sans-serif;padding:0 0 3px;cursor:pointer}
+.trayNav:hover:not(:disabled){filter:brightness(1.06)}
+.trayNav:disabled{opacity:.36;cursor:default;box-shadow:none}
+.trayNav[hidden]{display:none}
 .item{flex:none;position:relative;flex-direction:column;width:103px;height:96px;font-size:13px;line-height:1.2;padding:3px 4px}
 .item>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .item.locked{opacity:.7;filter:grayscale(.35)}
@@ -201,7 +206,9 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
  #build .choices .actions{display:flex;gap:6px}
  #build .choices .actions button{min-width:74px;width:26vw;max-width:100px}
  #build .item{width:21.5vw;min-width:74px;height:79px}
- #build .choices .items{gap:2px;max-width:calc(100vw - 34px)}
+ #build .choices .itemsWrap{max-width:calc(100vw - 34px)}
+ #build .choices .items{gap:2px}
+ #build .trayNav{width:24px;height:48px;font-size:19px}
  #build{min-width:0;width:max-content;max-width:calc(100vw - 16px)}
  #build .choices .actions{flex-wrap:nowrap}
  #build #tip{max-width:80vw}
@@ -314,6 +321,7 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
  #build .item{width:clamp(64px,10vw,85px);height:73px;font-size:12px}
  #build .item>img:first-child{width:35px;height:35px}
  #build .choices .items{gap:2px}
+ #build .trayNav{width:24px;height:46px;font-size:19px}
  #build .cost{font-size:13px}
  #tip{margin:5px auto 0;font-size:12.5px}
  #toast{top:67px;padding:6px 12px;font-size:13px}
@@ -4467,21 +4475,39 @@ function visibleTools(arr){
   return true;
  });
 }
+let trayGroup=null;
+function syncTrayArrows(){
+ const build=$('build'),el=build?.querySelector('.items');
+ const prev=build?.querySelector('.trayNav.prev'),next=build?.querySelector('.trayNav.next');
+ if(!el||!prev||!next)return;
+ const max=Math.max(0,el.scrollWidth-el.clientWidth),overflow=max>4;
+ prev.hidden=!overflow;next.hidden=!overflow;
+ prev.disabled=el.scrollLeft<=2;next.disabled=el.scrollLeft>=max-2;
+}
+function scrollTray(dir){
+ const el=$('build')?.querySelector('.items');
+ if(!el)return;
+ const step=Math.max(160,Math.round(el.clientWidth*.72));
+ el.scrollBy({left:dir*step,behavior:'smooth'});
+}
 function choose(t){
  if(t&&((t==='hall'&&activeCount(state,'hall')>=1)||(t==='xmas_tree'&&pendingTreeYear(state)===null)))t=null;
  if(t!==mode||(guideTarget&&city.occ.has(key(...guideTarget))))guideTarget=null;
  if(t!=='move')moving=null;
+ const prevItems=$('build')?.querySelector('.items'),prevScroll=prevItems?prevItems.scrollLeft:0,prevGroup=trayGroup;
  mode=t;cursor=null;stroke=[];badPreview=null;$('build').hidden=!t;$('float').hidden=true;
  screen.classList.toggle('tool',!!t);$('hud').classList.toggle('construct',!!t);
  document.querySelectorAll('#dock button').forEach(el=>el.classList.toggle('active',groups[el.dataset.group||el.textContent]?.includes(t)));
- if(!t)return;
+ if(!t){trayGroup=null;return}
  if(t==='xmas_tree'){
+  trayGroup=null;
   const yr=pendingTreeYear(state)||2026;
   const label='<div class="cost">'+art('xmas_tree',29)+tName('xmas_tree')+' '+yr+' · <b class="plus">'+tr('Free 🎄','Gratis 🎄')+'</b></div>';
   $('build').innerHTML='<div class="choices">'+label+actions(btn('find',tr('Find lot','Cari lahan')),btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+tr('Holiday keepsake '+yr+'. 0 upkeep, free to move. Tap a + tile.','Hadiah kenangan Natal '+yr+'. Tidak menghasilkan koin, 0 biaya, dan gratis dipindah. Ketuk petak +.')+'</div>';
   return
  }
  if(t==='move'){
+  trayGroup=null;
   const m=moving&&state.cells[key(moving.x,moving.y)]===moving?moving:(moving=null);
   const mc=m?moveCost(m):0,mw=m?cellSize(m):1;
   const label=m?'<div class="cost">'+art(m.t,29)+tName(m.t)+' ('+mw+'×'+mw+') · '+(mc?coins(mc):'<b class="plus">'+tr('Free','Gratis')+'</b>')+'</div>':
@@ -4491,7 +4517,10 @@ function choose(t){
   $('build').innerHTML='<div class="choices">'+label+actions(m?btn('find',tr('Find lot','Cari lahan')):'',m?btn('pickOther',tr('Change','Ganti')):'',btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+info+'</div>';
   return
  }
- const arr=Object.values(groups).find(v=>v.includes(t));
+ const groupEntry=Object.entries(groups).find(([,v])=>v.includes(t));
+ const groupName=groupEntry?groupEntry[0]:null,arr=groupEntry?groupEntry[1]:[];
+ const keepScroll=prevGroup===groupName?prevScroll:0;
+ trayGroup=groupName;
  const list=visibleTools(arr);
  const card=n=>{
   const sz=newSize(n),teaser=lockedTeasers[n];
@@ -4510,12 +4539,25 @@ function choose(t){
   return '<button class="item '+(n===t?'active':'')+(locked?' locked':'')+(hiOwned?' owned':'')+'" data-do="tool-'+n+'">'+tag+art(n,45)+'<span>'+tName(n)+'</span>'+sub+'</button>';
  };
  const items=list.length===1?'<div class="cost">'+art(t,29)+tName(t)+(t==='road'?coins(buildCost(state,'road'))+' / '+tr('tile','ruas'):'')+'</div>':
-  '<div class="items">'+list.map(card).join('')+'</div>';
+  '<div class="itemsWrap"><button type="button" class="trayNav prev" data-do="trayPrev" aria-label="'+tr('Scroll left','Geser kiri')+'" title="'+tr('Scroll left','Geser kiri')+'" hidden>‹</button><div class="items">'+list.map(card).join('')+'</div><button type="button" class="trayNav next" data-do="trayNext" aria-label="'+tr('Scroll right','Geser kanan')+'" title="'+tr('Scroll right','Geser kanan')+'" hidden>›</button></div>';
  const sz=newSize(t);
  let info=t==='road'?tr(navigator.maxTouchPoints?'Tap one tile or hold & drag for long roads.':'Click one tile or drag for long roads.',navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
   t==='clear'?tr('Select a building or road to remove.','Pilih bangunan atau jalan untuk dibongkar.'):
   tDesc(t)+(sz>1?tr(' ('+sz+'×'+sz+': green = clear, red = blocked).',' ('+sz+'×'+sz+': hijau = pas, merah = terhalang).'):'')+tr(' Tap a + tile or drag onto the map.',' Ketuk petak + atau tarik bangunan ke peta.');
- $('build').innerHTML='<div class="choices">'+items+actions(arr.length>1?btn('find',tr('Find lot','Cari lahan')):'',historyList.length?btn('undo',tr('Undo','Urungkan')):'',btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+info+'</div>'
+ $('build').innerHTML='<div class="choices">'+items+actions(arr.length>1?btn('find',tr('Find lot','Cari lahan')):'',historyList.length?btn('undo',tr('Undo','Urungkan')):'',btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+info+'</div>';
+ const listEl=$('build').querySelector('.items');
+ if(listEl){
+  if(keepScroll)listEl.scrollLeft=keepScroll;
+  const act=listEl.querySelector('.item.active');
+  if(act){
+   const lr=listEl.getBoundingClientRect(),ar=act.getBoundingClientRect();
+   if(ar.left<lr.left)listEl.scrollLeft-=lr.left-ar.left+6;
+   else if(ar.right>lr.right)listEl.scrollLeft+=ar.right-lr.right+6;
+  }
+  listEl.addEventListener('scroll',syncTrayArrows,{passive:true});
+  syncTrayArrows();
+  requestAnimationFrame(syncTrayArrows);
+ }
 }
 function openMission(){
  const q=objective(state,city);
@@ -5720,6 +5762,8 @@ function handle(action){
   case 'in':sfx('tap');zoom(camera.zoom*1.2);break;
   case 'out':sfx('tap');zoom(camera.zoom/1.2);break;
   case 'cancel':sfx('close');choose(null);break;
+  case 'trayPrev':sfx('tap');scrollTray(-1);break;
+  case 'trayNext':sfx('tap');scrollTray(1);break;
   case 'find':sfx('tap');findLot();break;
   case 'undo':{
    const h=historyList.pop();
@@ -6678,6 +6722,15 @@ screen.addEventListener('wheel',e=>{
  e.preventDefault();
  if(!pointers.size)zoom(camera.zoom*(e.deltaY<0?1.12:1/1.12),...canvasPoint([e.clientX,e.clientY]))
 },{passive:false});
+$('build').addEventListener('wheel',e=>{
+ const list=$('build').querySelector('.items');
+ if(!list||list.scrollWidth<=list.clientWidth+2)return;
+ const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+ if(!delta)return;
+ e.preventDefault();
+ const step=e.deltaMode===1?delta*28:e.deltaMode===2?delta*list.clientWidth:delta;
+ list.scrollLeft+=step;
+},{passive:false});
 window.addEventListener('blur',forgetGesture);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)forgetGesture()});
 
@@ -6747,6 +6800,7 @@ async function toggleLandscape(){
 }
 function resizeGame(){
  forgetGesture();fit();landscapeLabel();
+ if(typeof syncTrayArrows==='function')syncTrayArrows();
  if(guideTarget&&!panel)focusGuideSpot(guideTarget)
 }
 document.addEventListener('fullscreenchange',resizeGame);

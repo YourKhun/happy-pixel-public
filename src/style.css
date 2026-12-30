@@ -87,8 +87,13 @@ button.panel:hover{--bg:#ffedab}
 #build .choices .actions button{height:30px;padding:3px 6px;line-height:1}
 #build .choices .actions{gap:5px}
 #build .item>img{height:38px;width:38px}
-.items{justify-content:safe center;gap:4px;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.itemsWrap{display:flex;align-items:center;gap:4px;flex:1;min-width:0;max-width:100%}
+.items{flex:1;justify-content:safe center;gap:4px;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .items::-webkit-scrollbar{display:none}
+.trayNav{flex:none;width:28px;height:54px;border:2px solid var(--ink);border-radius:8px;background:#ffdc91;box-shadow:inset 0 -3px #8647323b,0 2px #ab765e68;color:var(--ink);font:900 22px/1 Nunito,sans-serif;padding:0 0 3px;cursor:pointer}
+.trayNav:hover:not(:disabled){filter:brightness(1.06)}
+.trayNav:disabled{opacity:.36;cursor:default;box-shadow:none}
+.trayNav[hidden]{display:none}
 .item{flex:none;position:relative;flex-direction:column;width:103px;height:96px;font-size:13px;line-height:1.2;padding:3px 4px}
 .item>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .item.locked{opacity:.7;filter:grayscale(.35)}
@@ -185,7 +190,9 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
  #build .choices .actions{display:flex;gap:6px}
  #build .choices .actions button{min-width:74px;width:26vw;max-width:100px}
  #build .item{width:21.5vw;min-width:74px;height:79px}
- #build .choices .items{gap:2px;max-width:calc(100vw - 34px)}
+ #build .choices .itemsWrap{max-width:calc(100vw - 34px)}
+ #build .choices .items{gap:2px}
+ #build .trayNav{width:24px;height:48px;font-size:19px}
  #build{min-width:0;width:max-content;max-width:calc(100vw - 16px)}
  #build .choices .actions{flex-wrap:nowrap}
  #build #tip{max-width:80vw}

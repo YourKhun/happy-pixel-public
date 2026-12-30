@@ -83,6 +83,7 @@
  #build .item{width:clamp(64px,10vw,85px);height:73px;font-size:12px}
  #build .item>img:first-child{width:35px;height:35px}
  #build .choices .items{gap:2px}
+ #build .trayNav{width:24px;height:46px;font-size:19px}
  #build .cost{font-size:13px}
  #tip{margin:5px auto 0;font-size:12.5px}
  #toast{top:67px;padding:6px 12px;font-size:13px}

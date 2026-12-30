@@ -111,21 +111,39 @@ function visibleTools(arr){
   return true;
  });
 }
+let trayGroup=null;
+function syncTrayArrows(){
+ const build=$('build'),el=build?.querySelector('.items');
+ const prev=build?.querySelector('.trayNav.prev'),next=build?.querySelector('.trayNav.next');
+ if(!el||!prev||!next)return;
+ const max=Math.max(0,el.scrollWidth-el.clientWidth),overflow=max>4;
+ prev.hidden=!overflow;next.hidden=!overflow;
+ prev.disabled=el.scrollLeft<=2;next.disabled=el.scrollLeft>=max-2;
+}
+function scrollTray(dir){
+ const el=$('build')?.querySelector('.items');
+ if(!el)return;
+ const step=Math.max(160,Math.round(el.clientWidth*.72));
+ el.scrollBy({left:dir*step,behavior:'smooth'});
+}
 function choose(t){
  if(t&&((t==='hall'&&activeCount(state,'hall')>=1)||(t==='xmas_tree'&&pendingTreeYear(state)===null)))t=null;
  if(t!==mode||(guideTarget&&city.occ.has(key(...guideTarget))))guideTarget=null;
  if(t!=='move')moving=null;
+ const prevItems=$('build')?.querySelector('.items'),prevScroll=prevItems?prevItems.scrollLeft:0,prevGroup=trayGroup;
  mode=t;cursor=null;stroke=[];badPreview=null;$('build').hidden=!t;$('float').hidden=true;
  screen.classList.toggle('tool',!!t);$('hud').classList.toggle('construct',!!t);
  document.querySelectorAll('#dock button').forEach(el=>el.classList.toggle('active',groups[el.dataset.group||el.textContent]?.includes(t)));
- if(!t)return;
+ if(!t){trayGroup=null;return}
  if(t==='xmas_tree'){
+  trayGroup=null;
   const yr=pendingTreeYear(state)||2026;
   const label='<div class="cost">'+art('xmas_tree',29)+tName('xmas_tree')+' '+yr+' · <b class="plus">'+tr('Free 🎄','Gratis 🎄')+'</b></div>';
   $('build').innerHTML='<div class="choices">'+label+actions(btn('find',tr('Find lot','Cari lahan')),btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+tr('Holiday keepsake '+yr+'. 0 upkeep, free to move. Tap a + tile.','Hadiah kenangan Natal '+yr+'. Tidak menghasilkan koin, 0 biaya, dan gratis dipindah. Ketuk petak +.')+'</div>';
   return
  }
  if(t==='move'){
+  trayGroup=null;
   const m=moving&&state.cells[key(moving.x,moving.y)]===moving?moving:(moving=null);
   const mc=m?moveCost(m):0,mw=m?cellSize(m):1;
   const label=m?'<div class="cost">'+art(m.t,29)+tName(m.t)+' ('+mw+'×'+mw+') · '+(mc?coins(mc):'<b class="plus">'+tr('Free','Gratis')+'</b>')+'</div>':
@@ -135,7 +153,10 @@ function choose(t){
   $('build').innerHTML='<div class="choices">'+label+actions(m?btn('find',tr('Find lot','Cari lahan')):'',m?btn('pickOther',tr('Change','Ganti')):'',btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+info+'</div>';
   return
  }
- const arr=Object.values(groups).find(v=>v.includes(t));
+ const groupEntry=Object.entries(groups).find(([,v])=>v.includes(t));
+ const groupName=groupEntry?groupEntry[0]:null,arr=groupEntry?groupEntry[1]:[];
+ const keepScroll=prevGroup===groupName?prevScroll:0;
+ trayGroup=groupName;
  const list=visibleTools(arr);
  const card=n=>{
   const sz=newSize(n),teaser=lockedTeasers[n];
@@ -154,12 +175,25 @@ function choose(t){
   return '<button class="item '+(n===t?'active':'')+(locked?' locked':'')+(hiOwned?' owned':'')+'" data-do="tool-'+n+'">'+tag+art(n,45)+'<span>'+tName(n)+'</span>'+sub+'</button>';
  };
  const items=list.length===1?'<div class="cost">'+art(t,29)+tName(t)+(t==='road'?coins(buildCost(state,'road'))+' / '+tr('tile','ruas'):'')+'</div>':
-  '<div class="items">'+list.map(card).join('')+'</div>';
+  '<div class="itemsWrap"><button type="button" class="trayNav prev" data-do="trayPrev" aria-label="'+tr('Scroll left','Geser kiri')+'" title="'+tr('Scroll left','Geser kiri')+'" hidden>‹</button><div class="items">'+list.map(card).join('')+'</div><button type="button" class="trayNav next" data-do="trayNext" aria-label="'+tr('Scroll right','Geser kanan')+'" title="'+tr('Scroll right','Geser kanan')+'" hidden>›</button></div>';
  const sz=newSize(t);
  let info=t==='road'?tr(navigator.maxTouchPoints?'Tap one tile or hold & drag for long roads.':'Click one tile or drag for long roads.',navigator.maxTouchPoints?'Ketuk satu petak atau tahan lalu tarik untuk jalan panjang.':'Klik satu petak atau tarik untuk jalan panjang.'):
   t==='clear'?tr('Select a building or road to remove.','Pilih bangunan atau jalan untuk dibongkar.'):
   tDesc(t)+(sz>1?tr(' ('+sz+'×'+sz+': green = clear, red = blocked).',' ('+sz+'×'+sz+': hijau = pas, merah = terhalang).'):'')+tr(' Tap a + tile or drag onto the map.',' Ketuk petak + atau tarik bangunan ke peta.');
- $('build').innerHTML='<div class="choices">'+items+actions(arr.length>1?btn('find',tr('Find lot','Cari lahan')):'',historyList.length?btn('undo',tr('Undo','Urungkan')):'',btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+info+'</div>'
+ $('build').innerHTML='<div class="choices">'+items+actions(arr.length>1?btn('find',tr('Find lot','Cari lahan')):'',historyList.length?btn('undo',tr('Undo','Urungkan')):'',btn('cancel',tr('Done','Selesai'),'primary'))+'</div><div id="tip">'+info+'</div>';
+ const listEl=$('build').querySelector('.items');
+ if(listEl){
+  if(keepScroll)listEl.scrollLeft=keepScroll;
+  const act=listEl.querySelector('.item.active');
+  if(act){
+   const lr=listEl.getBoundingClientRect(),ar=act.getBoundingClientRect();
+   if(ar.left<lr.left)listEl.scrollLeft-=lr.left-ar.left+6;
+   else if(ar.right>lr.right)listEl.scrollLeft+=ar.right-lr.right+6;
+  }
+  listEl.addEventListener('scroll',syncTrayArrows,{passive:true});
+  syncTrayArrows();
+  requestAnimationFrame(syncTrayArrows);
+ }
 }
 function openMission(){
  const q=objective(state,city);
