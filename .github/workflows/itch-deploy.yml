@@ -1,0 +1,106 @@
+name: Deploy HTML5 to itch.io
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'itch.io upload channel (default: html5)'
+        required: false
+        default: 'html5'
+        type: string
+      dry_run:
+        description: 'Build, validate & upload artifact only (skip butler push)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy-html5:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build, validate, and stage HTML5 package
+        id: stage
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            node stage-itch-web.cjs --out dist-itch/web-stage --tag "$REF_NAME"
+          else
+            node stage-itch-web.cjs --out dist-itch/web-stage
+          fi
+
+      - name: Upload staged HTML5 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: happy-pixel-public-v${{ steps.stage.outputs.version }}-web
+          path: dist-itch/web-stage/
+          if-no-files-found: error
+
+      - name: Resolve itch.io target and channel
+        id: target
+        env:
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          VAR_CHANNEL: ${{ vars.ITCH_CHANNEL }}
+          VAR_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          CHANNEL="${INPUT_CHANNEL:-${VAR_CHANNEL:-html5}}"
+          TARGET="${VAR_TARGET:-yourkhun/happy-pixel}"
+          if ! printf '%s' "$CHANNEL" | grep -Eq '^[A-Za-z0-9._-]+$'; then
+            echo "::error::Invalid itch.io channel name: $CHANNEL"
+            exit 1
+          fi
+          if ! printf '%s' "$TARGET" | grep -Eq '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'; then
+            echo "::error::Invalid itch.io target (expected user/project): $TARGET"
+            exit 1
+          fi
+          {
+            echo "channel=$CHANNEL"
+            echo "target=$TARGET"
+          } >> "$GITHUB_OUTPUT"
+          echo "Target: ${TARGET}:${CHANNEL}"
+
+      - name: Verify BUTLER_API_KEY secret
+        if: ${{ inputs.dry_run != true }}
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::error::Secret BUTLER_API_KEY belum diatur. Tambahkan di Settings -> Secrets and variables -> Actions menggunakan API key dari https://itch.io/user/settings/api-keys."
+            exit 1
+          fi
+
+      - name: Install itch.io butler CLI
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/butler"
+          curl -fsSL -o "$RUNNER_TEMP/butler.zip" "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default"
+          unzip -q -o "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/butler/butler" -V
+
+      - name: Push HTML5 build to itch.io via butler
+        if: ${{ inputs.dry_run != true }}
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          butler push dist-itch/web-stage "${{ steps.target.outputs.target }}:${{ steps.target.outputs.channel }}" --userversion "${{ steps.stage.outputs.version }}" --if-changed
