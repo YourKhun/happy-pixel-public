@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {pathToFileURL}=require('node:url');
+const {openTestGame}=require('./loopback.cjs');
 
 fs.mkdirSync('work',{recursive:true});
 
@@ -22,7 +22,7 @@ async function run(){
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
 
-  await p.goto(pathToFileURL('index.html').href);
+  await openTestGame(p);
   await waitReady(p);
 
   await p.evaluate(()=>{

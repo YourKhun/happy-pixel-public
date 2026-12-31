@@ -114,7 +114,13 @@ async function getRaw(f){return f.evaluate(()=>new Promise((resolve,reject)=>{
     console.log('LIMIT browser evicted/partitioned fixture after relaunch; the embed offers standalone play and backup guidance. Web storage cannot recover a removed origin.');
    }
   }
-  await x.f.locator('#homeSaveInfo').click();await x.f.waitForSelector('a[href="https://yourkhun.github.io/happy-pixel-public/"]',{state:'visible'});
+  await x.f.locator('#homeSaveInfo').click();
+  // A visible DOM element may still be underneath the Home screen.
+  // Check pointer access without navigating away from loopback.
+  await x.f.locator('#dialog a[href="https://yourkhun.github.io/happy-pixel-public/"]').click({trial:true,timeout:5000});
+  await x.f.locator('#dialog [data-do="pasteCode"]').click({trial:true,timeout:5000});
+  await x.f.locator('#dialog [data-do="close"]').first().click({timeout:5000});
+  await x.f.locator('#homeSaveInfo').click({trial:true,timeout:5000});
   await close(x.ctx);
   console.log('PASS embed has explicit separate-storage standalone fallback; no auto-redirect.');
  }finally{

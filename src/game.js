@@ -90,11 +90,13 @@ function hud(){
  
 }
 function show(title,id,html){
+ restoreInspection();
  if(!panel&&typeof sfx==='function')sfx('open');
  panel=id;$('shade').hidden=false;$('float').hidden=true;
  $('dialog').innerHTML='<div class="heading">'+art(id,38)+'<h2 id="dialogTitle">'+title+'</h2><button aria-label="'+tr('Close','Tutup')+'" data-do="close">×</button></div><div class="body">'+html+'</div>';
 }
 function closeDialog(){
+ restoreInspection();
  if(panel==='president'||panel==='natal'||panel==='newyear')$('shade').classList.remove('presidentDialog');
  if(pending){
   pending=null;cursor=null;stroke=[];
@@ -209,8 +211,8 @@ function openHappiness(){
  const rows=factors.map(f=>{
   const sign=f.delta>0?'+':'';
   const cls=f.delta<0?'minus':(f.max&&f.delta<f.max)?'':'plus';
-  const badge=f.label===tr('Road access','Akses jalan')?'!':(f.max?sign+f.delta+' / '+f.max:sign+f.delta+'%');
-  return '<div class="happyRow"><div><b>'+f.label+'</b><small>'+f.hint+'</small></div><b class="'+cls+'">'+badge+'</b></div>';
+  const badge=f.max?sign+f.delta+' / '+f.max:sign+f.delta+'%';
+  return '<div class="happyRow"><div><b>'+f.label+'</b><small>'+f.hint+'</small></div><b class="'+cls+'">'+(f.detail||badge)+'</b></div>';
  }).join('');
  show(tr('Citizen Happiness','Kepuasan warga'),face,
   '<div class="happyHero">'+art(face,48)+'<div><strong>'+(s.pop?m.happy+'%':'–')+'</strong><span>'+mood+'</span></div></div>'+
@@ -229,7 +231,7 @@ function manage(){
  if(m.outOfWater>0)warnings.push(m.outOfWater+tr(' building(s) without a water connection.',' bangunan tanpa sambungan pipa.'));
  if(m.jobs<s.pop*.65)warnings.push(tr('Open shops to add jobs.','Buka bisnis untuk menambah pekerjaan.'));
  if(m.health<s.pop)warnings.push(tr('Clinics are getting full.','Klinik mulai penuh.'));
- if(m.edu<s.pop)warnings.push(tr('Add a School.','Tambahkan sekolah.'));
+ if(m.edu<s.pop)warnings.push(tr('Place a kindergarten, school or library near homes.','Tempatkan TK, sekolah, atau perpustakaan di dekat hunian.'));
  if(m.green<s.pop)warnings.push(tr('Citizens need more parks.','Warga butuh taman.'));
  const {pph,biz,pbb}=taxRates(s);
  show(tr('City Management','Kelola kota'),'manage','<small>'+esc(s.name)+' · '+tr('Mayor ','Wali Kota ')+esc(s.mayor||tr('New','Baru'))+'</small>'+
@@ -239,14 +241,14 @@ function manage(){
  '<label class="row"><span>'+tr('Sales &amp; Corp Tax · Business','PPN &amp; PPh Badan · Bisnis')+'</span><b id="bizRate"></b></label><input type="range" aria-label="'+tr('Business Tax','PPN dan PPh Badan Bisnis')+'" id="bizTax" min="4" max="18" value="'+biz+'">'+
  '<label class="row"><span>'+tr('Property Tax · Buildings','PBB-P2 · Pajak Bangunan')+'</span><b id="pbbRate"></b></label><input type="range" aria-label="'+tr('Property Tax','PBB-P2 Bangunan')+'" id="pbbTax" min="1" max="5" value="'+pbb+'">'+
  '<details class="taxEdu"><summary>'+tr('Tax Guide (Economics)','Catatan Pajak RI (Akuntansi)')+'</summary>'+
- tr('<p><b>Income Tax:</b> tax on resident/worker earnings (lower rates boost happiness).</p><p><b>Sales &amp; Corp Tax:</b> consumption &amp; business profit tax on shops, cafes, and offices.</p><p><b>Property Tax:</b> municipal tax on homes and commercial buildings.</p><p><b>Daily Surplus / Deficit:</b> total tax revenue minus city upkeep each midnight.</p>',
-    '<p><b>PPh 21:</b> pajak atas penghasilan warga/karyawan (UU HPP RI progresif 5%–35%).</p><p><b>PPN &amp; PPh Badan:</b> pajak konsumsi usaha (PPN standar RI 11%–12%) &amp; pajak laba badan/UMKM.</p><p><b>PBB-P2:</b> Pajak Bumi &amp; Bangunan daerah yang masuk ke Pendapatan Asli Daerah (PAD).</p><p><b>Surplus / Defisit:</b> selisih antara total pendapatan pajak dengan beban perawatan kota tiap hari.</p>')+'</details>'+
+ tr('<p><b>Income Tax:</b> tax on resident/worker earnings (lower rates boost happiness).</p><p><b>Sales &amp; Corp Tax:</b> consumption &amp; business profit tax on shops, cafes, and offices.</p><p><b>Property Tax:</b> municipal tax on homes and commercial buildings.</p><p><b>Daily Surplus / Deficit:</b> tax and area income minus upkeep and policy costs each midnight.</p>',
+    '<p><b>PPh 21:</b> pajak atas penghasilan warga/karyawan (UU HPP RI progresif 5%–35%).</p><p><b>PPN &amp; PPh Badan:</b> pajak konsumsi usaha (PPN standar RI 11%–12%) &amp; pajak laba badan/UMKM.</p><p><b>PBB-P2:</b> Pajak Bumi &amp; Bangunan daerah yang masuk ke Pendapatan Asli Daerah (PAD).</p><p><b>Surplus / Defisit:</b> pajak dan pendapatan area dikurangi biaya perawatan serta kebijakan setiap hari.</p>')+'</details>'+
  check('bus',tr('Free transit bus (95 coins/day)','Bus gratis (95 koin/hari)'),s.bus)+check('festival',tr('City festival (140 coins/day)','Festival kota (140 koin/hari)'),s.festival)+
  '<div id="preview"></div>'+actions(btn('apply',tr('Apply','Terapkan'),'primary'),btn('close',tr('Close','Tutup')))+
  '<h3>'+tr('City Services','Layanan kota')+'</h3>'+row(tr('Residents / housing','Warga / hunian'),fmt(s.pop)+' / '+fmt(m.beds))+row(tr('Jobs available','Lowongan kerja'),fmt(m.jobs))+
  [[tr('Power','Listrik'),m.use,m.power],[tr('Water','Air'),m.use,m.water],[tr('Healthcare','Kesehatan'),s.pop,m.health],[tr('Education','Pendidikan'),s.pop,m.edu],[tr('Green space','Ruang hijau'),s.pop,m.green]].map(([n,v,c])=>row(n,fmt(v)+' / '+fmt(c),v>c?'minus':'plus')).join('')+
  '<p>'+(warnings.join(' ')||tr('All citizen needs are met.','Semua kebutuhan warga terpenuhi.'))+'</p>'+(s.money<350&&s.grants!==s.day?btn('grant',tr('Request emergency grant +500','Minta dana darurat +500'),'wide'):'')+
- '<small>'+tr('Taxes arrive at midnight. Extra revenue can also be harvested from gold coins floating above buildings.','Pajak masuk ke kas tiap tengah malam (APBD). Sebagian pendapatan usaha & hunian juga bisa dipanen langsung dari koin emas di atas bangunan.')+'</small>');
+ '<small>'+tr('Taxes and area income arrive at midnight. Extra revenue can also be harvested from gold coins floating above buildings.','Pajak dan pendapatan area masuk ke kas tiap tengah malam. Sebagian pendapatan usaha & hunian juga bisa dipanen langsung dari koin emas di atas bangunan.')+'</small>');
  for(const id of ['tax','bizTax','pbbTax','bus','festival'])$(id).oninput=preview;
  preview();
 }
@@ -262,11 +264,62 @@ function preview(){
   row(tr('Income Tax (Residents)','PPh 21 (Warga)'),'+'+fmt(m.pphRev))+
   row(tr('Sales & Corp Tax (Business)','PPN &amp; PPh Badan (Bisnis)')+(m.hiBonus?' · HI +8%':''),'+'+fmt(m.bizRev))+
   row(tr('Property Tax (Buildings)','PBB-P2 (Bangunan)'),'+'+fmt(m.pbbRev))+
+  row(tr('Area income per day','Pendapatan area per hari'),'+'+fmt(m.areas.revenue))+
   row(tr('Upkeep & policies','Beban perawatan &amp; kebijakan'),'−'+fmt(m.spend))+
   row(tr('Daily surplus / deficit','Surplus / Defisit harian'),cash(m.netIncome),m.netIncome<0?'minus':'plus')+
   row(tr('Coin harvest / game hour','Koin ketuk / jam game'),'+'+fmt(m.tapPerHour||0),'plus')+
   row(tr('Offline coins / min','Koin offline / menit'),rateText+tr(' · max 8h',' · maks. 8 jam'),rate>0?'plus':'');
- $('preview').innerHTML=row(tr('Estimated happiness','Perkiraan kebahagiaan'),m.happy+'%')+row(tr('Estimated population','Perkiraan penduduk'),fmt(m.target));
+ $('preview').innerHTML=row(tr('Estimated happiness','Perkiraan kebahagiaan'),m.happy+'%')+row(tr('Estimated population','Perkiraan penduduk'),fmt(m.target))+areaSummary(m);
+}
+function areaSummary(m){
+ const a=m.areas;
+ return row(tr('Area happiness','Kepuasan area'),'+'+a.mood+' / 6')+
+  row(tr('Jobs from transport','Lowongan dari transportasi'),'+'+fmt(a.jobs))+
+  row(tr('Education in reach / capacity','Pendidikan terjangkau / kapasitas'),fmt(m.edu)+' / '+fmt(m.eduCapacity))+
+  row(tr('Library XP per day','XP perpustakaan per hari'),'+'+a.libraryXP+' XP');
+}
+function areaDetails(b){
+ const id=key(b.x,b.y),areas=city.areas,source=areas.providers.get(id);
+ const connect=tr('Connect to a road with power and water to activate bonuses.','Sambungkan ke jaringan jalan, listrik, dan air untuk mengaktifkan bonus.');
+ const coinsDay=n=>'+'+fmt(n)+tr(' coins/day',' koin/hari');
+ const jobs=n=>'+'+fmt(n)+tr(' jobs',' lowongan');
+ if(source){
+  const meta=utilityRangeMeta[b.t],covered=source.homes+source.businesses;
+  const label=typeof tUtilLabel==='function'?tUtilLabel(b.t):meta.label;
+  const area='<div class="areaCard areaProvider"><div class="areaHeader">'+label+' · '+tr('Range ','Radius ')+source.range+tr(' tiles',' petak')+
+   '<b class="'+(source.active?'plus':'minus')+'">'+(source.active?tr('Active','Aktif'):tr('Inactive','Nonaktif'))+'</b></div>';
+  let body=row(tr('Homes in range','Hunian terjangkau'),source.homes);
+  if(source.capacity){
+   body+=row(tr('Places assigned / capacity','Tempat terisi / kapasitas'),fmt(source.seats)+' / '+fmt(source.capacity));
+   if(source.active&&covered&&!source.seats)body+='<small>'+tr('Nearby homes already have places elsewhere.','Hunian sekitar sudah mendapat tempat di fasilitas lain.')+'</small>';
+   if(b.t==='library')body+=row(tr('XP bonus · citywide cap','Bonus XP · batas sekota'),source.active?tr('+1 XP/day','+1 XP/hari'):'0 XP');
+  }else{
+   body+=row(tr('Businesses in range','Bisnis terjangkau'),source.businesses);
+   if(meta.mood){
+    body+=row(tr('Local income','Pendapatan sekitar'),coinsDay(source.revenue))+
+     (source.active?row(tr('City happiness from ','Kepuasan kota dari ')+label.toLowerCase(),'+'+areas.moodByType[b.t]+' / '+meta.mood):'');
+   }else body+=row(tr('Local jobs','Lowongan sekitar'),jobs(source.jobs));
+   const rate=meta.homeJobs?tr('Jobs per home / business','Lowongan per hunian / bisnis')+' · +'+meta.homeJobs+' / +'+meta.businessJobs:
+    meta.coins?tr('+1 coin per home or business each day.','+1 koin per hunian atau bisnis setiap hari.'):
+    tr('+2 coins per business each day.','+2 koin per bisnis setiap hari.');
+   body+='<small>'+rate+'</small>';
+   if(source.active&&covered>source.credited)body+='<small>'+tr('Lots credited to this provider (nearest only)','Bangunan yang menerima bonus dari sini (layanan terdekat)')+' · '+source.credited+' / '+covered+'</small>';
+  }
+  return area+body+(!source.active?'<small>'+connect+'</small>':'')+'</div>';
+ }
+ if(!tapRates[b.t])return '';
+ const lot=areas.lots.get(id);
+ const rows=(lot?.services||[]).map(s=>{
+  const name=typeof tName==='function'?tName(s.t):types[s.t][0];
+  const bonuses=[];
+  if(utilityRangeMeta[s.t].mood)bonuses.push(tr('Mood','Kepuasan'));
+  if(s.coins)bonuses.push(coinsDay(s.coins));
+  if(s.jobs)bonuses.push(jobs(s.jobs));
+  if(s.seats)bonuses.push(fmt(s.seats)+tr(' places',' tempat'));
+  return row(name,bonuses.join(' · '));
+ }).join('');
+ return '<div class="areaCard"><div class="areaHeader">'+tr('Local services','Layanan sekitar')+'</div>'+
+  (rows||'<small>'+(lot?tr('No area bonuses here yet.','Belum ada bonus area di sini.'):connect)+'</small>')+'</div>';
 }
 function inspect(b){
  selected=b;
@@ -304,10 +357,10 @@ function inspect(b){
    actions(btn('startMove',tr('Move','Pindah')),btn('storeKeepsake',tr('Store','Simpan'),'primary')));
   return
  }
- const text=Object.entries(effects).map(([k,n])=>row(label[k],fmt(n*b.l))).join('');
+ const text=Object.entries(effects).filter(([k])=>k!=='edu'||!utilityRangeMeta[b.t]?.area).map(([k,n])=>row(label[k],fmt(n*b.l))).join('');
  let ready=street?city.net.has(key(b.x,b.y)):city.linked(b.x,b.y,w);
  const sub=street?'':(unique?tr('UNIQUE LANDMARK','LANDMARK UNIK'):tr('LEVEL ','TINGKAT ')+b.l+' / 3')+(w>1?' · '+tr('SIZE ','UKURAN ')+w+'×'+w:'');
- const rng=utilityRangeMeta[b.t]?coverageStats(state,city,b):null;
+ const rng=utilityRangeMeta[b.t]&&!utilityRangeMeta[b.t].area?coverageStats(state,city,b):null;
  const needsUtil=needsService(b.t);
  const bk=key(b.x,b.y);
  const pIn=needsUtil&&city.powerCovered?.has(bk),wIn=needsUtil&&city.waterCovered?.has(bk);
@@ -315,11 +368,12 @@ function inspect(b){
  const extraRows=networkRow+(rng?row(tUtilLabel(b.t)+tr(' range',' · Jangkauan'),rng.range+(rng.range===1?tr(' tile',' petak'):tr(' tiles',' petak')),'plus')+(rng.total?row(tr('Buildings covered','Bangunan terjangkau'),rng.covered+' / '+rng.total,rng.covered===rng.total?'plus':''):''):'')+
   (needsUtil?row(tr('Power flow','Aliran listrik'),pIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),pIn?'plus':'minus'):'')+
   (needsUtil?row(tr('Water flow','Aliran air'),wIn?tr('Covered','Terjangkau'):tr('Out of range','Di luar jangkauan'),wIn?'plus':'minus'):'');
- show(name,b.t==='bridge'?'future_bridge':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+text+extraRows+
+ show(name,b.t==='bridge'?'future_bridge':b.t,(sub?'<small>'+sub+'</small>':'')+'<p>'+info+'</p>'+areaDetails(b)+text+extraRows+
  (b.t==='bundaran_hi'?row(tr('Landmark bonus','Bonus landmark'),tr('+8% business tax revenue','+8% bisnis (PPN &amp; PPh Badan)'),'plus'):'')+
  row(tr('Road access','Akses jalan'),ready?tr('Connected','Terhubung'):tr('Disconnected','Terputus'),ready?'plus':'minus')+
  (b.t==='love'?'<p>'+tr('A favorite spot for citizens to relax and take photos. ♡','Taman favorit warga untuk bersantai dan berfoto bersama. ♡')+'</p>':'')+
  actions(!street&&!unique&&b.l<buildingById[b.t].max?btn('upgrade',tr('Upgrade ','Tingkatkan ')+coins(upgradeFee(b)),'primary'):'',canMoveBuilding(city,b)?btn('startMove',tr('Move','Pindah')):'',b.t!=='bridge'?btn('remove',tr('Remove','Bongkar'),'danger'):btn('close',tr('Close','Tutup'))))
+ if(utilityRangeMeta[b.t]?.area)focusArea();
 }
 const upgradeFee=b=>Math.floor(types[b.t][1]*(b.l===1?.75:1.25));
 function settings(){

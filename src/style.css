@@ -219,3 +219,25 @@ input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
  .body{max-height:62dvh}
 }
 
+/* Save info and code dialogs open while Home (z-index 45) stays on screen. */
+body:has(#homeScreen:not([hidden])) #shade{z-index:46}
+
+/* Leave the highlighted map visible while inspecting a local service. */
+.areaCard{margin:9px 0;padding:9px 11px;border:2px solid #bf946b;border-radius:8px;background:#fff4d9}
+.areaHeader{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:900}
+.areaCard .row{font-size:13px}
+.areaCard .row:last-child{border:0;padding-bottom:0}
+.areaCard small{display:block;margin-top:5px}
+.areaCard .row b,.happyRow>b,.note .row b{text-align:right;flex-shrink:0;max-width:55%}
+#shade.areaView{place-items:center end;background:#291d3612}
+#shade.areaView #dialog{display:flex;flex-direction:column;width:min(422px,49vw);max-height:calc(100dvh - 36px)}
+#shade.areaView .body{max-height:min(80dvh,calc(100dvh - 112px),605px)}
+body:has(#shade.areaView) #hud{visibility:hidden}
+@media(max-width:650px) and (orientation:portrait){
+ #shade.areaView{place-items:end center}
+ #shade.areaView #dialog{width:min(422px,100%)}
+ #shade.areaView .body{max-height:41dvh}
+}
+@media(max-width:650px) and (orientation:landscape){
+ #shade.areaView #dialog{width:min(330px,60vw)}
+}

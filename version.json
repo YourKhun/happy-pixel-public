@@ -1,16 +1,14 @@
 {
-  "version": "1.2.1",
-  "date": "2026-12-30",
+  "version": "1.3.0",
+  "date": "2026-12-31",
   "notes": [
-    "Salin/Tempel Kode Save (HP3:) agar mudah memindahkan kota antar-browser & HP.",
-    "Peringatan penyimpanan iframe itch.io & tips Brave Shields yang lebih jelas.",
-    "Meminta persistent storage otomatis agar browser lebih menjaga simpanan.",
-    "Seluruh bangunan Wave 2 & simpanan v1/v2/v3 tetap aman dan kompatibel."
+    "Ketuk layanan untuk melihat radiusnya. Polisi, pemadam, dan kantor pos meningkatkan kepuasan dan pendapatan di sekitar.",
+    "Halte dan parkiran menambah lowongan di dekat hunian dan bisnis. Hubungkan jalan, listrik, dan air agar layanan aktif.",
+    "TK, sekolah, dan perpustakaan menjangkau hunian dalam radius berbeda. Perpustakaan aktif menambah 1 XP per hari untuk seluruh kota."
   ],
   "notes_en": [
-    "Added Copy/Paste Save Code (HP3:) for quick backups and switching devices.",
-    "Clearer itch.io iframe save warning with Brave Shields & standalone guidance.",
-    "Requests persistent browser storage automatically when supported.",
-    "All Wave 2 buildings and v1/v2/v3 saves remain safe and compatible."
+    "Tap a service to see its range. Police, fire stations and post offices improve local happiness and income.",
+    "Bus stops and parking lots add jobs near homes and businesses. Connect roads, power and water to activate services.",
+    "Kindergartens, schools and libraries serve homes at different distances. Active libraries add 1 XP per day citywide."
   ]
 }

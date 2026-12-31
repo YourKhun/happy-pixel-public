@@ -11,8 +11,29 @@ function unproject(x,y){
  const a=(x-screen.width/2+camera.x)/(S*2),b=(y-screen.height/2+camera.y)/S;
  return [a+b,b-a];
 }
+// Keep user pan and zoom intact when the service inspector closes.
+let inspectionCamera=null;
+function restoreInspection(){
+ if(!inspectionCamera)return;
+ $('shade').classList.remove('areaView');
+ camera=inspectionCamera;inspectionCamera=null;fit();
+}
+function focusArea(){
+ inspectionCamera=camera;
+ $('shade').classList.add('areaView');
+ camera={...camera};fit();
+}
 function fit(){
- const scale=clamp(Math.min(innerWidth/710,innerHeight/395),1.45,3.25)*camera.zoom;
+ const base=clamp(Math.min(innerWidth/710,innerHeight/395),1.45,3.25);
+ let scale=base*camera.zoom;
+ if(inspectionCamera&&selected){
+  const box=$('dialog'),bottom=matchMedia('(max-width:650px) and (orientation:portrait)').matches;
+  const width=bottom?0:box.offsetWidth+20,height=bottom?box.offsetHeight+20:0;
+  const extent=(utilityRange(selected.t,selected.l)+1)*Math.SQRT2*S;
+  scale=clamp(Math.min((innerWidth-width-16)/(2*extent),(innerHeight-height-16)/extent),.32,1.45);
+  const d=(cellSize(selected)-1)/2,[x,y]=coords(selected.x+d,selected.y+d);
+  camera={x:x+width/(2*scale),y:y+height/(2*scale)-12,zoom:scale/base};
+ }
  const w=Math.round(innerWidth/scale),h=Math.round(innerHeight/scale);
  if(screen.width!==w)screen.width=w;
  if(screen.height!==h)screen.height=h;
@@ -138,6 +159,8 @@ function render(pilot=false){
    poly(dm,fill,edge);
    if(strokeCol)path([...dm,dm[0]],strokeCol,2);
   };
+  const areaBoundary=[],sides=[[0,-1],[1,0],[0,1],[-1,0]];
+  let areaColor,areaEdge;
   const drawRangeOverlay=(ox,oy,w,t,l=1)=>{
    const meta=utilityRangeMeta[t];
    if(!meta)return;
@@ -146,15 +169,25 @@ function render(pilot=false){
    const cx=ox+(w-1)/2,cy=oy+(w-1)/2;
    const isFlow=supplyType(t);
    const onlineSource=city.linked(ox,oy,w)||(t==='hall'&&city.v1);
+   const enabled=!meta.area||onlineSource&&city.hasPower&&city.hasWater;
+   const color=enabled?meta.color:'#b9b0b2',outline=enabled?meta.edge:'#79535b';
+   if(meta.area){areaColor=color;areaEdge=outline}
    const flowStep=Math.floor(time*6);
    for(const c of tiles){
     if(!inside(c.x,c.y))continue;
     const dist=Math.hypot(c.x-cx,c.y-cy);
     if(isFlow?(!onlineSource||!city.net.has(key(c.x,c.y))&&!city.linked(c.x,c.y)):dist>r+.25)continue;
-    const edge=isFlow?!isRoad(c.t):dist>r-.72;
+    const edge=isFlow?!isRoad(c.t):dist>r-.75;
     const [tx,ty]=project(c.x,c.y);
     const dm=[[tx,ty-23],[tx+46,ty],[tx,ty+23],[tx-46,ty]];
-    poly(dm,meta.color+(edge?'44':'20'),edge?meta.edge+'bb':meta.color+'30');
+    poly(dm,color+(edge?'66':'26'),edge?outline+'cc':color+'40');
+    if(meta.area&&edge){
+     const corners=[...dm,dm[0]];
+     for(let side=0;side<4;side++){
+      const [dx,dy]=sides[side];
+      if(!inside(c.x+dx,c.y+dy)||Math.hypot(c.x+dx-cx,c.y+dy-cy)>r+.25)areaBoundary.push([corners[side],corners[side+1]]);
+     }
+    }
     if(isFlow&&isRoad(c.t)&&((Math.round(dist*2)-flowStep)%4+4)%4===0){
      oval(tx,ty,4,3,meta.edge);oval(tx,ty,3,2,meta.color);dot(tx,ty-1,'#ffffff');
     }
@@ -301,6 +334,25 @@ function render(pilot=false){
   balloon(ax,ay);
   if(!state.collected.balloon)bubbles.push({type:'balloon',id:'balloon',x:ax,y:ay-35});
  }
- if(!pilot){finishWorld();drawGuideTarget()}
+ if(!pilot){
+  finishWorld();
+  // Paint the boundary above the night tint so it remains legible after dark.
+  if(areaBoundary.length){
+   g.save();g.beginPath();
+   for(const [a,b] of areaBoundary){g.moveTo(...a);g.lineTo(...b)}
+   g.lineCap='round';g.lineWidth=4;g.strokeStyle=areaEdge;g.stroke();
+   g.lineWidth=2;g.strokeStyle=areaColor;g.stroke();g.restore();
+  }
+  if(inspectionCamera&&selected){
+   const cell=hits.find(c=>c.b===selected);
+   if(cell){
+    const {cx:x,cy,pic}=cell,y=cy+pic.start-pic.ay-6;
+    poly([[x-16,y-18],[x+16,y-18],[x,y]],ink,ink);
+    poly([[x-11,y-15],[x+11,y-15],[x,y-4]],'#fff9d9');
+    poly([[x-7,y-13],[x+7,y-13],[x,y-6]],areaColor);
+   }
+  }
+  drawGuideTarget();
+ }
 }
 

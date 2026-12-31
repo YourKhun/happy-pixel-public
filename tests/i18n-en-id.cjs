@@ -1,7 +1,7 @@
 // Verification for Happy Pixel Public v1 bilingual EN (default) / ID switch + adapted tax names
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const {pathToFileURL}=require('node:url');
+const {openTestGame}=require('./loopback.cjs');
 
 async function waitReady(page){
  await page.waitForSelector('#clock strong',{timeout:5000});
@@ -18,7 +18,7 @@ async function run(){
   p.on('pageerror',e=>errors.push(e.message));
   const tap=act=>p.locator('[data-do="'+act+'"]:visible').first().tap({timeout:4000});
 
-  await p.goto(pathToFileURL('index.html').href);
+  await openTestGame(p);
   await waitReady(p);
 
   // Home screen appears first in English with bouncing mascot!

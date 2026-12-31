@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {pathToFileURL}=require('node:url');
+const {openTestGame}=require('./loopback.cjs');
 
 fs.mkdirSync('work',{recursive:true});
 
@@ -23,7 +23,7 @@ async function run(){
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
 
-  await p.goto(pathToFileURL('index.html').href);
+  await openTestGame(p);
 
   // 1. Verify lively interactive loading screen in English & tap-to-cheer!
   await p.waitForSelector('#hpLoading',{timeout:4000});

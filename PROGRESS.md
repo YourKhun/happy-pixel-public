@@ -1,6 +1,40 @@
 # Happy Pixel Public — progres
 
-Diperbarui 30 Desember 2026. Ini **edisi Public**, bukan Happy Pixel v6.6 atau proyek Coffin. Untuk melanjutkan pekerjaan, mulai dari [HANDOFF.md](HANDOFF.md).
+Diperbarui 31 Desember 2026. Ini **edisi Public**, bukan Happy Pixel v6.6 atau proyek Coffin. Untuk melanjutkan pekerjaan, mulai dari [HANDOFF.md](HANDOFF.md).
+
+## v1.3.0 · 31 Desember 2026
+
+Kandidat lokal Prioritas 3 di atas patch save `519ffa9`. Belum di-push atau dirilis. Lihat [HANDOFF.md](HANDOFF.md) untuk langkah berikutnya.
+
+### Pengaruh penempatan layanan
+
+Layanan dan penerimanya harus aktif di jaringan jalan dengan listrik dan air. Radius dihitung dari pusat tapak ke pusat tapak dengan toleransi 0,25 petak. Setiap kenaikan tingkat bangunan menambah satu petak hingga tingkat 3. Pratinjau pemasangan, pemindahan dan inspeksi menampilkan batas area. Warna abu-abu menandakan jaringan belum siap.
+
+| Layanan | Radius tingkat 1–3 | Dampak di dalam jangkauan |
+| --- | --- | --- |
+| Pos polisi | 5–7 | +1 koin/hari per hunian atau bisnis dan hingga +2 kepuasan kota |
+| Pemadam kebakaran | 6–8 | +1 koin/hari per hunian atau bisnis dan hingga +2 kepuasan kota |
+| Kantor pos | 5–7 | +2 koin/hari per bisnis dan hingga +2 kepuasan kota dari hunian serta bisnis |
+| Halte bus | 4–6 | +2 lowongan per hunian dan +1 per bisnis |
+| Parkiran | 4–6 | +1 lowongan per hunian dan +2 per bisnis |
+| TK, terbuka di Lv. 2 | 4–6 | 120 tempat per tingkat |
+| Sekolah, Lv. 3 | 7–9 | 250 tempat per tingkat |
+| Perpustakaan, Lv. 5 | 9–11 | 320 tempat per tingkat dan +1 XP per hari untuk seluruh kota, berapa pun jumlah perpustakaan aktif |
+
+Untuk polisi, pemadam, dan pos, setiap jenis memberi `round(2 × jumlah bangunan aktif terjangkau / jumlah seluruh hunian dan bisnis aktif)`. Tanpa penerima nilainya nol. Total maksimal +6 menggantikan bonus datar lama. Satu penerima hanya mendapat satu bonus per jenis. Jika area tumpang tindih, penyedia terdekat mendapat kredit. Pendidikan mengisi daya tampung hunian terdekat mulai dari fasilitas dengan radius terkecil. Setiap tempat dihitung satu kali. Kontribusi toko buku tetap berlaku untuk seluruh kota.
+
+Inspeksi menunjukkan jumlah hunian dan bisnis terjangkau, bonus, dan status sambungan. Ketuk hunian atau bisnis untuk mengecek layanan yang diterima. Kepuasan menunjukkan cakupan dan poin. Kelola menyertakan penghasilan area dalam saldo harian, tambahan lowongan, pendidikan efektif, dan XP harian.
+
+### Hasil uji lokal
+
+- Build dan pengujian memakai Windows PowerShell 5.1, Node, Playwright dan Brave headless. Semua profil OS sementara, asal HTTP loopback, dan kota uji sintetis. Cakupan visual meliputi layar 320×568, 390×844, 568×320, 844×390 dan 1280×720. Bukti lokal ada di `work/priority3/`.
+- Uji rilis mencakup 8 layanan, radius dan tumpang tindih, putus jalan/listrik/air secara terpisah, XP tengah malam, ketuk dialog, kamera, 51 bangunan aktif, 16 teaser terlihat, 55 terkunci, jembatan utara Lv. 3, 15 misi, tutorial dan pemulihan save.
+- Simulasi 60 hari memakai tarif bawaan, tanpa panen koin manual. Skenario awal dengan utilitas berlebih menghasilkan 288 koin dan biaya 309 per hari (−21). Setelah panel surya turun dari tingkat 3 ke 2 dan satu kantor naik dari tingkat 1 ke 2, bonus area memberi 15 dari 350 koin pendapatan awal (4,3%), +6 kepuasan, +12 lowongan, dan +1 XP per hari. Hari 1, 7, 30 dan 60 mencapai 144 warga, 77% kepuasan dan surplus 75 per hari. Saldo naik dari 10.000 ke 14.500. Angka ini khusus tata kota uji tersebut.
+- Format save tetap `SAVE_VERSION=3`, `DB_SCHEMA=1`, slot `original`. Migrasi v1/v2, ekspor dan impor ulang v3 dan kode `HP3:` mempertahankan tapak lama 1×1 balai kota dan kafe, `christmasTree` serta `claimed`. Semua bonus dihitung ulang dari bangunan sehingga tidak ada data area baru di save.
+- Belum diuji pada HP fisik, Safari/iOS asli atau rilis daring ini. Emulasi sentuh memakai Chromium.
+- Public EN/ID lulus 6 suite di `tests/` yakni `release.cjs`, `save-reopen.cjs`, `i18n-en-id.cjs`, `en-full-audit.cjs`, `utility-range.cjs` dan `stage6-move-and-coins.cjs`. Tidak ditemukan teks Indonesia pada panel EN yang diperiksa.
+- Pada iframe lintas situs lokal, Brave memblokir penyimpanan. Tombol coba lagi tetap muncul. Dialog Save info kini berada di atas Home sehingga tautan versi mandiri dan Tempel Kode Save dapat diketuk. Uji ulang memeriksa akses pointer, termasuk pembukaan formulir tempel. Penyimpanan iframe dan versi mandiri tetap terpisah.
+- Paket lokal `dist-itch/happy-pixel-public-v1.3.0-web.zip`, 191.069 byte, berisi 9 file yang cocok dengan build. SHA-256 `06A94EE1782E25C62406F98E254B7E20111DB773E724BB3AE04252A12F5DBC94`. Arsip v1.2.1 tetap utuh.
 
 ## v1.2.1 · 30 Desember 2026
 

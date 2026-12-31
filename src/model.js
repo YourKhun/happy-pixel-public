@@ -58,7 +58,14 @@ const utilityRangeMeta={
  power:{base:6,step:1,color:'#ffd84d',edge:'#c99214',label:'Listrik'},
  water:{base:6,step:1,color:'#4dd9ff',edge:'#1678a8',label:'Air bersih'},
  clinic:{base:7,step:1,color:'#ff7a8a',edge:'#b8324a',label:'Kesehatan'},
- school:{base:7,step:1,color:'#88a8ff',edge:'#3954b5',label:'Pendidikan'},
+ police:{base:5,step:1,color:'#65b8ff',edge:'#214ea4',label:'Keamanan',area:true,mood:2,coins:1},
+ fire:{base:6,step:1,color:'#ff9473',edge:'#c33f2e',label:'Pemadam',area:true,mood:2,coins:1},
+ bus_stop:{base:4,step:1,color:'#78e6b5',edge:'#137960',label:'Transit',area:true,homeJobs:2,businessJobs:1},
+ future_parking_lot:{base:4,step:1,color:'#ffe678',edge:'#ad6c17',label:'Parkir',area:true,homeJobs:1,businessJobs:2},
+ future_post_office:{base:5,step:1,color:'#ffb8df',edge:'#b13d78',label:'Pos',area:true,mood:2,businessCoins:2},
+ kinder:{base:4,step:1,color:'#ffb472',edge:'#b25725',label:'Pendidikan awal',area:true},
+ school:{base:7,step:1,color:'#88a8ff',edge:'#3954b5',label:'Pendidikan',area:true},
+ library:{base:9,step:1,color:'#c9a2ff',edge:'#7943ae',label:'Literasi',area:true},
  park:{base:4,step:1,color:'#66e67a',edge:'#288743',label:'Ruang hijau'},
  fountain:{base:5,step:1,color:'#5ee6c8',edge:'#1e8a78',label:'Ruang hijau'},
  love:{base:6,step:0,color:'#ff85b3',edge:'#b53b6e',label:'Ruang hijau'},
@@ -74,12 +81,100 @@ function utilityRange(t,l=1,cityLevel=1){
 function inRangeOf(src,tx,ty,tw=1,cityLevel=1){
  const r=utilityRange(src.t,src.l,cityLevel);
  if(!r)return false;
+ return lotDistance(src,tx,ty,tw)<=r+.25;
+}
+function lotDistance(src,tx,ty,tw){
  const sw=cellSize(src);
  const sx=src.x+(sw-1)/2,sy=src.y+(sw-1)/2;
  const dx=tx+(tw-1)/2,dy=ty+(tw-1)/2;
- return Math.hypot(dx-sx,dy-sy)<=r+.25;
+ return Math.hypot(dx-sx,dy-sy);
+}
+// Jobs and revenue belong to individual lots. Overlapping providers of the
+// same type share a single award, credited to the nearest one for inspection.
+function calculateAreas(buildings, targets, inactive){
+ const providers=new Map(), lots=new Map();
+ const coverage={police:0,fire:0,future_post_office:0};
+ const moodByType={};
+ let jobs=0,revenue=0,seats=0,capacity=0,libraryXP=0;
+ const schools=[];
+ for(const b of buildings){
+  const meta=utilityRangeMeta[b.t];
+  if(!meta?.area)continue;
+  const id=key(b.x,b.y),active=!inactive.has(id);
+  const places=(types[b.t][3].edu||0)*b.l;
+  const source={b,active,range:utilityRange(b.t,b.l),homes:0,businesses:0,
+   credited:0,jobs:0,revenue:0,seats:0,capacity:places};
+  providers.set(id,source);
+  if(!active)continue;
+  if(places){
+   capacity+=places;
+   schools.push(source);
+   if(b.t==='library')libraryXP=1;
+  }
+ }
+ // Use stable coordinates as tie breakers, independent of build/save order.
+ const byPosition=(a,b)=>a.b.x-b.b.x||a.b.y-b.b.y;
+ schools.sort((a,b)=>a.range-b.range||byPosition(a,b));
+ for(const b of targets){
+  const beds=(types[b.t][3].beds||0)*b.l;
+  const lot={b,beds,seats:0,services:[],jobs:0,revenue:0};
+  lots.set(key(b.x,b.y),lot);
+  const nearest=new Map();
+  for(const source of providers.values()){
+   if(!source.active||source.capacity&&!beds)continue;
+   const t=source.b.t;
+   const distance=lotDistance(source.b,b.x,b.y,cellSize(b));
+   if(distance>source.range+.25)continue;
+   if(beds)source.homes++;else source.businesses++;
+   if(source.capacity)continue;
+   const old=nearest.get(t);
+   if(!old||distance<old.distance||distance===old.distance&&byPosition(source,old.source)<0){
+    nearest.set(t,{source,distance});
+   }
+  }
+  for(const [t,{source}] of nearest){
+   const meta=utilityRangeMeta[t];
+   const extraJobs=(beds?meta.homeJobs:meta.businessJobs)||0;
+   const coins=meta.coins||(!beds&&meta.businessCoins)||0;
+   if(meta.mood)coverage[t]++;
+   source.credited++;
+   source.jobs+=extraJobs;source.revenue+=coins;
+   lot.jobs+=extraJobs;lot.revenue+=coins;
+   lot.services.push({t,jobs:extraJobs,coins});
+  }
+  jobs+=lot.jobs;revenue+=lot.revenue;
+ }
+ // Compact catchments allocate first. Larger ones fill remaining beds,
+ // nearest first. Each place and each bed can be counted only once.
+ for(const school of schools){
+  const nearby=[];
+  for(const lot of lots.values()){
+   if(lot.seats===lot.beds)continue;
+   const distance=lotDistance(school.b,lot.b.x,lot.b.y,cellSize(lot.b));
+   if(distance<=school.range+.25)nearby.push({lot,distance});
+  }
+  nearby.sort((a,b)=>a.distance-b.distance||byPosition(a.lot,b.lot));
+  for(const {lot} of nearby){
+   if(school.seats===school.capacity)break;
+   const places=Math.min(lot.beds-lot.seats,school.capacity-school.seats);
+   lot.seats+=places;school.seats+=places;seats+=places;
+   school.credited++;
+   lot.services.push({t:school.b.t,seats:places});
+  }
+ }
+ let mood=0;
+ for(const [t,count] of Object.entries(coverage)){
+  moodByType[t]=Math.round(utilityRangeMeta[t].mood*count/Math.max(1,lots.size));
+  mood+=moodByType[t];
+ }
+ return {providers,lots,coverage,moodByType,mood,jobs,revenue,seats,capacity,libraryXP};
 }
 function coverageStats(s,m,src){
+ const source=m.areas.providers.get(key(src.x,src.y));
+ if(source){
+  const total=source.capacity?[...m.areas.lots.values()].filter(lot=>lot.beds).length:m.areas.lots.size;
+  return {covered:source.homes+source.businesses,total,range:source.range};
+ }
  const r=utilityRange(src.t,src.l,m.level);
  if(!r)return {covered:0,total:0,range:0};
  let covered=0,total=0;
@@ -200,20 +295,30 @@ function happinessFactors(s,m){
  const bizDelta=Math.round(-1.2*(biz-11));
  const pbbDelta=Math.round(-1.5*(pbb-2));
  const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
+ const local=(en,id)=>typeof tr==='function'?tr(en,id):id;
  const list=[
-  {label:typeof isEN==='function'&&isEN()?'Local services':'Layanan lingkungan',delta:m.serviceMood,max:6,hint:m.inactive.size?(typeof isEN==='function'&&isEN()?'Connect cables and pipes via roads.':'Hubungkan kabel dan pipa lewat jalan.'):(typeof isEN==='function'&&isEN()?'Police, fire and transit help residents.':'Polisi, pemadam dan halte membantu warga.')},
+  ...Object.entries(m.areas.coverage).map(([t,n])=>({
+   label:typeof tName==='function'?tName(t):types[t][0],
+   delta:m.areas.moodByType[t],max:utilityRangeMeta[t].mood,
+   hint:n+' / '+m.areas.lots.size+local(' active homes and businesses covered.',' hunian dan bisnis aktif terjangkau.')
+  })),
+  {label:local('Local transport','Transportasi lokal'),delta:0,max:0,
+   detail:'+'+fmt(m.areas.jobs)+local(' jobs',' lowongan'),
+   hint:local('Bus stops and parking contribute to the jobs score.','Halte dan parkiran ikut menentukan nilai lapangan kerja.')},
   {label:_t('Power & water','Listrik & air'),delta:util,max:14,hint:m.use>m.power&&m.use>m.water?_t('Add a Wind Turbine and Water Tower.','Tambah PLTB dan Menara air.'):m.use>m.power?_t('Add a Wind Turbine for power.','Tambah PLTB untuk listrik.'):m.use>m.water?_t('Build a Water Tower.','Bangun Menara air.'):_t('Utilities supplied.','Pasokan terpenuhi.')},
   {label:_t('Jobs','Lapangan kerja'),delta:work,max:14,hint:work<14?_t('Open a Bakery, Cafe, or Office.','Buka Toko roti, Kafe, atau Perkantoran.'):_t('Plenty of jobs available.','Warga mudah bekerja.')},
   {label:_t('Parks & green space','Taman & ruang hijau'),delta:green,max:13,hint:green<13?_t('Add a Park or Fountain.','Tambah Taman atau Air mancur.'):_t('Shady and peaceful.','Lingkungan teduh & asri.')},
   {label:_t('Healthcare','Kesehatan'),delta:health,max:10,hint:health<10?_t('Add or upgrade a Clinic.','Tambah atau tingkatkan Klinik.'):_t('Clinics cover everyone.','Klinik mencukupi.')},
-  {label:_t('Education','Pendidikan'),delta:edu,max:10,hint:edu<10?_t('Build a School for citizens.','Bangun Sekolah untuk warga.'):_t('Schools cover everyone.','Sekolah mencukupi.')},
+  {label:local('Education','Pendidikan'),delta:edu,max:10,
+   hint:fmt(m.edu)+' / '+fmt(m.eduCapacity)+local(' places available to homes.',' tempat belajar menjangkau hunian.')},
   {label:_t('Income Tax ('+pph+'%)','PPh 21 Warga ('+pph+'%)'),delta:pphDelta,max:0,hint:pphDelta>0?_t('Low income tax keeps citizens happy.','PPh warga ringan, daya beli naik.'):pphDelta<0?_t('High income tax hurts mood.','PPh warga tinggi bikin mengeluh.'):_t('Balanced income tax rate.','Tarif PPh warga seimbang.')},
   {label:_t('Sales & Corp Tax ('+biz+'%)','PPN & PPh Badan ('+biz+'%)'),delta:bizDelta,max:0,hint:bizDelta>0?_t('Business-friendly rates.','Pajak usaha ramah, harga terjangkau.'):bizDelta<0?_t('High business tax raises prices.','Pajak bisnis tinggi menaikkan harga barang.'):_t('Fair business tax rate.','Tarif pajak bisnis wajar (standar PPN 11%).')},
   {label:_t('Property Tax ('+pbb+'%)','PBB-P2 Bangunan ('+pbb+'%)'),delta:pbbDelta,max:0,hint:pbbDelta>0?_t('Light property tax.','PBB properti ringan.'):pbbDelta<0?_t('High property tax burdens owners.','PBB tinggi membebani pemilik bangunan.'):_t('Balanced property tax.','Tarif PBB seimbang.')}
  ];
  if(s.bus)list.push({label:_t('Free transit bus','Bus gratis'),delta:4,max:4,hint:_t('Free public transit active.','Transportasi gratis aktif.')});
  if(s.festival)list.push({label:_t('City festival','Festival kota'),delta:6,max:6,hint:_t('Festive city mood.','Suasana kota meriah.')});
- if(m.isolated)list.push({label:_t('Road access','Akses jalan'),delta:-1,max:0,hint:m.isolated+_t(' building(s) disconnected from roads.',' bangunan belum terhubung jalan.')});
+ if(m.inactive.size)list.push({label:local('Disconnected lots','Bangunan nonaktif'),delta:-Math.min(25,m.inactive.size*4),max:0,
+  hint:local('Connect roads, power and water.','Hubungkan jalan, listrik, dan air.')});
  return list;
 }
 function calculate(s){
@@ -278,12 +383,16 @@ function calculate(s){
    for(const [k,v] of Object.entries(types[b.t][3]))sum[k]+=v*b.l;
   }
  }
+ const areas=calculateAreas(buildings,activeProducers,inactive);
+ sum.jobs+=areas.jobs;
+ // Bookstores retain their existing city-wide education contribution.
+ const eduCapacity=sum.edu;
+ sum.edu=eduCapacity-areas.capacity+areas.seats;
  let {use,power,water,green,beds,jobs,health,edu}=sum;
  const support=Math.min(1,power/Math.max(1,use),water/Math.max(1,use));
  const p=Math.max(1,s.pop),work=Math.min(1,jobs/(p*.65)),{pph,biz,pbb}=taxRates(s);
  const taxMood=Math.round(-3*(pph-9)-1.2*(biz-11)-1.5*(pbb-2));
- const serviceBonus=Math.min(6,['police','fire','bus_stop','future_post_office','future_parking_lot'].filter(t=>buildings.some(b=>b.t===t&&!inactive.has(key(b.x,b.y)))).length*2);
- const serviceMood=serviceBonus-Math.min(25,inactive.size*4);
+ const serviceMood=areas.mood-Math.min(25,inactive.size*4);
  const happy=clamp(Math.round(33+serviceMood+14*work+13*Math.min(1,green/p)+10*Math.min(1,health/p)+10*Math.min(1,edu/p)+14*support-32*(1-support)+taxMood+(s.bus?4:0)+(s.festival?6:0)),5,100);
  const target=Math.floor(Math.min(beds,60+jobs*1.75)*support*Math.min(1,happy/84));
  let tapPerHour=0;
@@ -294,11 +403,11 @@ function calculate(s){
  const hiBonus=count.bundaran_hi?1.08:1;
  const bizRev=Math.round(sum.tax*.37*(biz/10)*eff*hiBonus);
  const pbbRev=Math.round(taxableUnits*1.6*pbb*eff);
- const earn=pphRev+bizRev+pbbRev;
+ const earn=pphRev+bizRev+pbbRev+areas.revenue;
  const spend=sum.cost+(s.bus?95:0)+(s.festival?140:0);
  const netIncome=earn-spend;
  const offlineDaily=Math.max(0,earn+tapPerHour*4-spend);
- return {...sum,count,occ,net,linked,inactive,serviceMood,hasPower,hasWater,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level,powerCovered,waterCovered,outOfPower,outOfWater};
+ return {...sum,count,occ,net,linked,inactive,areas,eduCapacity,serviceMood,hasPower,hasWater,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level,powerCovered,waterCovered,outOfPower,outOfWater};
 }
 const missions=[
  ['Bangun 2 rumah','Pilih Hunian lalu letakkan dua rumah di lahan kosong dekat jalan.',2,500,s=>s.built.home||0,'home'],
@@ -351,7 +460,7 @@ function advance(s,mins){
  const hoursCrossed=Math.floor(s.minute/60)-prevHour;
  while(s.minute>=1440){
   s.minute-=1440;s.day++;const m=calculate(s);
-  s.money=Math.max(0,s.money+m.netIncome);s.xp+=5;s.collected={};
+  s.money=Math.max(0,s.money+m.netIncome);s.xp+=5+m.areas.libraryXP;s.collected={};
   if(!s.money){s.bus=false;s.festival=false}
  }
  const m=calculate(s),delta=m.target-s.pop;

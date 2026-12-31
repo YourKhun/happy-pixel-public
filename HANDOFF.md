@@ -1,5 +1,18 @@
 # Handoff — Happy Pixel Public
 
+## Public v1.3.0 · 31 Desember 2026
+
+Kandidat lokal pada `main` di `YourKhun/happy-pixel-public` melanjutkan patch save `519ffa9`. Rilis daring terakhir yang dicatat adalah v1.2.0 (`6446612`). Bahasa awal EN dengan pilihan ID, kanal A dan basis data `HappyPixelPublic`. Belum ada push, tag v1.3.0 atau deploy untuk kandidat ini.
+
+Prioritas 3 selesai dan diuji secara lokal. Lihat [PROGRESS.md](PROGRESS.md) untuk tabel radius, formula, hasil simulasi dan daftar suite. Semua angka dihitung saat `calculate()` berjalan. Pertahankan `SAVE_VERSION=3`, `DB_SCHEMA=1`, slot `original`, migrasi v1/v2 serta kode `HP3:`. Jangan memakai profil browser atau save pemain asli.
+
+- `src/model.js` menghitung cakupan, penerima unik, kapasitas pendidikan, pekerjaan dan pendapatan. Perpustakaan aktif menambah paling banyak 1 XP per hari saat pergantian hari.
+- `src/world.js` menggambar radius saat pasang, pindah dan inspeksi. Kamera kembali ke posisi semula saat dialog ditutup. `src/game.js` serta `src/style.css` menampilkan rincian dan ringkasan di Kepuasan serta Kelola.
+- Ulangi `node build.cjs` lalu jalankan suite yang dicatat di progres dari root repo. `tests/release.cjs` menguji simpanan lama, layanan, simulasi 60 hari dan UI. Gunakan HTTP loopback dengan profil OS sementara. Uji HP fisik dan verifikasi daring setelah rilis masih tertunda.
+- Label jangkauan EN ada di `src/i18n.js`. Uji `save-reopen.cjs` juga memeriksa agar dialog Save info di atas Home dapat menerima ketukan. Brave dapat memblokir penyimpanan iframe. Pemain bisa membuka versi mandiri dan memindahkan progres dengan kode save jika masih tersedia.
+- Paket `dist-itch/happy-pixel-public-v1.3.0-web.zip` hanya untuk Public. `node stage-itch-web.cjs --out dist-itch/web-stage --tag v1.3.0` sudah memvalidasi 9 file. SHA-256 ZIP adalah `06A94EE1782E25C62406F98E254B7E20111DB773E724BB3AE04252A12F5DBC94`. Jangan commit `work/`, `dist-itch/` atau perubahan trailer.
+- Tunggu izin eksplisit Rafi untuk push `main` dan tag Public `v1.3.0`. Tag memicu `.github/workflows/itch-deploy.yml` ke `yourkhun/happy-pixel:html5`. Setelah mendapat izin, verifikasi Pages, hasil workflow, iframe dan tautan mandiri. Bagian versi lama di bawah adalah riwayat.
+
 ## Public v1.2.1 · 30 Desember 2026
 
 - Status: **kandidat lokal teruji & ter-commit secara lokal; belum di-push ke GitHub, belum diberi tag `v1.2.1`, belum diunggah ke itch.io**.

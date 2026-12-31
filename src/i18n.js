@@ -30,7 +30,10 @@ const tGroup=k=>{
  return m?tr(m.en,m.id):k;
 };
 
-const utilLabelsEN={pump:'Water',solar:'Power',
+const utilLabelsEN={
+ police:'Police',fire:'Fire safety',bus_stop:'Transit',future_parking_lot:'Parking',
+ future_post_office:'Postal service',kinder:'Early learning',library:'Literacy',
+ pump:'Water',solar:'Power',
  power:'Power',water:'Water',clinic:'Health',school:'Education',
  park:'Green',fountain:'Green',love:'Green',bundaran_hi:'Landmark',hall:'Civic'
 };
