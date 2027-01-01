@@ -69,6 +69,8 @@ function applyOfflineEarnings(prevAt,now=trustedNow()){
  const totalCoins=Math.min(cap,(prev?.coins||0)+coins);
  const addedMin=Math.max(0,totalMin-(prev?.minutes||0));
  if(totalCoins<=(prev?.coins||0))return false;
+ // Mark this interval before any asynchronous save or visibility callback.
+ state.maxTime=Math.max(state.maxTime||0,now);
  state.offlineReward={coins:totalCoins,minutes:totalMin};
  state.offlineDay={start:win.start,minutes:Math.min(OFFLINE_DAILY_CAP_MIN,win.minutes+Math.max(1,addedMin))};
  return true;

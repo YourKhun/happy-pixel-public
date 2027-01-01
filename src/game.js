@@ -202,7 +202,7 @@ function choose(t){
 function openMission(){
  const q=objective(state,city);
  if(!q){show(tr('Dream City','Kota impian'),'quest','<h3>'+tr('All quests completed!','Semua misi selesai!')+'</h3><p>'+tr('Congratulations, Mayor '+esc(state.mayor)+'! Your city has everything citizens need.','Selamat, Wali Kota '+esc(state.mayor)+'! Kota ini sudah punya semua yang warga butuhkan.')+'</p><p class="note">'+tr('Keep growing, decorating, and caring for your cozy town! ♡','Kamu bisa terus membangun dan merawat kota ini.')+'</p>'+actions(btn('mail',tr('Open mail','Buka surat'),'primary'),btn('close',tr('Keep playing','Lanjut main'))));return}
- show(tr('Mayor Quests','Misi Wali Kota'),'quest','<small>'+tr('QUEST ','MISI ')+(state.quest+1)+tr(' OF ',' DARI ')+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row(tr('Reward','Hadiah'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+40 XP')+actions(btn(q.ready?'claim':'go',q.ready?tr('Claim reward','Ambil hadiah'):q.tool==='road'&&!city.net.size?tr('Build road','Buat jalan'):q.tool?tr('Start building','Mulai bangun'):state.quest===4?tr('Pick building','Pilih bangunan'):tr('Manage city','Kelola kota'),'primary')));
+ show(tr('Mayor Quests','Misi Wali Kota'),'quest','<small>'+tr('QUEST ','MISI ')+(state.quest+1)+tr(' OF ',' DARI ')+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row(tr('Reward','Hadiah'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+'+q.xp+' XP')+actions(btn(q.ready?'claim':'go',q.ready?tr('Claim reward','Ambil hadiah'):q.tool==='road'&&!city.net.size?tr('Build road','Buat jalan'):q.tool?tr('Start building','Mulai bangun'):state.quest===4?tr('Pick building','Pilih bangunan'):tr('Manage city','Kelola kota'),'primary')));
 }
 function openHappiness(){
  const m=city,s=state,face=happyFace(s,m);
@@ -244,7 +244,8 @@ function manage(){
  tr('<p><b>Income Tax:</b> tax on resident/worker earnings (lower rates boost happiness).</p><p><b>Sales &amp; Corp Tax:</b> consumption &amp; business profit tax on shops, cafes, and offices.</p><p><b>Property Tax:</b> municipal tax on homes and commercial buildings.</p><p><b>Daily Surplus / Deficit:</b> tax and area income minus upkeep and policy costs each midnight.</p>',
     '<p><b>PPh 21:</b> pajak atas penghasilan warga/karyawan (UU HPP RI progresif 5%–35%).</p><p><b>PPN &amp; PPh Badan:</b> pajak konsumsi usaha (PPN standar RI 11%–12%) &amp; pajak laba badan/UMKM.</p><p><b>PBB-P2:</b> Pajak Bumi &amp; Bangunan daerah yang masuk ke Pendapatan Asli Daerah (PAD).</p><p><b>Surplus / Defisit:</b> pajak dan pendapatan area dikurangi biaya perawatan serta kebijakan setiap hari.</p>')+'</details>'+
  check('bus',tr('Free transit bus (95 coins/day)','Bus gratis (95 koin/hari)'),s.bus)+check('festival',tr('City festival (140 coins/day)','Festival kota (140 koin/hari)'),s.festival)+
- '<div id="preview"></div>'+actions(btn('apply',tr('Apply','Terapkan'),'primary'),btn('close',tr('Close','Tutup')))+
+ '<small>'+tr('Above 9% income, 11% business or 2% property tax, each increase earns less and lowers happiness.','Di atas 9% pajak warga, 11% bisnis, atau 2% bangunan, setiap kenaikan memberi tambahan yang makin kecil dan menurunkan kepuasan.')+'</small>'+
+  '<div id="preview"></div>'+actions(btn('apply',tr('Apply','Terapkan'),'primary'),btn('close',tr('Close','Tutup')))+
  '<h3>'+tr('City Services','Layanan kota')+'</h3>'+row(tr('Residents / housing','Warga / hunian'),fmt(s.pop)+' / '+fmt(m.beds))+row(tr('Jobs available','Lowongan kerja'),fmt(m.jobs))+
  [[tr('Power','Listrik'),m.use,m.power],[tr('Water','Air'),m.use,m.water],[tr('Healthcare','Kesehatan'),s.pop,m.health],[tr('Education','Pendidikan'),s.pop,m.edu],[tr('Green space','Ruang hijau'),s.pop,m.green]].map(([n,v,c])=>row(n,fmt(v)+' / '+fmt(c),v>c?'minus':'plus')).join('')+
  '<p>'+(warnings.join(' ')||tr('All citizen needs are met.','Semua kebutuhan warga terpenuhi.'))+'</p>'+(s.money<350&&s.grants!==s.day?btn('grant',tr('Request emergency grant +500','Minta dana darurat +500'),'wide'):'')+
@@ -269,14 +270,18 @@ function preview(){
   row(tr('Daily surplus / deficit','Surplus / Defisit harian'),cash(m.netIncome),m.netIncome<0?'minus':'plus')+
   row(tr('Coin harvest / game hour','Koin ketuk / jam game'),'+'+fmt(m.tapPerHour||0),'plus')+
   row(tr('Offline coins / min','Koin offline / menit'),rateText+tr(' · max 8h',' · maks. 8 jam'),rate>0?'plus':'');
- $('preview').innerHTML=row(tr('Estimated happiness','Perkiraan kebahagiaan'),m.happy+'%')+row(tr('Estimated population','Perkiraan penduduk'),fmt(m.target))+areaSummary(m);
+ const change=m.netIncome-city.netIncome;
+ const difference=(change>0?'+':change<0?'−':'')+fmt(Math.abs(change));
+ $('preview').innerHTML=row(tr('Daily balance change','Perubahan saldo harian'),difference,change<0?'minus':change>0?'plus':'')+
+  row(tr('Estimated happiness','Perkiraan kebahagiaan'),m.happy+'%')+row(tr('Estimated population','Perkiraan penduduk'),fmt(m.target))+areaSummary(m);
 }
 function areaSummary(m){
  const a=m.areas;
  return row(tr('Area happiness','Kepuasan area'),'+'+a.mood+' / 6')+
   row(tr('Jobs from transport','Lowongan dari transportasi'),'+'+fmt(a.jobs))+
   row(tr('Education in reach / capacity','Pendidikan terjangkau / kapasitas'),fmt(m.edu)+' / '+fmt(m.eduCapacity))+
-  row(tr('Library XP per day','XP perpustakaan per hari'),'+'+a.libraryXP+' XP');
+  row(tr('Library XP per day','XP perpustakaan per hari'),'+'+a.libraryXP+' XP')+
+  row(tr('XP to level ','XP menuju level ')+(m.level+1),fmt(100-state.xp%100)+' XP');
 }
 function areaDetails(b){
  const id=key(b.x,b.y),areas=city.areas,source=areas.providers.get(id);

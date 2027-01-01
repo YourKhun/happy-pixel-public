@@ -1,6 +1,34 @@
 # Happy Pixel Public — progres
 
-Diperbarui 31 Desember 2026. Ini **edisi Public**, bukan Happy Pixel v6.6 atau proyek Coffin. Untuk melanjutkan pekerjaan, mulai dari [HANDOFF.md](HANDOFF.md).
+Diperbarui 1 Januari 2027. Ini **edisi Public**, bukan Happy Pixel v6.6 atau proyek Coffin. Untuk melanjutkan pekerjaan, mulai dari [HANDOFF.md](HANDOFF.md).
+
+## v1.4.0 · 1 Januari 2027
+
+Kandidat lokal v1.4.0 di atas v1.3.0 (`7e9172d`), rilis sebelumnya yang sudah berhasil dipublikasikan. Kandidat ini belum di-push, diberi tag atau di-deploy. Tunggu persetujuan Rafi sebelum publikasi. Lihat [HANDOFF.md](HANDOFF.md).
+
+### Prioritas 4 — simpanan dan performa
+
+- Dua tab sebelumnya bisa menimpa progres satu sama lain. Dalam uji reproduksi, saldo 6.000.000 di kedua penyimpanan berubah menjadi 17. Sekarang `src/storage.js` memeriksa salinan terakhir yang dibaca tab dan membandingkan isi IndexedDB dalam transaksi tulis. Tab yang tertinggal menjeda penyimpanan. Ketuk indikator untuk menyimpan salinan JSON terlebih dulu atau memuat progres terbaru.
+- Saat halaman ponsel disembunyikan atau ditutup, catatan sementara di `localStorage` melindungi transaksi yang terputus. Pemulihan hanya berlaku jika kedua sumber masih sesuai. Format tetap v3, `DB_SCHEMA=1`, slot `original`, kompatibel dengan v1/v2, tapak lama, hadiah, pohon Natal dan kode `HP3:`. Uji juga mencakup sepuluh penyimpanan beruntun, format masa depan, putus transaksi, serta kasus saat hanya satu penyimpanan tersedia.
+- `src/world.js` memakai ulang data petak dan bayangan serta mengganti sprite lama saat peningkatan. `src/model.js` menghitung jumlah per jenis sekali, membandingkan jarak kuadrat, dan memakai ulang kandidat pendidikan. Simulasi memakai ulang hasil hitung kota saat populasi stabil.
+- Pengukuran di PC, Brave headless, profil OS sementara dan HTTP loopback. Kota uji berisi 845 petak, 358 hunian/bisnis, dan 78 penyedia layanan area. Angka median di bawah berasal dari pemanggilan JavaScript untuk menggambar peta. Waktu presentasi layar dan FPS perangkat fisik dapat berbeda.
+- Median penghitungan kota 4,5 → 3,4 ms, menggambar peta 9,1 → 2,3 ms dan mode bangun 13,9 → 2,7 ms. Pengukuran satu save asinkron besar memerlukan 220 ms pada uji terakhir. Hasil bergantung pada beban mesin.
+
+### Prioritas 5 — ekonomi dan level
+
+- Setelah empat kenaikan, harga berulang naik linear. Batas hunian 2,6× harga dasar, bisnis 3×, utilitas dan layanan berulang 2×. Tiga rumah pertama tetap 350 koin. Rumah ke-20 berubah dari 1.230 ke 810 dan menara air ke-20 dari 2.980 ke 1.540. Pompa ke-20 naik dari 460 ke 830. Pengembalian 50% tetap berdasarkan biaya yang tercatat saat membeli.
+- Tarif bawaan tetap 9%, 11%, dan 2%. Di atas ambang, tambahan tarif efektif menjadi `selisih / (1 + selisih / skala)`, dengan skala 6 untuk pajak warga dan bisnis, 2 untuk pajak bangunan. Panel Kelola mempratinjau perubahan saldo harian dan sisa XP ke level berikutnya. Hadiah offline menandai interval yang sudah dihitung untuk mencegah penghitungan ganda. Batas 8 jam per sesi dan 16 jam per 24 jam tetap berlaku.
+- Misi 1–4 memberi 20, 25, 30, dan 35 XP. Misi 5–8 memberi 40 XP, lalu misi 9–15 memberi 50 XP. Dekorasi sejenis setelah yang pertama memberi 4 XP ketika memecahkan rekor jumlah terpasang. Setiap level tetap membutuhkan 100 XP. Progres yang sudah diperoleh tidak diubah.
+- Simulasi memakai langkah 5 menit game. Kota awal dengan enam ruas jalan, panen tiap tiga jam, tanpa hadiah misi atau belanja tambahan, memiliki saldo 1.732 / 2.524 / 5.560 / 9.520 pada hari berlalu ke-1 / 7 / 30 / 60. Skenario kota besar dengan pajak bawaan dan tanpa panen bertahan di 2.024 warga, 94% kepuasan dan surplus harian 1.284. Pada 1.200 warga, pajak maksimal menurunkan target populasi dari 2.024 menjadi 1.325.
+- Simulasi 15 misi dimulai dengan 5.000 koin dan bonus tutorial, tanpa hibah atau pendapatan offline. Dengan ekspansi hunian dan kantor bergantian, misi 9 selesai pada hari 23 dan misi 15 pada hari 34 dengan 1.548 warga dan saldo 10.318. Uji lain yang membeli kapasitas lebih awal selesai pada hari 39. Angka ini bergantung pada tata kota, frekuensi panen dan urutan belanja.
+
+### Verifikasi
+
+- 9 suite lulus dari folder `tests/` dengan perintah `node tests/<nama>.cjs` untuk setiap berkas. Daftarnya meliputi `release.cjs`, `save-reopen.cjs`, `i18n-en-id.cjs`, `en-full-audit.cjs`, `utility-range.cjs`, `stage6-move-and-coins.cjs`, `city-stress.cjs`, `economy.cjs`, `upgrade-city.cjs`.
+- `tests/city-stress.cjs` menguji peta padat, gerakan kamera 3×, sprite, pemulihan dan konflik antartab. `tests/economy.cjs` mencakup 60 hari ekonomi serta rute semua misi. `tests/upgrade-city.cjs` menjalankan HTML dan service worker dari commit rilis sebelumnya di loopback, lalu menguji pembaruan nyata di origin uji yang sama. Commit lama harus tersedia di Git lokal.
+- Pengujian memakai Windows PowerShell 5.1, Node, Brave headless dan profil OS sementara. Layar emulasi mencakup 320×568, 360×740, 390×844, 568×320 dan 844×390. Salinan layar HP lokal ada di `work/priority45/`. Tidak ada perangkat Android/iOS yang terdeteksi, ADB tidak tersedia. Uji HP fisik, Safari/iOS asli, dan verifikasi kandidat di server rilis masih tertunda.
+- Uji fisik yang disarankan memakai kota uji terpisah. Coba zoom dan geser pada 3×, pindah aplikasi saat menyimpan, buka lagi dalam orientasi berbeda, dan pastikan dialog konflik dapat mengunduh salinan lalu memuat versi terbaru. Pertahankan semua save pemain.
+- ZIP lokal `dist-itch/happy-pixel-public-v1.4.0-web.zip` berisi 9 file terverifikasi dan berukuran 193.564 byte. SHA-256 `223524449CCE79C90719796E2CAAE8997B4F36655FD49D12DC5F85298B86D270`. ZIP v1.3.0 tetap utuh. Tag Public `v1.4.0` akan memicu workflow itch.io. Gunakan hanya setelah mendapat izin. Abaikan perubahan trailer, `dist-itch/` dan `work/`.
 
 ## v1.3.0 · 31 Desember 2026
 

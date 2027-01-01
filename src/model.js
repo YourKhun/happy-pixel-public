@@ -96,7 +96,9 @@ function calculateAreas(buildings, targets, inactive){
  const coverage={police:0,fire:0,future_post_office:0};
  const moodByType={};
  let jobs=0,revenue=0,seats=0,capacity=0,libraryXP=0;
- const schools=[];
+ // Compare squared distances between footprint centers. Reuse the same
+ // candidates for education instead of scanning every home a second time.
+ const schools=[],catchments=[];
  for(const b of buildings){
   const meta=utilityRangeMeta[b.t];
   if(!meta?.area)continue;
@@ -106,7 +108,10 @@ function calculateAreas(buildings, targets, inactive){
    credited:0,jobs:0,revenue:0,seats:0,capacity:places};
   providers.set(id,source);
   if(!active)continue;
+  const d=(cellSize(b)-1)/2;
+  catchments.push({source,x:b.x+d,y:b.y+d,r2:(source.range+.25)**2});
   if(places){
+   source.nearby=[];
    capacity+=places;
    schools.push(source);
    if(b.t==='library')libraryXP=1;
@@ -120,13 +125,14 @@ function calculateAreas(buildings, targets, inactive){
   const lot={b,beds,seats:0,services:[],jobs:0,revenue:0};
   lots.set(key(b.x,b.y),lot);
   const nearest=new Map();
-  for(const source of providers.values()){
-   if(!source.active||source.capacity&&!beds)continue;
-   const t=source.b.t;
-   const distance=lotDistance(source.b,b.x,b.y,cellSize(b));
-   if(distance>source.range+.25)continue;
+  const d=(cellSize(b)-1)/2,cx=b.x+d,cy=b.y+d;
+  for(const {source,x,y,r2} of catchments){
+   if(source.capacity&&!beds)continue;
+   const dx=x-cx,dy=y-cy,distance=dx*dx+dy*dy;
+   if(distance>r2)continue;
    if(beds)source.homes++;else source.businesses++;
-   if(source.capacity)continue;
+   if(source.capacity){source.nearby.push({lot,distance});continue}
+   const t=source.b.t;
    const old=nearest.get(t);
    if(!old||distance<old.distance||distance===old.distance&&byPosition(source,old.source)<0){
     nearest.set(t,{source,distance});
@@ -147,15 +153,12 @@ function calculateAreas(buildings, targets, inactive){
  // Compact catchments allocate first. Larger ones fill remaining beds,
  // nearest first. Each place and each bed can be counted only once.
  for(const school of schools){
-  const nearby=[];
-  for(const lot of lots.values()){
-   if(lot.seats===lot.beds)continue;
-   const distance=lotDistance(school.b,lot.b.x,lot.b.y,cellSize(lot.b));
-   if(distance<=school.range+.25)nearby.push({lot,distance});
-  }
+  const nearby=school.nearby;
+  delete school.nearby;
   nearby.sort((a,b)=>a.distance-b.distance||byPosition(a.lot,b.lot));
   for(const {lot} of nearby){
    if(school.seats===school.capacity)break;
+   if(lot.seats===lot.beds)continue;
    const places=Math.min(lot.beds-lot.seats,school.capacity-school.seats);
    lot.seats+=places;school.seats+=places;seats+=places;
    school.credited++;
@@ -232,15 +235,17 @@ const SAVE_VERSION=3;
 const priceCurve={
  road:[0,0,1],
  park:[.03,1,2],fountain:[.05,1,2.5],love:[.1,1,3],
- home:[.1,3,3.5],flat:[.12,1,3.5],
- shop:[.1,1,3.5],cafe:[.1,1,3.5],office:[.12,1,3.5],
- family:[.1,1,3.5],stall:[.1,1,3.5],market:[.1,1,3.5],mart:[.1,1,3.5],
- power:[.1,1,3.5],water:[.1,1,3.5],clinic:[.1,1,3.5],school:[.1,1,3.5],
+ home:[.1,3,2.6],flat:[.12,1,2.6],
+ shop:[.1,1,3],cafe:[.1,1,3],office:[.12,1,3],
+ family:[.1,1,2.6],stall:[.1,1,3],market:[.1,1,3],mart:[.1,1,3],
+ power:[.06,2,2],water:[.06,2,2],solar:[.06,2,2],pump:[.06,2,2],
+ clinic:[.06,2,2],school:[.06,2,2],kinder:[.06,2,2],library:[.06,2,2],
+ police:[.06,2,2],fire:[.06,2,2],bus_stop:[.06,2,2],
  future_cherry_tree:[.03,1,2],future_bench:[.03,1,2],future_streetlight:[.03,1,2],future_flower_garden:[.03,1,2],
  future_playground:[.05,1,2.5],future_treehouse:[.05,1,2.5],future_gazebo:[.05,1,2.5],future_fish_pond:[.05,1,2.5],future_fishing_pier:[.05,1,2.5],future_statue:[.05,1,2.5],
- future_garden_home:[.1,1,3.5],future_boarding_house:[.1,1,3.5],future_flats:[.12,1,3.5],
- future_ice_cream_stand:[.1,1,3.5],future_florist:[.1,1,3.5],future_restaurant:[.1,1,3.5],future_bookstore:[.1,1,3.5],future_boutique:[.1,1,3.5],future_salon:[.1,1,3.5],future_garage:[.12,1,3.5],
- future_parking_lot:[.1,1,3.5],future_post_office:[.1,1,3.5]
+ future_garden_home:[.1,1,2.6],future_boarding_house:[.1,1,2.6],future_flats:[.12,1,2.6],
+ future_ice_cream_stand:[.1,1,3],future_florist:[.1,1,3],future_restaurant:[.1,1,3],future_bookstore:[.1,1,3],future_boutique:[.1,1,3],future_salon:[.1,1,3],future_garage:[.12,1,3],
+ future_parking_lot:[.06,2,2],future_post_office:[.06,2,2]
 };
 function activeCount(s,t){
  let n=0;for(const b of Object.values(s.cells))if(b.t===t)n++;return n;
@@ -251,16 +256,17 @@ function activeUpgrades(s){
 function initPeak(s){
  const p={};for(const b of Object.values(s.cells))p[b.t]=(p[b.t]||0)+1;return p;
 }
-function buildCost(s,t,offset=0){
+function buildCost(s,t,offset=0,totals=null){
  const base=types[t]?.[1]||0;
  if(!base)return 0;
  const [rate,grace,maxMult]=priceCurve[t]||[0,0,1];
  if(!rate)return base;
- const count=activeCount(s,t)+offset;
+ const count=(totals?(totals[t]||0):activeCount(s,t))+offset;
  const extra=count<grace?0:count-grace+1;
  if(!extra)return base;
- const raw=Math.min(base*maxMult,base*Math.pow(1+rate,extra));
- return Math.round(raw/10)*10;
+ // After four increases use a linear slope, keeping large districts affordable.
+ const multiplier=(1+rate)**Math.min(extra,4)+Math.max(0,extra-4)*rate*.65;
+ return Math.min(Math.floor(base*maxMult),Math.round(base*multiplier/10)*10);
 }
 function cellPaid(b){
  if(!b)return 0;
@@ -284,6 +290,14 @@ function tapUnit(b,support=1){
  const r=tapRates[b?.t]?.[b.l]||0;
  return r?Math.max(1,Math.round(r*(.4+.6*support))):0;
 }
+// At higher rates, a smaller share of activity remains taxable.
+function effectiveTax(rate,standard,scale){
+ const excess=rate-standard;
+ return excess<=0?rate:standard+excess/(1+excess/scale);
+}
+function taxHappiness(pph,biz,pbb){
+ return [-3*(pph-9),Math.round(-1.2*(biz-11)),Math.round(-1.5*(pbb-2))];
+}
 function happinessFactors(s,m){
  const p=Math.max(1,s.pop),{pph,biz,pbb}=taxRates(s);
  const util=Math.round(14*m.support-32*(1-m.support));
@@ -291,9 +305,7 @@ function happinessFactors(s,m){
  const green=Math.round(13*Math.min(1,m.green/p));
  const health=Math.round(10*Math.min(1,m.health/p));
  const edu=Math.round(10*Math.min(1,m.edu/p));
- const pphDelta=-3*(pph-9);
- const bizDelta=Math.round(-1.2*(biz-11));
- const pbbDelta=Math.round(-1.5*(pbb-2));
+ const [pphDelta,bizDelta,pbbDelta]=taxHappiness(pph,biz,pbb);
  const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
  const local=(en,id)=>typeof tr==='function'?tr(en,id):id;
  const list=[
@@ -322,9 +334,10 @@ function happinessFactors(s,m){
  return list;
 }
 function calculate(s){
- const net=new Set(), q=[], count={}, occ=new Map(), sum={beds:0,jobs:0,power:0,water:0,use:0,cost:0,tax:0,green:0,health:0,edu:0};
+ const net=new Set(), q=[], count={}, totals={}, occ=new Map(), sum={beds:0,jobs:0,power:0,water:0,use:0,cost:0,tax:0,green:0,health:0,edu:0};
  const buildings=Object.values(s.cells);
  for(const b of buildings){
+  totals[b.t]=(totals[b.t]||0)+1;
   const w=cellSize(b);
   for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++)occ.set(key(b.x+dx,b.y+dy),b);
  }
@@ -391,7 +404,7 @@ function calculate(s){
  let {use,power,water,green,beds,jobs,health,edu}=sum;
  const support=Math.min(1,power/Math.max(1,use),water/Math.max(1,use));
  const p=Math.max(1,s.pop),work=Math.min(1,jobs/(p*.65)),{pph,biz,pbb}=taxRates(s);
- const taxMood=Math.round(-3*(pph-9)-1.2*(biz-11)-1.5*(pbb-2));
+ const taxMood=taxHappiness(pph,biz,pbb).reduce((total,v)=>total+v,0);
  const serviceMood=areas.mood-Math.min(25,inactive.size*4);
  const happy=clamp(Math.round(33+serviceMood+14*work+13*Math.min(1,green/p)+10*Math.min(1,health/p)+10*Math.min(1,edu/p)+14*support-32*(1-support)+taxMood+(s.bus?4:0)+(s.festival?6:0)),5,100);
  const target=Math.floor(Math.min(beds,60+jobs*1.75)*support*Math.min(1,happy/84));
@@ -399,15 +412,15 @@ function calculate(s){
  for(const b of activeProducers)tapPerHour+=tapUnit(b,support);
  // Indonesian separated taxes (automatic midnight PAD; remaining income tapped per building).
  const eff=.4+.6*support;
- const pphRev=Math.round(Math.min(s.pop,beds)*.105*pph*eff);
+ const pphRev=Math.round(Math.min(s.pop,beds)*.105*effectiveTax(pph,9,6)*eff);
  const hiBonus=count.bundaran_hi?1.08:1;
- const bizRev=Math.round(sum.tax*.37*(biz/10)*eff*hiBonus);
- const pbbRev=Math.round(taxableUnits*1.6*pbb*eff);
+ const bizRev=Math.round(sum.tax*.37*(effectiveTax(biz,11,6)/10)*eff*hiBonus);
+ const pbbRev=Math.round(taxableUnits*1.6*effectiveTax(pbb,2,2)*eff);
  const earn=pphRev+bizRev+pbbRev+areas.revenue;
  const spend=sum.cost+(s.bus?95:0)+(s.festival?140:0);
  const netIncome=earn-spend;
  const offlineDaily=Math.max(0,earn+tapPerHour*4-spend);
- return {...sum,count,occ,net,linked,inactive,areas,eduCapacity,serviceMood,hasPower,hasWater,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level,powerCovered,waterCovered,outOfPower,outOfWater};
+ return {...sum,count,totals,occ,net,linked,inactive,areas,eduCapacity,serviceMood,hasPower,hasWater,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level,powerCovered,waterCovered,outOfPower,outOfWater};
 }
 const missions=[
  ['Bangun 2 rumah','Pilih Hunian lalu letakkan dua rumah di lahan kosong dekat jalan.',2,500,s=>s.built.home||0,'home'],
@@ -443,7 +456,12 @@ const missionsEN=[
  ['Growing city services','Build one Parking lot and one Post office for citizens.'],
  ['Thriving city','Reach 1,200 residents. Expand across the river and grow your city!']
 ];
+// The first three quests can already be complete when the tutorial ends.
+function questXP(index){
+ return index<4?20+index*5:index<8?40:50;
+}
 function objective(s,m){
+ const xp=questXP(s.quest);
  const a=missions[s.quest];
  if(!a)return null;
  const [idName,idInfo,total,reward,get,tool]=a, progress=Math.min(total,get(s,m));
@@ -451,8 +469,8 @@ function objective(s,m){
  const name=en?(missionsEN[s.quest]?.[0]||idName):idName;
  const info=en?(missionsEN[s.quest]?.[1]||idInfo):idInfo;
  if(!m.net.size&&tool==='home'&&progress<total)
-  return {name,info:en?'Build a road first, then place houses beside it.':'Buat jalan dahulu, lalu bangun rumah di petak di sampingnya.',total,reward,progress,tool:'road',ready:false};
- return {name,info,total,reward,progress,tool,ready:progress===total};
+  return {name,info:en?'Build a road first, then place houses beside it.':'Buat jalan dahulu, lalu bangun rumah di petak di sampingnya.',total,reward,xp,progress,tool:'road',ready:false};
+ return {name,info,total,reward,xp,progress,tool,ready:progress===total};
 }
 function advance(s,mins){
  const prevHour=Math.floor(s.minute/60);
@@ -466,10 +484,10 @@ function advance(s,mins){
  const m=calculate(s),delta=m.target-s.pop;
  if(delta)s.pop+=Math.sign(delta)*Math.min(Math.abs(delta),Math.ceil(Math.abs(delta)/18));
  if(hoursCrossed>0){
-  for(const b of Object.values(s.cells)){
-   if(tapRates[b.t]&&!m.inactive.has(key(b.x,b.y))&&m.linked(b.x,b.y,cellSize(b)))b.bank=Math.min(MAX_COIN_HOURS,(b.bank||0)+hoursCrossed);
-  }
+  for(const {b} of m.areas.lots.values())b.bank=Math.min(MAX_COIN_HOURS,(b.bank||0)+hoursCrossed);
  }
+ // If population did not change the calculated city is still current.
+ return delta?null:m;
 }
 function canPlacePreview(s,m,x,y,t){
  return !!(t&&!isDragRoad(t)&&t!=='future_bridge'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&!levelLocked(t,m.level)&&inside(x,y));
@@ -522,7 +540,7 @@ function reason(s,m,x,y,t){
   const yr=pendingTreeYear(s);
   if(!yr)return _t('Christmas Tree is earned 1× per year from the Holiday event or letter','Pohon Natal hanya didapat 1× per tahun dari event atau surat Natal');
  }
- if(s.money<buildCost(s,t))return _t('Not enough coins','Koin belum cukup');
+ if(s.money<buildCost(s,t,0,m.totals))return _t('Not enough coins','Koin belum cukup');
  return !isDragRoad(t)&&!m.linked(x,y,w)?(m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu')):'';
 }
 function price(b){return Math.floor(cellPaid(b)/2)}
@@ -542,7 +560,7 @@ function setCell(s,x,y,t){
   s.money+=price(b);delete s.cells[key(b.x,b.y)];
  }else{
   const prevCount=activeCount(s,t);
-  const cost=buildCost(s,t);
+  const cost=buildCost(s,t,0,{[t]:prevCount});
   const w=newSize(t);
   const entry={x,y,t,l:1,paid:cost};
   if(w>1)entry.w=w;
@@ -552,7 +570,7 @@ function setCell(s,x,y,t){
   if(nowCount>(s.peak[t]||0)){
    s.peak[t]=nowCount;
    s.built[t]=(s.built[t]||0)+1;
-   s.xp+=isDragRoad(t)?1:10;
+   s.xp+=isDragRoad(t)?1:decorTypes.has(t)&&nowCount>1?4:10;
   }
  }
 }

@@ -39,6 +39,8 @@ function fit(){
  if(screen.height!==h)screen.height=h;
 }
 const groundCache=new Map(),objCache=new Map(),vehicles=[];
+let tileCity=null;
+const visibleTiles=new Map();
 function imageOf(w,h,x,y,fn){
  const prev=g,cv=surface(w,h),orig=seed;
  drawOn(cv,x,y);fn();g=prev;seed=orig;return cv;
@@ -68,10 +70,14 @@ function tile(x,y){
  if(drawSprite){
   const [W,H,ax,ay]=spriteBox(w);
   const uid=t+'.'+l+'.'+w+'.'+tier+'.'+yr+'.'+(t==='empty'?(Math.abs(x)>6||y<-5||y>7?'w':'e')+k%36:key(x,y));
-  if(!objCache.has(uid)){
-   objCache.set(uid,spriteOf(W,H,ax,ay,()=>{seed=t==='empty'?3723*(k%36)+11:k;objectTile(t,l,x,y,w,tier,yr||2026)}));
+  // One sprite and hit mask per occupied anchor, including after upgrades.
+  const slotId=b?key(x,y):uid;
+  let cached=objCache.get(slotId);
+  if(!cached||cached.uid!==uid){
+   cached={uid,pic:spriteOf(W,H,ax,ay,()=>{seed=t==='empty'?3723*(k%36)+11:k;objectTile(t,l,x,y,w,tier,yr||2026)})};
+   objCache.set(slotId,cached);
   }
-  pic=objCache.get(uid);
+  pic=cached.pic;
  }
  return {x,y,t,b,occ,l,w,floor:groundCache.get(id),pic};
 }
@@ -80,12 +86,18 @@ function render(pilot=false){
  const curSeason=typeof activeSeason==='function'?activeSeason():'normal';
  const curEv=typeof activeEvent==='function'?(activeEvent()?.kind||''):'';
  if(curSeason!==cachedSeason){
-  cachedSeason=curSeason;groundCache.clear();objCache.clear();previewSprite=null;
+  cachedSeason=curSeason;groundCache.clear();objCache.clear();tileCity=null;previewSprite=null;
   if(typeof icons==='object')delete icons.president;
  }
  if(curEv!==cachedEvent){
   cachedEvent=curEv;
   if(typeof icons==='object')delete icons.president;
+ }
+ if(city!==tileCity){
+  visibleTiles.clear();tileCity=city;
+  for(const anchor of objCache.keys()){
+   if(anchor.includes(',')&&!state.cells[anchor])objCache.delete(anchor);
+  }
  }
  drawOn(screen);rect(0,0,screen.width,screen.height,curSeason==='snow'?'#dff0fa':'#99d969');
  lights.length=0;
@@ -97,7 +109,12 @@ function render(pilot=false){
   let j=d-i;
   const [x,y]=project(i,j);
   if(x<-210||x>w+210||y<-170||y>h+240)continue;
-  const cell=tile(i,j);
+  const id=key(i,j);
+  let cell=visibleTiles.get(id);
+  if(!cell){
+   cell=tile(i,j);
+   if(inside(i,j))visibleTiles.set(id,cell);
+  }
   const [cx,cy]=cell.w>1?project(i+(cell.w-1)/2,j+(cell.w-1)/2):[x,y];
   Object.assign(cell,{X:x,Y:y,cx,cy});
   const onScreen=x>=-56&&x<=w+56&&y>=-28&&y<=h+175;
@@ -150,8 +167,14 @@ function render(pilot=false){
  for(const ob of items){
   const c=ob.cell;
   if(!c?.b||isRoad(c.t)||decorTypes.has(c.t))continue;
-  const X=c.cx,Y=c.cy,sw=c.w,L=(['office','flat'].includes(c.t)?23:13)*sw;
-  poly([[X-32*sw,Y],[X,Y+15*sw],[X+30*sw+L,Y+2*sw],[X+L+30*sw,Y-L*.55],[X+6*sw,Y-17*sw-L*.5]],'#27366436')
+  const sw=c.w,L=(c.t==='office'||c.t==='flat'?23:13)*sw;
+  const shadowId='shadow-'+sw+'-'+L;
+  if(!groundCache.has(shadowId)){
+   groundCache.set(shadowId,imageOf(90*sw,48*sw,33*sw,31*sw,()=>{
+    poly([[-32*sw,0],[0,15*sw],[30*sw+L,2*sw],[L+30*sw,-L*.55],[6*sw,-17*sw-L*.5]],'#27366436');
+   }));
+  }
+  g.drawImage(groundCache.get(shadowId),c.cx-33*sw,c.cy-31*sw);
  }
   const drawTileBox=(tx,ty,fill,edge,strokeCol)=>{
    const [x,y]=project(tx,ty);

@@ -282,6 +282,7 @@ function handle(action){
   case 'lang':toggleLang();break;
   case 'collectAll':collectAll();break;
   case 'retrySave':retrySave();break;
+  case 'loadLatest':if(saveConflict)location.reload();break;
   case 'settings':sfx('tap');settings();break;
   case 'personal':sfx('tap');personal();break;
   case 'profileSave':personalize();break;
@@ -327,8 +328,8 @@ function handle(action){
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
    sfx('tap');show(tr('How to play','Cara main'),'quest',tr(
-    '<h3>1. Build roads</h3><p>Tap Road, then tap a tile for one segment. Hold &amp; drag for longer roads. Check the cost and press Build. Keep connecting new segments to your main road.</p><h3>2. Build &amp; grow</h3><p>Pick Homes, Shops, Services, or Parks, then tap a + tile beside a road. Drag with one finger to pan, pinch or scroll to zoom. Tap any building to upgrade, move, or inspect utility coverage.</p><h3>3. Manage needs</h3><p>Check power, water, happiness, and tax rates in Manage. Taxes arrive every midnight, and gold coin bubbles can be harvested straight from roofs.</p><h3>4. Complete quests</h3><p>Claim rewards in Quests. Complete all nine quests to unlock the Heart Park.</p><small>Space to pause, 1–7 for build tabs, Esc to close. Auto-saves in your browser — export JSON to back up.</small>',
-    '<h3>1. Buat jalan</h3><p>Ketuk Jalan, lalu ketuk petak untuk satu ruas. Di HP, tahan lalu tarik untuk beberapa ruas. Cek harga dan tekan Bangun untuk menyetujui. Sambungkan ruas berikutnya ke jalan pertama. Ketuk Selesai untuk kembali ke menu.</p><h3>2. Pilih lahan</h3><p>Ketuk Hunian, pilih Rumah, lalu ketuk petak bertanda + di sisi jalan. Geser dengan satu jari untuk menjelajah. Cubit dengan dua jari untuk zoom. Putar HP ke samping atau pilih Mendatar untuk layar lebar. Ketuk bangunan untuk meningkatkan kapasitasnya.</p><h3>3. Penuhi kebutuhan</h3><p>Lihat kebutuhan dan atur pajak di Kelola. Setiap tengah malam, kota menerima pemasukan setelah dikurangi biaya.</p><h3>4. Selesaikan misi</h3><p>Ambil hadiah di Misi. Selesaikan sembilan misi untuk membuka Taman Cinta.</p><small>Spasi untuk jeda, 1–6 untuk menu bangun, Esc untuk menutup. Kota tersimpan di browser ini. Unduh progres untuk pindah perangkat.</small>')+actions(btn('close',tr('Got it','Mengerti'),'primary')));break;
+    '<h3>1. Build roads</h3><p>Tap Road, then tap a tile for one segment. Hold &amp; drag for longer roads. Check the cost and press Build. Keep connecting new segments to your main road.</p><h3>2. Build &amp; grow</h3><p>Pick Homes, Shops, Services, or Parks, then tap a + tile beside a road. Drag with one finger to pan, pinch or scroll to zoom. Tap any building to upgrade, move, or inspect utility coverage.</p><h3>3. Manage needs</h3><p>Check power, water, happiness, and tax rates in Manage. Taxes arrive every midnight, and gold coin bubbles can be harvested straight from roofs.</p><h3>4. Complete quests</h3><p>Claim rewards in Quests. Finish the first nine quests to unlock Heart Park. Reach 1,200 residents in quest 15.</p><small>Space to pause, 1–7 for build tabs, Esc to close. Auto-saves in your browser — export JSON to back up.</small>',
+    '<h3>1. Buat jalan</h3><p>Ketuk Jalan, lalu ketuk petak untuk satu ruas. Di HP, tahan lalu tarik untuk beberapa ruas. Cek harga dan tekan Bangun untuk menyetujui. Sambungkan ruas berikutnya ke jalan pertama. Ketuk Selesai untuk kembali ke menu.</p><h3>2. Pilih lahan</h3><p>Ketuk Hunian, pilih Rumah, lalu ketuk petak bertanda + di sisi jalan. Geser dengan satu jari untuk menjelajah. Cubit dengan dua jari untuk zoom. Putar HP ke samping atau pilih Mendatar untuk layar lebar. Ketuk bangunan untuk meningkatkan kapasitasnya.</p><h3>3. Penuhi kebutuhan</h3><p>Lihat kebutuhan dan atur pajak di Kelola. Setiap tengah malam, kota menerima pemasukan setelah dikurangi biaya.</p><h3>4. Selesaikan misi</h3><p>Ambil hadiah di Misi. Selesaikan sembilan misi pertama untuk membuka Taman Cinta. Capai 1.200 warga di misi ke-15.</p><small>Spasi untuk jeda, 1–6 untuk menu bangun, Esc untuk menutup. Kota tersimpan di browser ini. Unduh progres untuk pindah perangkat.</small>')+actions(btn('close',tr('Got it','Mengerti'),'primary')));break;
   case 'mail':sfx('tap');openMail();break;
   case 'claimOffline':claimOfflineReward();break;
   case 'installPWA':installPWA();break;
@@ -338,9 +339,9 @@ function handle(action){
    const cid='quest-'+state.quest;
    if(q?.ready&&!hasClaimed(cid)){
     markClaimed(cid);
-    historyList=[];state.money+=q.reward;state.xp+=40;state.quest++;changed();choose(null);ding(true);celebrate();
+    historyList=[];state.money+=q.reward;state.xp+=q.xp;state.quest++;changed();choose(null);ding(true);celebrate();
     if(state.quest===missions.length){openMission();break}
-    show(tr('Quest complete!','Misi selesai!'),'quest','<h3>'+esc(q.name)+'</h3>'+row(tr('Reward received','Hadiah diterima'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+40 XP')+'<p>'+tr('Next quest · ','Misi berikutnya · ')+objective(state,city).name+'</p>'+actions(btn('close',tr('Close','Tutup')),btn('quest',tr('View quests','Lihat misi'),'primary')))
+    show(tr('Quest complete!','Misi selesai!'),'quest','<h3>'+esc(q.name)+'</h3>'+row(tr('Reward received','Hadiah diterima'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+'+q.xp+' XP')+'<p>'+tr('Next quest · ','Misi berikutnya · ')+objective(state,city).name+'</p>'+actions(btn('close',tr('Close','Tutup')),btn('quest',tr('View quests','Lihat misi'),'primary')))
    }break;
   }
   case 'manage':sfx('tap');manage();break;
@@ -521,7 +522,7 @@ function frame(now){
  if(!paused&&!panel&&!loadingOpen()){
   time+=dt*Math.min(speed,2);simClock+=dt*speed;
   if(simClock>=1){
-   const prev=state.day;simClock-=1;advance(state,5);city=calculate(state);
+   const prev=state.day;simClock-=1;city=advance(state,5)||calculate(state);
    if(state.day!==prev){historyList=[];choose(mode);toast(tr('Day '+state.day+' · Balance '+fmt(state.money)+' coins','Hari '+state.day+' · Saldo '+fmt(state.money)+' koin'))}
    hud();if(state.day!==prev)save()
   }

@@ -23,22 +23,28 @@ async function run(){
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
 
+  // Keep the 2.4 second intro interactive even under heavy CI load. Advance
+  // its actual animation frames and send real clicks before returning to wall time.
+  const now=Date.now();
+  await p.clock.install({time:new Date(now)});
+  await p.clock.pauseAt(new Date(now+30000));
   await openTestGame(p);
 
   // 1. Verify lively interactive loading screen in English & tap-to-cheer!
   await p.waitForSelector('#hpLoading',{timeout:4000});
-  await p.waitForTimeout(350);
+  await p.clock.runFor(350);
   const loadTip=await p.locator('#hpLoadTip').textContent();
   const loadHintBefore=await p.locator('#hpLoadHint').textContent();
   assertNoID('loading tip',loadTip);
   assert.match(loadHintBefore,/Tap the house/i);
   await p.locator('#hpLoading canvas').click();
-  await p.waitForTimeout(120);
+  await p.clock.runFor(120);
   await p.locator('#hpLoading canvas').click();
-  await p.waitForTimeout(120);
+  await p.clock.runFor(120);
   assert.match(await p.locator('#hpLoadHint').textContent(),/Yay! ×2/);
   await p.screenshot({path:'work/public-loading-v2.png'});
 
+  await p.clock.resume();
   // Wait for loading to complete -> Home Screen appears
   await p.waitForFunction(()=>!document.getElementById('hpLoading'),null,{timeout:7000});
   await p.waitForTimeout(200);

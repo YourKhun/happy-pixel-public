@@ -1,5 +1,18 @@
 # Handoff — Happy Pixel Public
 
+## v1.4.0 · 1 Januari 2027
+
+Kandidat lokal v1.4.0 di atas v1.3.0 (`7e9172d`), rilis sebelumnya yang sudah berhasil dipublikasikan. Kandidat ini belum di-push, diberi tag atau di-deploy. Tunggu persetujuan Rafi sebelum publikasi.
+
+- Public EN/ID, kanal A, database `HappyPixelPublic`. Prioritas 4 dan 5 mencakup konflik save antartab, pemulihan setelah keluar, optimasi kota besar, kurva harga, pajak dan XP. Lihat [PROGRESS.md](PROGRESS.md) untuk angka dan daftar suite.
+- Jalankan `node build.cjs` sebelum pengujian. 9 suite lulus dari folder `tests/` dengan perintah `node tests/<nama>.cjs` untuk setiap berkas. Daftarnya meliputi `release.cjs`, `save-reopen.cjs`, `i18n-en-id.cjs`, `en-full-audit.cjs`, `utility-range.cjs`, `stage6-move-and-coins.cjs`, `city-stress.cjs`, `economy.cjs`, `upgrade-city.cjs`.
+- `tests/city-stress.cjs` menguji peta padat, gerakan kamera 3×, sprite, pemulihan dan konflik antartab. `tests/economy.cjs` mencakup 60 hari ekonomi serta rute semua misi. `tests/upgrade-city.cjs` menjalankan HTML dan service worker dari commit rilis sebelumnya di loopback, lalu menguji pembaruan nyata di origin uji yang sama. Commit lama harus tersedia di Git lokal.
+- Pengujian memakai Windows PowerShell 5.1, Node, Brave headless dan profil OS sementara. Layar emulasi mencakup 320×568, 360×740, 390×844, 568×320 dan 844×390. Salinan layar HP lokal ada di `work/priority45/`. Tidak ada perangkat Android/iOS yang terdeteksi, ADB tidak tersedia. Uji HP fisik, Safari/iOS asli, dan verifikasi kandidat di server rilis masih tertunda.
+- Uji fisik yang disarankan memakai kota uji terpisah. Coba zoom dan geser pada 3×, pindah aplikasi saat menyimpan, buka lagi dalam orientasi berbeda, dan pastikan dialog konflik dapat mengunduh salinan lalu memuat versi terbaru. Pertahankan semua save pemain.
+- ZIP lokal `dist-itch/happy-pixel-public-v1.4.0-web.zip` berisi 9 file terverifikasi dan berukuran 193.564 byte. SHA-256 `223524449CCE79C90719796E2CAAE8997B4F36655FD49D12DC5F85298B86D270`. ZIP v1.3.0 tetap utuh. Tag Public `v1.4.0` akan memicu workflow itch.io. Gunakan hanya setelah mendapat izin. Abaikan perubahan trailer, `dist-itch/` dan `work/`.
+
+Bagian berikut merekam status saat kandidat lama disiapkan.
+
 ## Public v1.3.0 · 31 Desember 2026
 
 Kandidat lokal pada `main` di `YourKhun/happy-pixel-public` melanjutkan patch save `519ffa9`. Rilis daring terakhir yang dicatat adalah v1.2.0 (`6446612`). Bahasa awal EN dengan pilihan ID, kanal A dan basis data `HappyPixelPublic`. Belum ada push, tag v1.3.0 atau deploy untuk kandidat ini.

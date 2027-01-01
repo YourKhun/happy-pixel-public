@@ -109,6 +109,7 @@ async function requestPersistentStorage(){
 }
 function saveStatus(){
  const t=typeof tr==='function'?tr:(en=>en);
+ if(saveConflict)return t('Save paused. Another tab changed this city.','Simpan dijeda. Tab lain mengubah kota ini.');
  if(storageBlocked)return t('Cannot read the previous save. Writes paused.','Simpanan lama tidak terbaca. Penulisan dijeda.');
  if(!storageOK)return t('Auto-save unavailable. Export a backup.','Simpan otomatis tidak tersedia. Unduh cadangan.');
  if(savePending)return t('Saving...','Menyimpan...');
@@ -170,8 +171,8 @@ function refreshStatus(){
  button.hidden=!failed&&!lastSaved&&!savePending;
  button.disabled=!failed;
  button.classList.toggle('failed',failed);
- button.textContent=failed?tr('Save failed ↻','Gagal menyimpan ↻'):savePending?tr('Saving…','Menyimpan…'):tr('✓ Saved','✓ Tersimpan');
- button.title=failed?tr('Retry save','Coba lagi'):saveStatus();
+ button.textContent=saveConflict?tr('Save paused','Simpan dijeda'):failed?tr('Save failed ↻','Gagal menyimpan ↻'):savePending?tr('Saving…','Menyimpan…'):tr('✓ Saved','✓ Tersimpan');
+ button.title=saveConflict?saveStatus():failed?tr('Retry save','Coba lagi'):saveStatus();
 }
 function saveLog(){
  const time=lastAttempt?new Date(lastAttempt).toLocaleTimeString([], {hour12:false}):'—';
@@ -184,16 +185,61 @@ function saveError(){
 function localValue(key){
  try{return localStorage.getItem(key)}catch{return null}
 }
-function mirrorSnapshot(snapshot){
- if(!canWriteMirror)return false;
+// Remember both versions that this tab actually read. Never use the wall clock
+// to decide which tab owns a city. Imported backups may have older dates.
+let expectedPrimary,expectedMirror=null,saveConflict=false,mirrorAttempt=0;
+// Closing a mobile tab can interrupt IDB before its transaction runs. A small
+// conditional journal protects the last change without replacing either copy.
+const exitKey=recoveryKey+'.exit',inFlight=new Set();
+let ownedExit=null;
+function snapshotId(raw){
+ if(raw==null)return null;
+ const data=JSON.parse(raw);
+ return data.version===SAVE_VERSION?data.checksum:checksumOf(raw);
+}
+function journalExit(snapshot){
+ if(!canWriteMirror)return;
+ try{
+  const pending=[...inFlight];
+  const primary=[snapshotId(expectedPrimary),...pending];
+  const mirror=[snapshotId(expectedMirror),...pending];
+  const entry=JSON.stringify({primary,mirror,snapshot});
+  localStorage.setItem(exitKey,entry);ownedExit=entry;
+ }catch{} // Normal IDB and mirror saves still run if storage is full.
+}
+function readExit(){
+ if(!canWriteMirror||!canWriteIDB)return null;
+ try{
+  const entry=localStorage.getItem(exitKey);
+  const record=JSON.parse(entry);
+  if(record?.primary?.includes(snapshotId(expectedPrimary))&&record.mirror?.includes(snapshotId(expectedMirror))){
+   const city=decodeCity(JSON.parse(record.snapshot));
+   ownedExit=entry;
+   return city;
+  }
+ }catch{}
+ return null;
+}
+function staleTab(){
+ if(!saveConflict)toast(tr('City saved elsewhere. Tap Save paused.','Kota tersimpan di tab lain. Ketuk Simpan dijeda.'));
+ saveConflict=true;storageOK=false;refreshStatus();
+ return false;
+}
+function mirrorMatches(){
+ if(!canWriteMirror)return true;
+ try{return localStorage.getItem(recoveryKey)===expectedMirror||staleTab()}
+ catch{return true} // A denied read must not disable an otherwise healthy IDB.
+}
+function mirrorSnapshot(snapshot,attempt){
+ if(!canWriteMirror||saveConflict||attempt<mirrorAttempt)return false;
  try{
   const current=localStorage.getItem(recoveryKey);
-  if(current){
-   decodeCity(JSON.parse(current));
-   try{localStorage.setItem(previousKey,current)}catch{}
-  }
+  if(current!==expectedMirror)return staleTab();
+  // This value was validated on load or produced by encodeCity in this tab.
+  if(current)try{localStorage.setItem(previousKey,current)}catch{}
   localStorage.setItem(recoveryKey,snapshot);
-  return localStorage.getItem(recoveryKey)===snapshot;
+  expectedMirror=snapshot;mirrorAttempt=attempt;
+  return localStorage.getItem(recoveryKey)===snapshot||staleTab();
  }catch{return false}
 }
 function commitSnapshot(snapshot){
@@ -204,16 +250,20 @@ function commitSnapshot(snapshot){
    tx=db.transaction(STORE,'readwrite');
    const store=tx.objectStore(STORE);
    tx.onabort=()=>resolve(false);
-   tx.oncomplete=()=>{damagedPrimary=null;resolve(true)};
+   tx.oncomplete=()=>{expectedPrimary=snapshot;damagedPrimary=null;resolve(true)};
    const prior=store.get(slot);
    prior.onsuccess=()=>{
     try{
+     // Compare and replace in one serialized readwrite transaction.
+     if(saveConflict||JSON.stringify(prior.result)!==expectedPrimary||!mirrorMatches()){
+      staleTab();tx.abort();return;
+     }
      if(prior.result!==undefined){
       if(damagedPrimary&&JSON.stringify(prior.result)===damagedPrimary){
        // Retain the unreadable bytes before restoring a verified backup.
        store.add(prior.result,slot+'.damaged.'+Date.now());
       }else{
-       decodeCity(prior.result);
+       // expectedPrimary was validated when this tab read it.
        store.put(prior.result,previousSlot);
       }
      }
@@ -227,8 +277,8 @@ function commitSnapshot(snapshot){
   }catch{if(tx)tx.abort();resolve(false)}
  });
 }
-async function save(){
- if(!loaded||storageBlocked)return false;
+async function save(urgent=false){
+ if(!loaded||storageBlocked||saveConflict||!mirrorMatches())return false;
  if(!hasCity(state))return true;
  lastAttempt=Date.now();
  const attempt=++attemptNumber;
@@ -237,12 +287,22 @@ async function save(){
  state.maxTime=stamp;state.lastPlayedAt=stamp;
  let snapshot;
  try{snapshot=encodeCity(state)}catch{saveError();return false}
- const mirrored=mirrorSnapshot(snapshot);
+ const fallback=!canWriteIDB||!db;
+ if(urgent===true&&!fallback)journalExit(snapshot);
+ const id=snapshotId(snapshot);
+ inFlight.add(id);
+ let mirrored=fallback&&mirrorSnapshot(snapshot,attempt);
  savePending++;refreshStatus();
  const primary=await commitSnapshot(snapshot);
- savePending--;
+ savePending--;inFlight.delete(id);
+ if(!fallback&&!saveConflict)mirrored=mirrorSnapshot(snapshot,attempt);
+ if(saveConflict)return false;
  const ok=primary||mirrored;
  if(attempt===attemptNumber){
+  if(ok&&ownedExit){
+   try{if(localStorage.getItem(exitKey)===ownedExit)localStorage.removeItem(exitKey)}catch{}
+   ownedExit=null;
+  }
   if(ok){lastSaved=stamp;storageOK=true;savedInMirror=!primary}
   else saveError();
  }
@@ -250,6 +310,13 @@ async function save(){
  return ok;
 }
 function retrySave(){
+ if(saveConflict){
+  show(tr('Save paused','Simpan dijeda'),'gear',
+   '<p>'+tr('Another tab changed this city. Export this tab first if you want to keep its changes. Reloading replaces them with the latest save.','Tab lain mengubah kota ini. Unduh progres tab ini dulu jika ingin menyimpannya. Muat ulang akan mengganti progres di sini dengan simpanan terbaru.')+'</p>'+
+   actions(btn('download',tr('Export this tab','Unduh progres tab ini'),'primary'),
+    btn('loadLatest',tr('Reload latest','Muat yang terbaru')),btn('close',tr('Close','Tutup'))));
+  return;
+ }
  if(storageBlocked){location.reload();return}
  save();
 }
@@ -263,11 +330,12 @@ async function loadState(){
   candidates.push({city,source});return city;
  }
  try{legacyCity=consider(localStorage.getItem(legacyKey),true,'legacy')}catch{issue=true}
- try{consider(localStorage.getItem(recoveryKey),true,'mirror');canWriteMirror=true}catch{issue=true}
+ try{expectedMirror=localStorage.getItem(recoveryKey);consider(expectedMirror,true,'mirror');canWriteMirror=true}catch{issue=true}
  try{
   db=await openSaves();
   const raw=await readSlot();
   try{
+   expectedPrimary=JSON.stringify(raw);
    consider(raw,false,'primary');
    canWriteIDB=true;
   }catch{
@@ -275,6 +343,8 @@ async function loadState(){
    if(raw?.version===SAVE_VERSION)damagedPrimary=JSON.stringify(raw);
   }
  }catch{issue=true}
+ const interrupted=readExit();
+ if(interrupted)candidates.push({city:interrupted,source:'exit'});
  if(!candidates.some(c=>c.source!=='legacy'&&hasCity(c.city))){
   try{consider(localStorage.getItem(previousKey),true,'previous')}catch{issue=true}
   if(db)try{consider(await readSlot(previousSlot),false,'previous')}catch{issue=true}
@@ -291,7 +361,7 @@ async function loadState(){
   toast(tr('Could not read saved city. Auto-save paused.','Simpanan kota tidak terbaca. Simpan otomatis dijeda.'));
  }
  state=best?best.city:fresh(custom());
- recoveredSave=!!usable&&['previous','mirror'].includes(best.source);
+ recoveredSave=!!usable&&['previous','mirror','exit'].includes(best.source);
  if(recoveredSave)toast(tr('City restored from backup','Kota dipulihkan dari cadangan'));
  if(typeof probeServerTime==='function')await probeServerTime(1200);
  city=calculate(state);loaded=true;
@@ -307,7 +377,7 @@ function installAutosave(){
  document.addEventListener('visibilitychange',async()=>{
   if(document.hidden){
    hiddenAt=typeof trustedNow==='function'?trustedNow():Date.now();
-   save();
+   save(true);
   }else if(hiddenAt){
    const since=hiddenAt;hiddenAt=0;
    if(typeof probeServerTime==='function')await probeServerTime(900);
@@ -318,7 +388,7 @@ function installAutosave(){
    if(typeof checkLiveEvents==='function')checkLiveEvents(true);
   }
  });
- document.addEventListener('freeze',save);
- window.addEventListener('pagehide',save)
+ document.addEventListener('freeze',()=>save(true));
+ window.addEventListener('pagehide',()=>save(true))
 }
 

@@ -1400,7 +1400,9 @@ function calculateAreas(buildings, targets, inactive){
  const coverage={police:0,fire:0,future_post_office:0};
  const moodByType={};
  let jobs=0,revenue=0,seats=0,capacity=0,libraryXP=0;
- const schools=[];
+ // Compare squared distances between footprint centers. Reuse the same
+ // candidates for education instead of scanning every home a second time.
+ const schools=[],catchments=[];
  for(const b of buildings){
   const meta=utilityRangeMeta[b.t];
   if(!meta?.area)continue;
@@ -1410,7 +1412,10 @@ function calculateAreas(buildings, targets, inactive){
    credited:0,jobs:0,revenue:0,seats:0,capacity:places};
   providers.set(id,source);
   if(!active)continue;
+  const d=(cellSize(b)-1)/2;
+  catchments.push({source,x:b.x+d,y:b.y+d,r2:(source.range+.25)**2});
   if(places){
+   source.nearby=[];
    capacity+=places;
    schools.push(source);
    if(b.t==='library')libraryXP=1;
@@ -1424,13 +1429,14 @@ function calculateAreas(buildings, targets, inactive){
   const lot={b,beds,seats:0,services:[],jobs:0,revenue:0};
   lots.set(key(b.x,b.y),lot);
   const nearest=new Map();
-  for(const source of providers.values()){
-   if(!source.active||source.capacity&&!beds)continue;
-   const t=source.b.t;
-   const distance=lotDistance(source.b,b.x,b.y,cellSize(b));
-   if(distance>source.range+.25)continue;
+  const d=(cellSize(b)-1)/2,cx=b.x+d,cy=b.y+d;
+  for(const {source,x,y,r2} of catchments){
+   if(source.capacity&&!beds)continue;
+   const dx=x-cx,dy=y-cy,distance=dx*dx+dy*dy;
+   if(distance>r2)continue;
    if(beds)source.homes++;else source.businesses++;
-   if(source.capacity)continue;
+   if(source.capacity){source.nearby.push({lot,distance});continue}
+   const t=source.b.t;
    const old=nearest.get(t);
    if(!old||distance<old.distance||distance===old.distance&&byPosition(source,old.source)<0){
     nearest.set(t,{source,distance});
@@ -1451,15 +1457,12 @@ function calculateAreas(buildings, targets, inactive){
  // Compact catchments allocate first. Larger ones fill remaining beds,
  // nearest first. Each place and each bed can be counted only once.
  for(const school of schools){
-  const nearby=[];
-  for(const lot of lots.values()){
-   if(lot.seats===lot.beds)continue;
-   const distance=lotDistance(school.b,lot.b.x,lot.b.y,cellSize(lot.b));
-   if(distance<=school.range+.25)nearby.push({lot,distance});
-  }
+  const nearby=school.nearby;
+  delete school.nearby;
   nearby.sort((a,b)=>a.distance-b.distance||byPosition(a.lot,b.lot));
   for(const {lot} of nearby){
    if(school.seats===school.capacity)break;
+   if(lot.seats===lot.beds)continue;
    const places=Math.min(lot.beds-lot.seats,school.capacity-school.seats);
    lot.seats+=places;school.seats+=places;seats+=places;
    school.credited++;
@@ -1536,15 +1539,17 @@ const SAVE_VERSION=3;
 const priceCurve={
  road:[0,0,1],
  park:[.03,1,2],fountain:[.05,1,2.5],love:[.1,1,3],
- home:[.1,3,3.5],flat:[.12,1,3.5],
- shop:[.1,1,3.5],cafe:[.1,1,3.5],office:[.12,1,3.5],
- family:[.1,1,3.5],stall:[.1,1,3.5],market:[.1,1,3.5],mart:[.1,1,3.5],
- power:[.1,1,3.5],water:[.1,1,3.5],clinic:[.1,1,3.5],school:[.1,1,3.5],
+ home:[.1,3,2.6],flat:[.12,1,2.6],
+ shop:[.1,1,3],cafe:[.1,1,3],office:[.12,1,3],
+ family:[.1,1,2.6],stall:[.1,1,3],market:[.1,1,3],mart:[.1,1,3],
+ power:[.06,2,2],water:[.06,2,2],solar:[.06,2,2],pump:[.06,2,2],
+ clinic:[.06,2,2],school:[.06,2,2],kinder:[.06,2,2],library:[.06,2,2],
+ police:[.06,2,2],fire:[.06,2,2],bus_stop:[.06,2,2],
  future_cherry_tree:[.03,1,2],future_bench:[.03,1,2],future_streetlight:[.03,1,2],future_flower_garden:[.03,1,2],
  future_playground:[.05,1,2.5],future_treehouse:[.05,1,2.5],future_gazebo:[.05,1,2.5],future_fish_pond:[.05,1,2.5],future_fishing_pier:[.05,1,2.5],future_statue:[.05,1,2.5],
- future_garden_home:[.1,1,3.5],future_boarding_house:[.1,1,3.5],future_flats:[.12,1,3.5],
- future_ice_cream_stand:[.1,1,3.5],future_florist:[.1,1,3.5],future_restaurant:[.1,1,3.5],future_bookstore:[.1,1,3.5],future_boutique:[.1,1,3.5],future_salon:[.1,1,3.5],future_garage:[.12,1,3.5],
- future_parking_lot:[.1,1,3.5],future_post_office:[.1,1,3.5]
+ future_garden_home:[.1,1,2.6],future_boarding_house:[.1,1,2.6],future_flats:[.12,1,2.6],
+ future_ice_cream_stand:[.1,1,3],future_florist:[.1,1,3],future_restaurant:[.1,1,3],future_bookstore:[.1,1,3],future_boutique:[.1,1,3],future_salon:[.1,1,3],future_garage:[.12,1,3],
+ future_parking_lot:[.06,2,2],future_post_office:[.06,2,2]
 };
 function activeCount(s,t){
  let n=0;for(const b of Object.values(s.cells))if(b.t===t)n++;return n;
@@ -1555,16 +1560,17 @@ function activeUpgrades(s){
 function initPeak(s){
  const p={};for(const b of Object.values(s.cells))p[b.t]=(p[b.t]||0)+1;return p;
 }
-function buildCost(s,t,offset=0){
+function buildCost(s,t,offset=0,totals=null){
  const base=types[t]?.[1]||0;
  if(!base)return 0;
  const [rate,grace,maxMult]=priceCurve[t]||[0,0,1];
  if(!rate)return base;
- const count=activeCount(s,t)+offset;
+ const count=(totals?(totals[t]||0):activeCount(s,t))+offset;
  const extra=count<grace?0:count-grace+1;
  if(!extra)return base;
- const raw=Math.min(base*maxMult,base*Math.pow(1+rate,extra));
- return Math.round(raw/10)*10;
+ // After four increases use a linear slope, keeping large districts affordable.
+ const multiplier=(1+rate)**Math.min(extra,4)+Math.max(0,extra-4)*rate*.65;
+ return Math.min(Math.floor(base*maxMult),Math.round(base*multiplier/10)*10);
 }
 function cellPaid(b){
  if(!b)return 0;
@@ -1588,6 +1594,14 @@ function tapUnit(b,support=1){
  const r=tapRates[b?.t]?.[b.l]||0;
  return r?Math.max(1,Math.round(r*(.4+.6*support))):0;
 }
+// At higher rates, a smaller share of activity remains taxable.
+function effectiveTax(rate,standard,scale){
+ const excess=rate-standard;
+ return excess<=0?rate:standard+excess/(1+excess/scale);
+}
+function taxHappiness(pph,biz,pbb){
+ return [-3*(pph-9),Math.round(-1.2*(biz-11)),Math.round(-1.5*(pbb-2))];
+}
 function happinessFactors(s,m){
  const p=Math.max(1,s.pop),{pph,biz,pbb}=taxRates(s);
  const util=Math.round(14*m.support-32*(1-m.support));
@@ -1595,9 +1609,7 @@ function happinessFactors(s,m){
  const green=Math.round(13*Math.min(1,m.green/p));
  const health=Math.round(10*Math.min(1,m.health/p));
  const edu=Math.round(10*Math.min(1,m.edu/p));
- const pphDelta=-3*(pph-9);
- const bizDelta=Math.round(-1.2*(biz-11));
- const pbbDelta=Math.round(-1.5*(pbb-2));
+ const [pphDelta,bizDelta,pbbDelta]=taxHappiness(pph,biz,pbb);
  const _t=(en,id)=>typeof tr==='function'?tr(en,id):en;
  const local=(en,id)=>typeof tr==='function'?tr(en,id):id;
  const list=[
@@ -1626,9 +1638,10 @@ function happinessFactors(s,m){
  return list;
 }
 function calculate(s){
- const net=new Set(), q=[], count={}, occ=new Map(), sum={beds:0,jobs:0,power:0,water:0,use:0,cost:0,tax:0,green:0,health:0,edu:0};
+ const net=new Set(), q=[], count={}, totals={}, occ=new Map(), sum={beds:0,jobs:0,power:0,water:0,use:0,cost:0,tax:0,green:0,health:0,edu:0};
  const buildings=Object.values(s.cells);
  for(const b of buildings){
+  totals[b.t]=(totals[b.t]||0)+1;
   const w=cellSize(b);
   for(let dx=0;dx<w;dx++)for(let dy=0;dy<w;dy++)occ.set(key(b.x+dx,b.y+dy),b);
  }
@@ -1695,7 +1708,7 @@ function calculate(s){
  let {use,power,water,green,beds,jobs,health,edu}=sum;
  const support=Math.min(1,power/Math.max(1,use),water/Math.max(1,use));
  const p=Math.max(1,s.pop),work=Math.min(1,jobs/(p*.65)),{pph,biz,pbb}=taxRates(s);
- const taxMood=Math.round(-3*(pph-9)-1.2*(biz-11)-1.5*(pbb-2));
+ const taxMood=taxHappiness(pph,biz,pbb).reduce((total,v)=>total+v,0);
  const serviceMood=areas.mood-Math.min(25,inactive.size*4);
  const happy=clamp(Math.round(33+serviceMood+14*work+13*Math.min(1,green/p)+10*Math.min(1,health/p)+10*Math.min(1,edu/p)+14*support-32*(1-support)+taxMood+(s.bus?4:0)+(s.festival?6:0)),5,100);
  const target=Math.floor(Math.min(beds,60+jobs*1.75)*support*Math.min(1,happy/84));
@@ -1703,15 +1716,15 @@ function calculate(s){
  for(const b of activeProducers)tapPerHour+=tapUnit(b,support);
  // Indonesian separated taxes (automatic midnight PAD; remaining income tapped per building).
  const eff=.4+.6*support;
- const pphRev=Math.round(Math.min(s.pop,beds)*.105*pph*eff);
+ const pphRev=Math.round(Math.min(s.pop,beds)*.105*effectiveTax(pph,9,6)*eff);
  const hiBonus=count.bundaran_hi?1.08:1;
- const bizRev=Math.round(sum.tax*.37*(biz/10)*eff*hiBonus);
- const pbbRev=Math.round(taxableUnits*1.6*pbb*eff);
+ const bizRev=Math.round(sum.tax*.37*(effectiveTax(biz,11,6)/10)*eff*hiBonus);
+ const pbbRev=Math.round(taxableUnits*1.6*effectiveTax(pbb,2,2)*eff);
  const earn=pphRev+bizRev+pbbRev+areas.revenue;
  const spend=sum.cost+(s.bus?95:0)+(s.festival?140:0);
  const netIncome=earn-spend;
  const offlineDaily=Math.max(0,earn+tapPerHour*4-spend);
- return {...sum,count,occ,net,linked,inactive,areas,eduCapacity,serviceMood,hasPower,hasWater,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level,powerCovered,waterCovered,outOfPower,outOfWater};
+ return {...sum,count,totals,occ,net,linked,inactive,areas,eduCapacity,serviceMood,hasPower,hasWater,hall:!!hallCell,v1,isolated,support,happy,pphRev,bizRev,pbbRev,hiBonus:count.bundaran_hi>0,earn,spend,netIncome,tapPerHour,offlineDaily,target,level,powerCovered,waterCovered,outOfPower,outOfWater};
 }
 const missions=[
  ['Bangun 2 rumah','Pilih Hunian lalu letakkan dua rumah di lahan kosong dekat jalan.',2,500,s=>s.built.home||0,'home'],
@@ -1747,7 +1760,12 @@ const missionsEN=[
  ['Growing city services','Build one Parking lot and one Post office for citizens.'],
  ['Thriving city','Reach 1,200 residents. Expand across the river and grow your city!']
 ];
+// The first three quests can already be complete when the tutorial ends.
+function questXP(index){
+ return index<4?20+index*5:index<8?40:50;
+}
 function objective(s,m){
+ const xp=questXP(s.quest);
  const a=missions[s.quest];
  if(!a)return null;
  const [idName,idInfo,total,reward,get,tool]=a, progress=Math.min(total,get(s,m));
@@ -1755,8 +1773,8 @@ function objective(s,m){
  const name=en?(missionsEN[s.quest]?.[0]||idName):idName;
  const info=en?(missionsEN[s.quest]?.[1]||idInfo):idInfo;
  if(!m.net.size&&tool==='home'&&progress<total)
-  return {name,info:en?'Build a road first, then place houses beside it.':'Buat jalan dahulu, lalu bangun rumah di petak di sampingnya.',total,reward,progress,tool:'road',ready:false};
- return {name,info,total,reward,progress,tool,ready:progress===total};
+  return {name,info:en?'Build a road first, then place houses beside it.':'Buat jalan dahulu, lalu bangun rumah di petak di sampingnya.',total,reward,xp,progress,tool:'road',ready:false};
+ return {name,info,total,reward,xp,progress,tool,ready:progress===total};
 }
 function advance(s,mins){
  const prevHour=Math.floor(s.minute/60);
@@ -1770,10 +1788,10 @@ function advance(s,mins){
  const m=calculate(s),delta=m.target-s.pop;
  if(delta)s.pop+=Math.sign(delta)*Math.min(Math.abs(delta),Math.ceil(Math.abs(delta)/18));
  if(hoursCrossed>0){
-  for(const b of Object.values(s.cells)){
-   if(tapRates[b.t]&&!m.inactive.has(key(b.x,b.y))&&m.linked(b.x,b.y,cellSize(b)))b.bank=Math.min(MAX_COIN_HOURS,(b.bank||0)+hoursCrossed);
-  }
+  for(const {b} of m.areas.lots.values())b.bank=Math.min(MAX_COIN_HOURS,(b.bank||0)+hoursCrossed);
  }
+ // If population did not change the calculated city is still current.
+ return delta?null:m;
 }
 function canPlacePreview(s,m,x,y,t){
  return !!(t&&!isDragRoad(t)&&t!=='future_bridge'&&t!=='clear'&&t!=='move'&&!lockedTeasers[t]&&!levelLocked(t,m.level)&&inside(x,y));
@@ -1826,7 +1844,7 @@ function reason(s,m,x,y,t){
   const yr=pendingTreeYear(s);
   if(!yr)return _t('Christmas Tree is earned 1× per year from the Holiday event or letter','Pohon Natal hanya didapat 1× per tahun dari event atau surat Natal');
  }
- if(s.money<buildCost(s,t))return _t('Not enough coins','Koin belum cukup');
+ if(s.money<buildCost(s,t,0,m.totals))return _t('Not enough coins','Koin belum cukup');
  return !isDragRoad(t)&&!m.linked(x,y,w)?(m.net.size?_t('Pick a tile next to a road','Pilih lahan di sisi jalan utama'):_t('Build a road first','Buat jalan dahulu')):'';
 }
 function price(b){return Math.floor(cellPaid(b)/2)}
@@ -1846,7 +1864,7 @@ function setCell(s,x,y,t){
   s.money+=price(b);delete s.cells[key(b.x,b.y)];
  }else{
   const prevCount=activeCount(s,t);
-  const cost=buildCost(s,t);
+  const cost=buildCost(s,t,0,{[t]:prevCount});
   const w=newSize(t);
   const entry={x,y,t,l:1,paid:cost};
   if(w>1)entry.w=w;
@@ -1856,7 +1874,7 @@ function setCell(s,x,y,t){
   if(nowCount>(s.peak[t]||0)){
    s.peak[t]=nowCount;
    s.built[t]=(s.built[t]||0)+1;
-   s.xp+=isDragRoad(t)?1:10;
+   s.xp+=isDragRoad(t)?1:decorTypes.has(t)&&nowCount>1?4:10;
   }
  }
 }
@@ -4160,6 +4178,8 @@ function fit(){
  if(screen.height!==h)screen.height=h;
 }
 const groundCache=new Map(),objCache=new Map(),vehicles=[];
+let tileCity=null;
+const visibleTiles=new Map();
 function imageOf(w,h,x,y,fn){
  const prev=g,cv=surface(w,h),orig=seed;
  drawOn(cv,x,y);fn();g=prev;seed=orig;return cv;
@@ -4189,10 +4209,14 @@ function tile(x,y){
  if(drawSprite){
   const [W,H,ax,ay]=spriteBox(w);
   const uid=t+'.'+l+'.'+w+'.'+tier+'.'+yr+'.'+(t==='empty'?(Math.abs(x)>6||y<-5||y>7?'w':'e')+k%36:key(x,y));
-  if(!objCache.has(uid)){
-   objCache.set(uid,spriteOf(W,H,ax,ay,()=>{seed=t==='empty'?3723*(k%36)+11:k;objectTile(t,l,x,y,w,tier,yr||2026)}));
+  // One sprite and hit mask per occupied anchor, including after upgrades.
+  const slotId=b?key(x,y):uid;
+  let cached=objCache.get(slotId);
+  if(!cached||cached.uid!==uid){
+   cached={uid,pic:spriteOf(W,H,ax,ay,()=>{seed=t==='empty'?3723*(k%36)+11:k;objectTile(t,l,x,y,w,tier,yr||2026)})};
+   objCache.set(slotId,cached);
   }
-  pic=objCache.get(uid);
+  pic=cached.pic;
  }
  return {x,y,t,b,occ,l,w,floor:groundCache.get(id),pic};
 }
@@ -4201,12 +4225,18 @@ function render(pilot=false){
  const curSeason=typeof activeSeason==='function'?activeSeason():'normal';
  const curEv=typeof activeEvent==='function'?(activeEvent()?.kind||''):'';
  if(curSeason!==cachedSeason){
-  cachedSeason=curSeason;groundCache.clear();objCache.clear();previewSprite=null;
+  cachedSeason=curSeason;groundCache.clear();objCache.clear();tileCity=null;previewSprite=null;
   if(typeof icons==='object')delete icons.president;
  }
  if(curEv!==cachedEvent){
   cachedEvent=curEv;
   if(typeof icons==='object')delete icons.president;
+ }
+ if(city!==tileCity){
+  visibleTiles.clear();tileCity=city;
+  for(const anchor of objCache.keys()){
+   if(anchor.includes(',')&&!state.cells[anchor])objCache.delete(anchor);
+  }
  }
  drawOn(screen);rect(0,0,screen.width,screen.height,curSeason==='snow'?'#dff0fa':'#99d969');
  lights.length=0;
@@ -4218,7 +4248,12 @@ function render(pilot=false){
   let j=d-i;
   const [x,y]=project(i,j);
   if(x<-210||x>w+210||y<-170||y>h+240)continue;
-  const cell=tile(i,j);
+  const id=key(i,j);
+  let cell=visibleTiles.get(id);
+  if(!cell){
+   cell=tile(i,j);
+   if(inside(i,j))visibleTiles.set(id,cell);
+  }
   const [cx,cy]=cell.w>1?project(i+(cell.w-1)/2,j+(cell.w-1)/2):[x,y];
   Object.assign(cell,{X:x,Y:y,cx,cy});
   const onScreen=x>=-56&&x<=w+56&&y>=-28&&y<=h+175;
@@ -4271,8 +4306,14 @@ function render(pilot=false){
  for(const ob of items){
   const c=ob.cell;
   if(!c?.b||isRoad(c.t)||decorTypes.has(c.t))continue;
-  const X=c.cx,Y=c.cy,sw=c.w,L=(['office','flat'].includes(c.t)?23:13)*sw;
-  poly([[X-32*sw,Y],[X,Y+15*sw],[X+30*sw+L,Y+2*sw],[X+L+30*sw,Y-L*.55],[X+6*sw,Y-17*sw-L*.5]],'#27366436')
+  const sw=c.w,L=(c.t==='office'||c.t==='flat'?23:13)*sw;
+  const shadowId='shadow-'+sw+'-'+L;
+  if(!groundCache.has(shadowId)){
+   groundCache.set(shadowId,imageOf(90*sw,48*sw,33*sw,31*sw,()=>{
+    poly([[-32*sw,0],[0,15*sw],[30*sw+L,2*sw],[L+30*sw,-L*.55],[6*sw,-17*sw-L*.5]],'#27366436');
+   }));
+  }
+  g.drawImage(groundCache.get(shadowId),c.cx-33*sw,c.cy-31*sw);
  }
   const drawTileBox=(tx,ty,fill,edge,strokeCol)=>{
    const [x,y]=project(tx,ty);
@@ -5426,7 +5467,7 @@ function choose(t){
 function openMission(){
  const q=objective(state,city);
  if(!q){show(tr('Dream City','Kota impian'),'quest','<h3>'+tr('All quests completed!','Semua misi selesai!')+'</h3><p>'+tr('Congratulations, Mayor '+esc(state.mayor)+'! Your city has everything citizens need.','Selamat, Wali Kota '+esc(state.mayor)+'! Kota ini sudah punya semua yang warga butuhkan.')+'</p><p class="note">'+tr('Keep growing, decorating, and caring for your cozy town! ♡','Kamu bisa terus membangun dan merawat kota ini.')+'</p>'+actions(btn('mail',tr('Open mail','Buka surat'),'primary'),btn('close',tr('Keep playing','Lanjut main'))));return}
- show(tr('Mayor Quests','Misi Wali Kota'),'quest','<small>'+tr('QUEST ','MISI ')+(state.quest+1)+tr(' OF ',' DARI ')+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row(tr('Reward','Hadiah'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+40 XP')+actions(btn(q.ready?'claim':'go',q.ready?tr('Claim reward','Ambil hadiah'):q.tool==='road'&&!city.net.size?tr('Build road','Buat jalan'):q.tool?tr('Start building','Mulai bangun'):state.quest===4?tr('Pick building','Pilih bangunan'):tr('Manage city','Kelola kota'),'primary')));
+ show(tr('Mayor Quests','Misi Wali Kota'),'quest','<small>'+tr('QUEST ','MISI ')+(state.quest+1)+tr(' OF ',' DARI ')+missions.length+'</small><h3>'+q.name+'</h3><p>'+q.info+'</p>'+meter(q.progress,q.total)+row(tr('Reward','Hadiah'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+'+q.xp+' XP')+actions(btn(q.ready?'claim':'go',q.ready?tr('Claim reward','Ambil hadiah'):q.tool==='road'&&!city.net.size?tr('Build road','Buat jalan'):q.tool?tr('Start building','Mulai bangun'):state.quest===4?tr('Pick building','Pilih bangunan'):tr('Manage city','Kelola kota'),'primary')));
 }
 function openHappiness(){
  const m=city,s=state,face=happyFace(s,m);
@@ -5468,7 +5509,8 @@ function manage(){
  tr('<p><b>Income Tax:</b> tax on resident/worker earnings (lower rates boost happiness).</p><p><b>Sales &amp; Corp Tax:</b> consumption &amp; business profit tax on shops, cafes, and offices.</p><p><b>Property Tax:</b> municipal tax on homes and commercial buildings.</p><p><b>Daily Surplus / Deficit:</b> tax and area income minus upkeep and policy costs each midnight.</p>',
     '<p><b>PPh 21:</b> pajak atas penghasilan warga/karyawan (UU HPP RI progresif 5%–35%).</p><p><b>PPN &amp; PPh Badan:</b> pajak konsumsi usaha (PPN standar RI 11%–12%) &amp; pajak laba badan/UMKM.</p><p><b>PBB-P2:</b> Pajak Bumi &amp; Bangunan daerah yang masuk ke Pendapatan Asli Daerah (PAD).</p><p><b>Surplus / Defisit:</b> pajak dan pendapatan area dikurangi biaya perawatan serta kebijakan setiap hari.</p>')+'</details>'+
  check('bus',tr('Free transit bus (95 coins/day)','Bus gratis (95 koin/hari)'),s.bus)+check('festival',tr('City festival (140 coins/day)','Festival kota (140 koin/hari)'),s.festival)+
- '<div id="preview"></div>'+actions(btn('apply',tr('Apply','Terapkan'),'primary'),btn('close',tr('Close','Tutup')))+
+ '<small>'+tr('Above 9% income, 11% business or 2% property tax, each increase earns less and lowers happiness.','Di atas 9% pajak warga, 11% bisnis, atau 2% bangunan, setiap kenaikan memberi tambahan yang makin kecil dan menurunkan kepuasan.')+'</small>'+
+  '<div id="preview"></div>'+actions(btn('apply',tr('Apply','Terapkan'),'primary'),btn('close',tr('Close','Tutup')))+
  '<h3>'+tr('City Services','Layanan kota')+'</h3>'+row(tr('Residents / housing','Warga / hunian'),fmt(s.pop)+' / '+fmt(m.beds))+row(tr('Jobs available','Lowongan kerja'),fmt(m.jobs))+
  [[tr('Power','Listrik'),m.use,m.power],[tr('Water','Air'),m.use,m.water],[tr('Healthcare','Kesehatan'),s.pop,m.health],[tr('Education','Pendidikan'),s.pop,m.edu],[tr('Green space','Ruang hijau'),s.pop,m.green]].map(([n,v,c])=>row(n,fmt(v)+' / '+fmt(c),v>c?'minus':'plus')).join('')+
  '<p>'+(warnings.join(' ')||tr('All citizen needs are met.','Semua kebutuhan warga terpenuhi.'))+'</p>'+(s.money<350&&s.grants!==s.day?btn('grant',tr('Request emergency grant +500','Minta dana darurat +500'),'wide'):'')+
@@ -5493,14 +5535,18 @@ function preview(){
   row(tr('Daily surplus / deficit','Surplus / Defisit harian'),cash(m.netIncome),m.netIncome<0?'minus':'plus')+
   row(tr('Coin harvest / game hour','Koin ketuk / jam game'),'+'+fmt(m.tapPerHour||0),'plus')+
   row(tr('Offline coins / min','Koin offline / menit'),rateText+tr(' · max 8h',' · maks. 8 jam'),rate>0?'plus':'');
- $('preview').innerHTML=row(tr('Estimated happiness','Perkiraan kebahagiaan'),m.happy+'%')+row(tr('Estimated population','Perkiraan penduduk'),fmt(m.target))+areaSummary(m);
+ const change=m.netIncome-city.netIncome;
+ const difference=(change>0?'+':change<0?'−':'')+fmt(Math.abs(change));
+ $('preview').innerHTML=row(tr('Daily balance change','Perubahan saldo harian'),difference,change<0?'minus':change>0?'plus':'')+
+  row(tr('Estimated happiness','Perkiraan kebahagiaan'),m.happy+'%')+row(tr('Estimated population','Perkiraan penduduk'),fmt(m.target))+areaSummary(m);
 }
 function areaSummary(m){
  const a=m.areas;
  return row(tr('Area happiness','Kepuasan area'),'+'+a.mood+' / 6')+
   row(tr('Jobs from transport','Lowongan dari transportasi'),'+'+fmt(a.jobs))+
   row(tr('Education in reach / capacity','Pendidikan terjangkau / kapasitas'),fmt(m.edu)+' / '+fmt(m.eduCapacity))+
-  row(tr('Library XP per day','XP perpustakaan per hari'),'+'+a.libraryXP+' XP');
+  row(tr('Library XP per day','XP perpustakaan per hari'),'+'+a.libraryXP+' XP')+
+  row(tr('XP to level ','XP menuju level ')+(m.level+1),fmt(100-state.xp%100)+' XP');
 }
 function areaDetails(b){
  const id=key(b.x,b.y),areas=city.areas,source=areas.providers.get(id);
@@ -5640,7 +5686,7 @@ function personalize(){
 </script>
 <script>
 'use strict';
-const APP_VERSION='v1.3';
+const APP_VERSION='v1.4';
 const OFFLINE_MAX_MIN=480; // Maksimal 8 jam per kunjungan
 const OFFLINE_DAILY_CAP_MIN=960; // Maksimal 16 jam offline dalam jendela 24 jam
 const OFFLINE_DAY_MINS=18; // Laju pasif cozy (~27% laju aktif) untuk progres 60+ hari
@@ -5710,6 +5756,8 @@ function applyOfflineEarnings(prevAt,now=trustedNow()){
  const totalCoins=Math.min(cap,(prev?.coins||0)+coins);
  const addedMin=Math.max(0,totalMin-(prev?.minutes||0));
  if(totalCoins<=(prev?.coins||0))return false;
+ // Mark this interval before any asynchronous save or visibility callback.
+ state.maxTime=Math.max(state.maxTime||0,now);
  state.offlineReward={coins:totalCoins,minutes:totalMin};
  state.offlineDay={start:win.start,minutes:Math.min(OFFLINE_DAILY_CAP_MIN,win.minutes+Math.max(1,addedMin))};
  return true;
@@ -6071,6 +6119,7 @@ async function requestPersistentStorage(){
 }
 function saveStatus(){
  const t=typeof tr==='function'?tr:(en=>en);
+ if(saveConflict)return t('Save paused. Another tab changed this city.','Simpan dijeda. Tab lain mengubah kota ini.');
  if(storageBlocked)return t('Cannot read the previous save. Writes paused.','Simpanan lama tidak terbaca. Penulisan dijeda.');
  if(!storageOK)return t('Auto-save unavailable. Export a backup.','Simpan otomatis tidak tersedia. Unduh cadangan.');
  if(savePending)return t('Saving...','Menyimpan...');
@@ -6132,8 +6181,8 @@ function refreshStatus(){
  button.hidden=!failed&&!lastSaved&&!savePending;
  button.disabled=!failed;
  button.classList.toggle('failed',failed);
- button.textContent=failed?tr('Save failed ↻','Gagal menyimpan ↻'):savePending?tr('Saving…','Menyimpan…'):tr('✓ Saved','✓ Tersimpan');
- button.title=failed?tr('Retry save','Coba lagi'):saveStatus();
+ button.textContent=saveConflict?tr('Save paused','Simpan dijeda'):failed?tr('Save failed ↻','Gagal menyimpan ↻'):savePending?tr('Saving…','Menyimpan…'):tr('✓ Saved','✓ Tersimpan');
+ button.title=saveConflict?saveStatus():failed?tr('Retry save','Coba lagi'):saveStatus();
 }
 function saveLog(){
  const time=lastAttempt?new Date(lastAttempt).toLocaleTimeString([], {hour12:false}):'—';
@@ -6146,16 +6195,61 @@ function saveError(){
 function localValue(key){
  try{return localStorage.getItem(key)}catch{return null}
 }
-function mirrorSnapshot(snapshot){
- if(!canWriteMirror)return false;
+// Remember both versions that this tab actually read. Never use the wall clock
+// to decide which tab owns a city. Imported backups may have older dates.
+let expectedPrimary,expectedMirror=null,saveConflict=false,mirrorAttempt=0;
+// Closing a mobile tab can interrupt IDB before its transaction runs. A small
+// conditional journal protects the last change without replacing either copy.
+const exitKey=recoveryKey+'.exit',inFlight=new Set();
+let ownedExit=null;
+function snapshotId(raw){
+ if(raw==null)return null;
+ const data=JSON.parse(raw);
+ return data.version===SAVE_VERSION?data.checksum:checksumOf(raw);
+}
+function journalExit(snapshot){
+ if(!canWriteMirror)return;
+ try{
+  const pending=[...inFlight];
+  const primary=[snapshotId(expectedPrimary),...pending];
+  const mirror=[snapshotId(expectedMirror),...pending];
+  const entry=JSON.stringify({primary,mirror,snapshot});
+  localStorage.setItem(exitKey,entry);ownedExit=entry;
+ }catch{} // Normal IDB and mirror saves still run if storage is full.
+}
+function readExit(){
+ if(!canWriteMirror||!canWriteIDB)return null;
+ try{
+  const entry=localStorage.getItem(exitKey);
+  const record=JSON.parse(entry);
+  if(record?.primary?.includes(snapshotId(expectedPrimary))&&record.mirror?.includes(snapshotId(expectedMirror))){
+   const city=decodeCity(JSON.parse(record.snapshot));
+   ownedExit=entry;
+   return city;
+  }
+ }catch{}
+ return null;
+}
+function staleTab(){
+ if(!saveConflict)toast(tr('City saved elsewhere. Tap Save paused.','Kota tersimpan di tab lain. Ketuk Simpan dijeda.'));
+ saveConflict=true;storageOK=false;refreshStatus();
+ return false;
+}
+function mirrorMatches(){
+ if(!canWriteMirror)return true;
+ try{return localStorage.getItem(recoveryKey)===expectedMirror||staleTab()}
+ catch{return true} // A denied read must not disable an otherwise healthy IDB.
+}
+function mirrorSnapshot(snapshot,attempt){
+ if(!canWriteMirror||saveConflict||attempt<mirrorAttempt)return false;
  try{
   const current=localStorage.getItem(recoveryKey);
-  if(current){
-   decodeCity(JSON.parse(current));
-   try{localStorage.setItem(previousKey,current)}catch{}
-  }
+  if(current!==expectedMirror)return staleTab();
+  // This value was validated on load or produced by encodeCity in this tab.
+  if(current)try{localStorage.setItem(previousKey,current)}catch{}
   localStorage.setItem(recoveryKey,snapshot);
-  return localStorage.getItem(recoveryKey)===snapshot;
+  expectedMirror=snapshot;mirrorAttempt=attempt;
+  return localStorage.getItem(recoveryKey)===snapshot||staleTab();
  }catch{return false}
 }
 function commitSnapshot(snapshot){
@@ -6166,16 +6260,20 @@ function commitSnapshot(snapshot){
    tx=db.transaction(STORE,'readwrite');
    const store=tx.objectStore(STORE);
    tx.onabort=()=>resolve(false);
-   tx.oncomplete=()=>{damagedPrimary=null;resolve(true)};
+   tx.oncomplete=()=>{expectedPrimary=snapshot;damagedPrimary=null;resolve(true)};
    const prior=store.get(slot);
    prior.onsuccess=()=>{
     try{
+     // Compare and replace in one serialized readwrite transaction.
+     if(saveConflict||JSON.stringify(prior.result)!==expectedPrimary||!mirrorMatches()){
+      staleTab();tx.abort();return;
+     }
      if(prior.result!==undefined){
       if(damagedPrimary&&JSON.stringify(prior.result)===damagedPrimary){
        // Retain the unreadable bytes before restoring a verified backup.
        store.add(prior.result,slot+'.damaged.'+Date.now());
       }else{
-       decodeCity(prior.result);
+       // expectedPrimary was validated when this tab read it.
        store.put(prior.result,previousSlot);
       }
      }
@@ -6189,8 +6287,8 @@ function commitSnapshot(snapshot){
   }catch{if(tx)tx.abort();resolve(false)}
  });
 }
-async function save(){
- if(!loaded||storageBlocked)return false;
+async function save(urgent=false){
+ if(!loaded||storageBlocked||saveConflict||!mirrorMatches())return false;
  if(!hasCity(state))return true;
  lastAttempt=Date.now();
  const attempt=++attemptNumber;
@@ -6199,12 +6297,22 @@ async function save(){
  state.maxTime=stamp;state.lastPlayedAt=stamp;
  let snapshot;
  try{snapshot=encodeCity(state)}catch{saveError();return false}
- const mirrored=mirrorSnapshot(snapshot);
+ const fallback=!canWriteIDB||!db;
+ if(urgent===true&&!fallback)journalExit(snapshot);
+ const id=snapshotId(snapshot);
+ inFlight.add(id);
+ let mirrored=fallback&&mirrorSnapshot(snapshot,attempt);
  savePending++;refreshStatus();
  const primary=await commitSnapshot(snapshot);
- savePending--;
+ savePending--;inFlight.delete(id);
+ if(!fallback&&!saveConflict)mirrored=mirrorSnapshot(snapshot,attempt);
+ if(saveConflict)return false;
  const ok=primary||mirrored;
  if(attempt===attemptNumber){
+  if(ok&&ownedExit){
+   try{if(localStorage.getItem(exitKey)===ownedExit)localStorage.removeItem(exitKey)}catch{}
+   ownedExit=null;
+  }
   if(ok){lastSaved=stamp;storageOK=true;savedInMirror=!primary}
   else saveError();
  }
@@ -6212,6 +6320,13 @@ async function save(){
  return ok;
 }
 function retrySave(){
+ if(saveConflict){
+  show(tr('Save paused','Simpan dijeda'),'gear',
+   '<p>'+tr('Another tab changed this city. Export this tab first if you want to keep its changes. Reloading replaces them with the latest save.','Tab lain mengubah kota ini. Unduh progres tab ini dulu jika ingin menyimpannya. Muat ulang akan mengganti progres di sini dengan simpanan terbaru.')+'</p>'+
+   actions(btn('download',tr('Export this tab','Unduh progres tab ini'),'primary'),
+    btn('loadLatest',tr('Reload latest','Muat yang terbaru')),btn('close',tr('Close','Tutup'))));
+  return;
+ }
  if(storageBlocked){location.reload();return}
  save();
 }
@@ -6225,11 +6340,12 @@ async function loadState(){
   candidates.push({city,source});return city;
  }
  try{legacyCity=consider(localStorage.getItem(legacyKey),true,'legacy')}catch{issue=true}
- try{consider(localStorage.getItem(recoveryKey),true,'mirror');canWriteMirror=true}catch{issue=true}
+ try{expectedMirror=localStorage.getItem(recoveryKey);consider(expectedMirror,true,'mirror');canWriteMirror=true}catch{issue=true}
  try{
   db=await openSaves();
   const raw=await readSlot();
   try{
+   expectedPrimary=JSON.stringify(raw);
    consider(raw,false,'primary');
    canWriteIDB=true;
   }catch{
@@ -6237,6 +6353,8 @@ async function loadState(){
    if(raw?.version===SAVE_VERSION)damagedPrimary=JSON.stringify(raw);
   }
  }catch{issue=true}
+ const interrupted=readExit();
+ if(interrupted)candidates.push({city:interrupted,source:'exit'});
  if(!candidates.some(c=>c.source!=='legacy'&&hasCity(c.city))){
   try{consider(localStorage.getItem(previousKey),true,'previous')}catch{issue=true}
   if(db)try{consider(await readSlot(previousSlot),false,'previous')}catch{issue=true}
@@ -6253,7 +6371,7 @@ async function loadState(){
   toast(tr('Could not read saved city. Auto-save paused.','Simpanan kota tidak terbaca. Simpan otomatis dijeda.'));
  }
  state=best?best.city:fresh(custom());
- recoveredSave=!!usable&&['previous','mirror'].includes(best.source);
+ recoveredSave=!!usable&&['previous','mirror','exit'].includes(best.source);
  if(recoveredSave)toast(tr('City restored from backup','Kota dipulihkan dari cadangan'));
  if(typeof probeServerTime==='function')await probeServerTime(1200);
  city=calculate(state);loaded=true;
@@ -6269,7 +6387,7 @@ function installAutosave(){
  document.addEventListener('visibilitychange',async()=>{
   if(document.hidden){
    hiddenAt=typeof trustedNow==='function'?trustedNow():Date.now();
-   save();
+   save(true);
   }else if(hiddenAt){
    const since=hiddenAt;hiddenAt=0;
    if(typeof probeServerTime==='function')await probeServerTime(900);
@@ -6280,15 +6398,15 @@ function installAutosave(){
    if(typeof checkLiveEvents==='function')checkLiveEvents(true);
   }
  });
- document.addEventListener('freeze',save);
- window.addEventListener('pagehide',save)
+ document.addEventListener('freeze',()=>save(true));
+ window.addEventListener('pagehide',()=>save(true))
 }
 
 
 </script>
 <script>
 'use strict';
-const GAME_VERSION='1.3.0';
+const GAME_VERSION='1.4.0';
 const RELEASE_CHANNEL='A';
 const seenVersionKey=DB_NAME+'.seenVersion';
 let existingCityAtLaunch=false,notesShown=false;
@@ -6737,6 +6855,7 @@ function handle(action){
   case 'lang':toggleLang();break;
   case 'collectAll':collectAll();break;
   case 'retrySave':retrySave();break;
+  case 'loadLatest':if(saveConflict)location.reload();break;
   case 'settings':sfx('tap');settings();break;
   case 'personal':sfx('tap');personal();break;
   case 'profileSave':personalize();break;
@@ -6782,8 +6901,8 @@ function handle(action){
   case 'legacy':if(legacyCity)confirmLoad(JSON.parse(JSON.stringify(legacyCity)));break;
   case 'help':
    sfx('tap');show(tr('How to play','Cara main'),'quest',tr(
-    '<h3>1. Build roads</h3><p>Tap Road, then tap a tile for one segment. Hold &amp; drag for longer roads. Check the cost and press Build. Keep connecting new segments to your main road.</p><h3>2. Build &amp; grow</h3><p>Pick Homes, Shops, Services, or Parks, then tap a + tile beside a road. Drag with one finger to pan, pinch or scroll to zoom. Tap any building to upgrade, move, or inspect utility coverage.</p><h3>3. Manage needs</h3><p>Check power, water, happiness, and tax rates in Manage. Taxes arrive every midnight, and gold coin bubbles can be harvested straight from roofs.</p><h3>4. Complete quests</h3><p>Claim rewards in Quests. Complete all nine quests to unlock the Heart Park.</p><small>Space to pause, 1–7 for build tabs, Esc to close. Auto-saves in your browser — export JSON to back up.</small>',
-    '<h3>1. Buat jalan</h3><p>Ketuk Jalan, lalu ketuk petak untuk satu ruas. Di HP, tahan lalu tarik untuk beberapa ruas. Cek harga dan tekan Bangun untuk menyetujui. Sambungkan ruas berikutnya ke jalan pertama. Ketuk Selesai untuk kembali ke menu.</p><h3>2. Pilih lahan</h3><p>Ketuk Hunian, pilih Rumah, lalu ketuk petak bertanda + di sisi jalan. Geser dengan satu jari untuk menjelajah. Cubit dengan dua jari untuk zoom. Putar HP ke samping atau pilih Mendatar untuk layar lebar. Ketuk bangunan untuk meningkatkan kapasitasnya.</p><h3>3. Penuhi kebutuhan</h3><p>Lihat kebutuhan dan atur pajak di Kelola. Setiap tengah malam, kota menerima pemasukan setelah dikurangi biaya.</p><h3>4. Selesaikan misi</h3><p>Ambil hadiah di Misi. Selesaikan sembilan misi untuk membuka Taman Cinta.</p><small>Spasi untuk jeda, 1–6 untuk menu bangun, Esc untuk menutup. Kota tersimpan di browser ini. Unduh progres untuk pindah perangkat.</small>')+actions(btn('close',tr('Got it','Mengerti'),'primary')));break;
+    '<h3>1. Build roads</h3><p>Tap Road, then tap a tile for one segment. Hold &amp; drag for longer roads. Check the cost and press Build. Keep connecting new segments to your main road.</p><h3>2. Build &amp; grow</h3><p>Pick Homes, Shops, Services, or Parks, then tap a + tile beside a road. Drag with one finger to pan, pinch or scroll to zoom. Tap any building to upgrade, move, or inspect utility coverage.</p><h3>3. Manage needs</h3><p>Check power, water, happiness, and tax rates in Manage. Taxes arrive every midnight, and gold coin bubbles can be harvested straight from roofs.</p><h3>4. Complete quests</h3><p>Claim rewards in Quests. Finish the first nine quests to unlock Heart Park. Reach 1,200 residents in quest 15.</p><small>Space to pause, 1–7 for build tabs, Esc to close. Auto-saves in your browser — export JSON to back up.</small>',
+    '<h3>1. Buat jalan</h3><p>Ketuk Jalan, lalu ketuk petak untuk satu ruas. Di HP, tahan lalu tarik untuk beberapa ruas. Cek harga dan tekan Bangun untuk menyetujui. Sambungkan ruas berikutnya ke jalan pertama. Ketuk Selesai untuk kembali ke menu.</p><h3>2. Pilih lahan</h3><p>Ketuk Hunian, pilih Rumah, lalu ketuk petak bertanda + di sisi jalan. Geser dengan satu jari untuk menjelajah. Cubit dengan dua jari untuk zoom. Putar HP ke samping atau pilih Mendatar untuk layar lebar. Ketuk bangunan untuk meningkatkan kapasitasnya.</p><h3>3. Penuhi kebutuhan</h3><p>Lihat kebutuhan dan atur pajak di Kelola. Setiap tengah malam, kota menerima pemasukan setelah dikurangi biaya.</p><h3>4. Selesaikan misi</h3><p>Ambil hadiah di Misi. Selesaikan sembilan misi pertama untuk membuka Taman Cinta. Capai 1.200 warga di misi ke-15.</p><small>Spasi untuk jeda, 1–6 untuk menu bangun, Esc untuk menutup. Kota tersimpan di browser ini. Unduh progres untuk pindah perangkat.</small>')+actions(btn('close',tr('Got it','Mengerti'),'primary')));break;
   case 'mail':sfx('tap');openMail();break;
   case 'claimOffline':claimOfflineReward();break;
   case 'installPWA':installPWA();break;
@@ -6793,9 +6912,9 @@ function handle(action){
    const cid='quest-'+state.quest;
    if(q?.ready&&!hasClaimed(cid)){
     markClaimed(cid);
-    historyList=[];state.money+=q.reward;state.xp+=40;state.quest++;changed();choose(null);ding(true);celebrate();
+    historyList=[];state.money+=q.reward;state.xp+=q.xp;state.quest++;changed();choose(null);ding(true);celebrate();
     if(state.quest===missions.length){openMission();break}
-    show(tr('Quest complete!','Misi selesai!'),'quest','<h3>'+esc(q.name)+'</h3>'+row(tr('Reward received','Hadiah diterima'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+40 XP')+'<p>'+tr('Next quest · ','Misi berikutnya · ')+objective(state,city).name+'</p>'+actions(btn('close',tr('Close','Tutup')),btn('quest',tr('View quests','Lihat misi'),'primary')))
+    show(tr('Quest complete!','Misi selesai!'),'quest','<h3>'+esc(q.name)+'</h3>'+row(tr('Reward received','Hadiah diterima'),coins(q.reward))+row(tr('Experience','Pengalaman'),'+'+q.xp+' XP')+'<p>'+tr('Next quest · ','Misi berikutnya · ')+objective(state,city).name+'</p>'+actions(btn('close',tr('Close','Tutup')),btn('quest',tr('View quests','Lihat misi'),'primary')))
    }break;
   }
   case 'manage':sfx('tap');manage();break;
@@ -6976,7 +7095,7 @@ function frame(now){
  if(!paused&&!panel&&!loadingOpen()){
   time+=dt*Math.min(speed,2);simClock+=dt*speed;
   if(simClock>=1){
-   const prev=state.day;simClock-=1;advance(state,5);city=calculate(state);
+   const prev=state.day;simClock-=1;city=advance(state,5)||calculate(state);
    if(state.day!==prev){historyList=[];choose(mode);toast(tr('Day '+state.day+' · Balance '+fmt(state.money)+' coins','Hari '+state.day+' · Saldo '+fmt(state.money)+' koin'))}
    hud();if(state.day!==prev)save()
   }

@@ -1,14 +1,16 @@
 {
-  "version": "1.3.0",
-  "date": "2026-12-31",
+  "version": "1.4.0",
+  "date": "2027-01-01",
   "notes": [
-    "Ketuk layanan untuk melihat radiusnya. Polisi, pemadam, dan kantor pos meningkatkan kepuasan dan pendapatan di sekitar.",
-    "Halte dan parkiran menambah lowongan di dekat hunian dan bisnis. Hubungkan jalan, listrik, dan air agar layanan aktif.",
-    "TK, sekolah, dan perpustakaan menjangkau hunian dalam radius berbeda. Perpustakaan aktif menambah 1 XP per hari untuk seluruh kota."
+    "Kota besar lebih ringan saat dibangun. Tampilan peta memakai ulang gambar bangunan dan bayangan.",
+    "Simpan otomatis dijeda jika tab lain sudah mengubah kota. Kamu bisa mengunduh progres tab ini sebelum memuat yang terbaru.",
+    "Harga pembangunan berulang naik lebih landai. Pajak tinggi memberi tambahan yang makin kecil. Kelola menampilkan perubahan saldo harian dan sisa XP menuju level berikutnya.",
+    "XP misi awal dan dekorasi berulang disesuaikan. Misi ke-9 sampai ke-15 memberi 50 XP per misi."
   ],
   "notes_en": [
-    "Tap a service to see its range. Police, fire stations and post offices improve local happiness and income.",
-    "Bus stops and parking lots add jobs near homes and businesses. Connect roads, power and water to activate services.",
-    "Kindergartens, schools and libraries serve homes at different distances. Active libraries add 1 XP per day citywide."
+    "Large cities run more smoothly when building. The map reuses building sprites and shadows.",
+    "If another tab changes your city, auto-save pauses. Export this tab before reloading the latest save.",
+    "Repeat building costs grow more gradually. Higher taxes have diminishing returns. Manage previews the daily balance change and XP to the next level.",
+    "Early quests and repeat decorations award less XP. Quests 9 through 15 award 50 XP each."
   ]
 }
